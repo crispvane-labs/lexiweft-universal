@@ -1,0 +1,177 @@
+/**
+ * PlainPage Universal — Cross-Platform Manifest, SDK & Staged Asset Parity Suite
+ * Verifies version, bundle ID, store compliance, Android API 36 / 16 KB page-size,
+ * WebView security hardening, and byte-for-byte native web-pwa staging.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function readJson(relPath) {
+  return JSON.parse(fs.readFileSync(path.join(ROOT, relPath), 'utf8'));
+}
+
+function readText(relPath) {
+  return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+}
+
+function walkFiles(dirPath, predicate = () => true) {
+  const results = [];
+  if (!fs.existsSync(dirPath)) return results;
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
+    const fullPath = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkFiles(fullPath, predicate));
+    } else if (entry.isFile() && predicate(fullPath)) {
+      results.push(fullPath);
+    }
+  }
+  return results.sort();
+}
+
+function hashDirectoryTree(dirPath) {
+  const digestMap = {};
+  for (const filePath of walkFiles(dirPath)) {
+    const rel = path.relative(dirPath, filePath).split(path.sep).join('/');
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+    digestMap[rel] = hash;
+  }
+  return digestMap;
+}
+
+test('Cross-platform version (0.1.0) and bundle-ID (app.plainpage.universal) parity across all 6 targets', () => {
+  const pkg = readJson('package.json');
+  assert.equal(pkg.version, '0.1.0');
+
+  const chromium = readJson('apps/browser-extension/manifests/manifest.chromium.json');
+  const firefox = readJson('apps/browser-extension/manifests/manifest.firefox.json');
+  const safari = readJson('apps/browser-extension/manifests/manifest.safari.json');
+
+  for (const [label, manifest] of [
+    ['chromium', chromium],
+    ['firefox', firefox],
+    ['safari', safari]
+  ]) {
+    assert.equal(manifest.manifest_version, 3, `${label}: manifest_version must be 3`);
+    assert.equal(manifest.version, pkg.version, `${label}: version mismatch`);
+    assert.equal(manifest.name, chromium.name, `${label}: name mismatch`);
+    assert.equal(manifest.short_name, chromium.short_name, `${label}: short_name mismatch`);
+    assert.equal(manifest.description, chromium.description, `${label}: description mismatch`);
+    assert.ok(manifest.description.length <= 132, `${label}: description exceeds 132 chars`);
+    assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage'], `${label}: permissions drift`);
+    assert.deepEqual(
+      manifest.optional_host_permissions,
+      ['https://*/*', 'http://*/*'],
+      `${label}: optional_host_permissions drift`
+    );
+    assert.equal(
+      manifest.content_security_policy?.extension_pages,
+      "script-src 'self'; object-src 'self';",
+      `${label}: strict extension_pages CSP required`
+    );
+  }
+
+  const androidGradle = readText('apps/android/app/build.gradle.kts');
+  assert.match(androidGradle, /namespace\s*=\s*"app\.plainpage\.universal"/);
+  assert.match(androidGradle, /applicationId\s*=\s*"app\.plainpage\.universal"/);
+  assert.match(androidGradle, /versionName\s*=\s*"0\.1\.0"/);
+
+  const harmonyApp = readJson('apps/harmonyos/AppScope/app.json5');
+  assert.equal(harmonyApp.app?.bundleName, 'app.plainpage.universal');
+  assert.equal(harmonyApp.app?.versionName, '0.1.0');
+
+  const appleScript = readText('apps/apple/convert-safari-extension.sh');
+  assert.match(appleScript, /--bundle-identifier\s+"app\.plainpage\.universal"/);
+});
+
+test('Store, OS, SDK API-36, 16 KB page-size, and WebView hardening invariants', () => {
+  const chromium = readJson('apps/browser-extension/manifests/manifest.chromium.json');
+  assert.equal('author' in chromium, false, 'CWS manifest must omit deprecated author key');
+  assert.equal(chromium.incognito, 'split');
+  assert.equal(chromium.background?.service_worker, 'src/background.js');
+  assert.equal(chromium.background?.type, 'module');
+
+  const firefox = readJson('apps/browser-extension/manifests/manifest.firefox.json');
+  assert.deepEqual(firefox.background?.scripts, ['src/background.js']);
+  assert.equal(firefox.browser_specific_settings?.gecko?.id, 'plainpage-reader@plainpage.example');
+  assert.equal(firefox.browser_specific_settings?.gecko?.strict_min_version, '128.0');
+  assert.equal(firefox.browser_specific_settings?.gecko_android?.strict_min_version, '128.0');
+  assert.deepEqual(firefox.browser_specific_settings?.gecko?.data_collection_permissions?.required, ['none']);
+
+  const safari = readJson('apps/browser-extension/manifests/manifest.safari.json');
+  assert.equal('open_in_tab' in (safari.options_ui || {}), false);
+  assert.equal('persistent' in (safari.background || {}), false);
+
+  const androidGradle = readText('apps/android/app/build.gradle.kts');
+  assert.match(androidGradle, /compileSdk\s*=\s*36/);
+  assert.match(androidGradle, /targetSdk\s*=\s*36/);
+  assert.match(androidGradle, /minSdk\s*=\s*26/);
+  assert.match(androidGradle, /isMinifyEnabled\s*=\s*true/);
+  assert.match(androidGradle, /isShrinkResources\s*=\s*true/);
+  assert.equal(androidGradle.includes('com.google.android.gms'), false, 'Zero-GMS Android invariant violated');
+  assert.equal(androidGradle.toLowerCase().includes('firebase'), false, 'Zero-Firebase Android invariant violated');
+
+  const nativeSoFiles = walkFiles(path.join(ROOT, 'apps', 'android'), (f) => f.endsWith('.so'));
+  assert.deepEqual(nativeSoFiles, [], 'Android app must remain pure Kotlin with zero native .so libraries');
+
+  const androidManifest = readText('apps/android/app/src/main/AndroidManifest.xml');
+  assert.match(androidManifest, /android:allowBackup="false"/);
+  assert.match(androidManifest, /android:usesCleartextTraffic="false"/);
+
+  const mainActivity = readText('apps/android/app/src/main/kotlin/app/plainpage/universal/MainActivity.kt');
+  assert.match(mainActivity, /settings\.allowFileAccess\s*=\s*false/);
+  assert.match(mainActivity, /settings\.allowContentAccess\s*=\s*false/);
+  assert.match(mainActivity, /WebSettings\.MIXED_CONTENT_NEVER_ALLOW/);
+
+  const harmonyModule = readJson('apps/harmonyos/entry/src/main/module.json5');
+  assert.deepEqual(harmonyModule.module?.deviceTypes, ['phone', 'tablet', '2in1']);
+  assert.deepEqual(
+    (harmonyModule.module?.requestPermissions || []).map((p) => p.name),
+    ['ohos.permission.INTERNET']
+  );
+
+  const harmonyIndex = readText('apps/harmonyos/entry/src/main/ets/pages/Index.ets');
+  assert.match(harmonyIndex, /\.fileAccess\(false\)/);
+  assert.match(harmonyIndex, /\$rawfile\('web-pwa\/index\.html'\)/);
+});
+
+test('Staged web-pwa assets match dist/web-pwa byte-for-byte across Android, HarmonyOS, and Service Worker APP_SHELL', () => {
+  const distPwaDir = path.join(ROOT, 'dist', 'web-pwa');
+  const androidPwaDir = path.join(ROOT, 'apps', 'android', 'app', 'src', 'main', 'assets', 'web-pwa');
+  const harmonyPwaDir = path.join(ROOT, 'apps', 'harmonyos', 'entry', 'src', 'main', 'resources', 'rawfile', 'web-pwa');
+
+  const distHashes = hashDirectoryTree(distPwaDir);
+  const androidHashes = hashDirectoryTree(androidPwaDir);
+  const harmonyHashes = hashDirectoryTree(harmonyPwaDir);
+
+  assert.ok(Object.keys(distHashes).length >= 14, 'dist/web-pwa must contain full PWA + shared core files');
+  for (const requiredRel of [
+    'index.html',
+    'app.js',
+    'sw.js',
+    'manifest.webmanifest',
+    'core/safety-lists/safety-data.js'
+  ]) {
+    assert.ok(requiredRel in distHashes, `dist/web-pwa missing required asset ${requiredRel}`);
+  }
+
+  assert.deepEqual(androidHashes, distHashes, 'Android staged assets/web-pwa drifted from dist/web-pwa');
+  assert.deepEqual(harmonyHashes, distHashes, 'HarmonyOS staged rawfile/web-pwa drifted from dist/web-pwa');
+
+  const swSource = fs.readFileSync(path.join(distPwaDir, 'sw.js'), 'utf8');
+  const shellMatch = swSource.match(/const\s+APP_SHELL\s*=\s*\[([\s\S]*?)\];/);
+  assert.ok(shellMatch, 'APP_SHELL array must exist in dist/web-pwa/sw.js');
+  const shellEntries = Array.from(shellMatch[1].matchAll(/'([^']+)'/g)).map((m) => m[1]);
+  assert.ok(shellEntries.length >= 14, 'APP_SHELL must list offline shell and core assets');
+  for (const entry of shellEntries) {
+    if (entry === './') continue;
+    const rel = entry.replace(/^\.\//, '');
+    assert.ok(rel in distHashes, `APP_SHELL entry "${entry}" is missing from dist/web-pwa`);
+  }
+});

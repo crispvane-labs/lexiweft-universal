@@ -17,6 +17,9 @@ CORE_DIR = ROOT / "core"
 EXT_DIR = ROOT / "apps" / "browser-extension"
 PWA_DIR = ROOT / "apps" / "web-pwa"
 DIST_DIR = ROOT / "dist"
+ANDROID_PWA_ASSET_DIR = ROOT / "apps" / "android" / "app" / "src" / "main" / "assets" / "web-pwa"
+HARMONYOS_PWA_RAWFILE_DIR = ROOT / "apps" / "harmonyos" / "entry" / "src" / "main" / "resources" / "rawfile" / "web-pwa"
+POST_BUILD_TESTS = {"extension-runtime.test.js", "platform-parity.test.js"}
 
 CONTENT_BUNDLE_ORDER = [
     CORE_DIR / "safety-lists" / "safety-data.js",
@@ -141,13 +144,23 @@ def build_pwa_dist() -> None:
     print(f"Built PWA: {pwa_out.relative_to(ROOT)}")
 
 
+def stage_native_pwa_assets() -> None:
+    pwa_out = DIST_DIR / "web-pwa"
+    for target_dir in (ANDROID_PWA_ASSET_DIR, HARMONYOS_PWA_RAWFILE_DIR):
+        if target_dir.exists():
+            shutil.rmtree(target_dir)
+        target_dir.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(pwa_out, target_dir, ignore=shutil.ignore_patterns(".*"))
+        print(f"Staged native PWA assets: {target_dir.relative_to(ROOT)}")
+
+
 def main() -> None:
     sync_safety_data_js()
-    subprocess.run([sys.executable, str(ROOT / "compliance" / "scripts" / "generate_icons.py")], check=True)
+    subprocess.run([sys.executable, "-B", str(ROOT / "compliance" / "scripts" / "generate_icons.py")], check=True)
     core_tests = [
         str(p)
         for p in sorted((ROOT / "tests").glob("*.test.js"))
-        if p.name != "extension-runtime.test.js"
+        if p.name not in POST_BUILD_TESTS
     ]
     subprocess.run(["node", "--test", *core_tests], check=True)
 
@@ -156,10 +169,15 @@ def main() -> None:
     build_extension_target("firefox", "manifest.firefox.json", "plainpage-firefox-0.1.0.zip")
     build_extension_target("safari", "manifest.safari.json", "plainpage-safari-0.1.0.zip")
     build_pwa_dist()
+    stage_native_pwa_assets()
 
-    runtime_test = ROOT / "tests" / "extension-runtime.test.js"
-    if runtime_test.exists():
-        subprocess.run(["node", "--test", str(runtime_test)], check=True)
+    post_build_tests = [
+        str(ROOT / "tests" / name)
+        for name in sorted(POST_BUILD_TESTS)
+        if (ROOT / "tests" / name).exists()
+    ]
+    if post_build_tests:
+        subprocess.run(["node", "--test", *post_build_tests], check=True)
 
     print("All packages built and syntax-verified cleanly.")
 
