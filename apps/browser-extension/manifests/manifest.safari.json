@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "PlainPage — Adaptive Reader for Gemini™",
-  "short_name": "PlainPage",
+  "name": "Lexiweft — Adaptive Reader for Gemini™",
+  "short_name": "Lexiweft",
   "version": "0.1.0",
   "description": "Adapt webpage text to your reading level, language & background with Gemini AI. Local banking & high-risk site protection.",
   "icons": {
@@ -10,7 +10,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "PlainPage — Adaptive Reader for Gemini™",
+    "default_title": "Lexiweft — Adaptive Reader for Gemini™",
     "default_popup": "src/popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",

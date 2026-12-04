@@ -1,4 +1,4 @@
-package app.plainpage.universal
+package app.lexiweft.universal
 
 import android.content.Intent
 import android.net.Uri
@@ -15,7 +15,7 @@ import androidx.webkit.WebViewAssetLoader
 import java.io.ByteArrayInputStream
 
 /**
- * PlainPage Universal Android Companion (Zero-GMS, Zero-Native .so, API 36)
+ * Lexiweft Universal Android Companion (Zero-GMS, Zero-Native .so, API 36)
  * Targets Phones, Foldables, Samsung DeX, GoogleBook (AluminiumOS), E-Ink Tablets (Boox/Bigme),
  * Android XR, GrapheneOS/LineageOS//e/OS, and Amazon Fire OS.
  */

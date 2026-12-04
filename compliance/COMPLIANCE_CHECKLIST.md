@@ -1,15 +1,15 @@
-# PlainPage Universal — Compliance & Release Audit Checklist (Verified 5 December 2026)
+# Lexiweft Universal — Compliance & Release Audit Checklist (Verified 5 December 2026)
 
 - **Audit Baseline Date:** 5 December 2026
-- **Maintainer:** `PlainPage Universal Contributors <contributors@users.noreply.github.com>` (100% Zero-PII Git Repository & Default Build Archives)
+- **Maintainer:** `Lexiweft Universal Contributors <contributors@users.noreply.github.com>` (100% Zero-PII Git Repository & Default Build Archives)
 - **Authoritative Workflow Reference:** `docs/ARCHITECTURE_PLAN.md` (5-Phase / 13-Step End-to-End Lifecycle)
 
 ## 1. Chrome Web Store & Manifest V3 Gate
-- [x] **Package Size Cap:** Verified `2 GB` upload maximum; `dist/plainpage-chromium-0.1.0.zip` stays `< 70 KB` with build-time `core/safety-lists/*.json` excluded.
-- [x] **Manifest V3 Hygiene:** Comment-free `manifest.json` at archive root; `description` `122/132` characters; omitted deprecated `"author"` key; Firefox uses compliant `gecko.id: "plainpage-reader@example.org"` + `data_collection_permissions.required = ["none"]`; Safari removes unsupported `persistent` and `open_in_tab` keys.
+- [x] **Package Size Cap:** Verified `2 GB` upload maximum; `dist/lexiweft-chromium-0.1.0.zip` stays `< 70 KB` with build-time `core/safety-lists/*.json` excluded.
+- [x] **Manifest V3 Hygiene:** Comment-free `manifest.json` at archive root; `description` `122/132` characters; omitted deprecated `"author"` key; Firefox uses compliant `gecko.id: "lexiweft-reader@example.org"` + `data_collection_permissions.required = ["none"]`; Safari removes unsupported `persistent` and `open_in_tab` keys.
 - [x] **Strict CSP & Zero Remotely Hosted Code:** 100% bundled vanilla ESM/IIFE JavaScript; strict `content_security_policy.extension_pages` and HTML `<meta>` CSP (`connect-src 'self' https://generativelanguage.googleapis.com`, zero `unsafe-inline`/`unsafe-eval`); zero unsafe DOM/eval sinks.
 - [x] **Least-Privilege Permissions & Dual-Target Attribution:** `activeTab`, `scripting`, `storage`, plus per-origin `optional_host_permissions` (`incognito: "split"`). Default `npm run package` stays 100% Zero-PII for GitHub; opt-in `package_all.py --store-attribution store-attribution.local.json` generates untracked attributed CWS ZIPs without mutating tracked files.
-- [x] **Alphabet & Google Brand / Trademark Compliance:** Independent lead name (`PlainPage — Adaptive Reader for Gemini™`) with explicit non-affiliation notice and brand/icon/store-asset reservation outside MIT `LICENSE` (`docs/TRADEMARK_AND_IP_NOTICE.md`).
+- [x] **Alphabet & Google Brand / Trademark Compliance:** Independent lead name (`Lexiweft — Adaptive Reader for Gemini™`) with explicit non-affiliation notice and brand/icon/store-asset reservation outside MIT `LICENSE` (`docs/TRADEMARK_AND_IP_NOTICE.md`).
 - [x] **Prominent In-App Disclosure:** Interactive consent checkbox required before first cloud Gemini API request, disclosing direct browser-to-Google routing (`x-goog-api-key` header only) and free-tier data policy (including EEA/UK/CH distinction) vs. 100% local On-Device Gemini Nano mode.
 
 ## 2. Google Play Store, Apple App Store & Cross-Platform Gate
@@ -27,7 +27,7 @@
 - [x] **Unified Zero-PII & Lifecycle Strict Audits (`0` Errors, `0` Warnings):** Verified clean across both `compliance/scripts/audit_pii.py` (`all`, `cws`, `zero-pii`) and strict lifecycle verification (`audit_project.py --strict` across GitHub tree + Git history, Chromium/Firefox/Safari ZIPs, Android API 36, and Apple iOS/macOS targets), plus active `.git/hooks/pre-commit` Zero-PII hook.
 
 ## 4. Pre-Release External Actions (Require Explicit Selection + Touch ID)
-- [x] **Trademark Clearance & Delta Check (Step 3 / Step 7):** Completed 5 December 2026 multi-jurisdiction audit in `docs/TRADEMARK_CLEARANCE_REPORT.md` (IP Australia Nice Classes 9 & 42 / Section 41, ASIC/ABN, WIPO, USPTO, CWS, AMO, Play, App Store & GitHub); flagged `Plainpage: Clean Reader Mode` CWS collision & `Page Vault` adjacency and vetted 3 zero-hit coined replacement marks (`Lexiweft`, `Tomeweft`, `Syllavex`) for optional pre-Step-9 rebrand + 5-minute registrar/ATMS delta check immediately prior to external upload.
+- [x] **Trademark Clearance & Delta Check (Step 3 / Step 7):** Completed 5 December 2026 multi-jurisdiction audit in `docs/TRADEMARK_CLEARANCE_REPORT.md` (IP Australia Nice Classes 9 & 42 / Section 41, ASIC/ABN, WIPO, USPTO, CWS, AMO, Play, App Store & GitHub); resolved the legacy codename CWS collision & adjacency risk by adopting vetted coined mark `Lexiweft` (`Lexiweft Studio` / `app.lexiweft.universal`) across all 6 targets + 5-minute registrar/ATMS delta check immediately prior to external upload.
 - [ ] **Private GitHub Backup & CI Verification (Step 8 `[Touch ID required]`):** Push clean `v0.1.0` RC tag to Private GitHub, enable Secret Scanning + Push Protection + Private Vulnerability Reporting, and verify CI pass.
 - [ ] **Hosted Privacy URL & Staged Store Rollout (Steps 9–11 `[Touch ID required]`):** Host public `docs/PRIVACY.md` URL, sign binaries off-repo, run Google Play Closed Testing (`16–20` opted-in testers / `14` days) / TestFlight / CWS staging, then roll out phased (`10% -> 25% -> 50% -> 100%`).
 - [ ] **Public GitHub Flip & Day-2 CRA Cadence (Steps 12–13 `[Touch ID required]`):** Re-audit full Git history before flipping Public, preserve brand reservation in `docs/TRADEMARK_AND_IP_NOTICE.md`, and re-verify SDK/legal baselines on every future release cycle.

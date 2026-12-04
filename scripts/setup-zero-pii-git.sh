@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# One-command idempotent Zero-PII Git setup for PlainPage Universal
+# One-command idempotent Zero-PII Git setup for Lexiweft Universal
 
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
 if [ -z "$REPO_ROOT" ]; then
@@ -9,7 +9,7 @@ if [ -z "$REPO_ROOT" ]; then
   exit 1
 fi
 
-CONTRIBUTOR_NAME="${GIT_CONTRIBUTOR_NAME:-PlainPage Universal Contributors}"
+CONTRIBUTOR_NAME="${GIT_CONTRIBUTOR_NAME:-Lexiweft Universal Contributors}"
 NOREPLY_DOMAIN="users.noreply.github.com"
 NOREPLY_EMAIL="${GITHUB_NOREPLY_EMAIL:-contributors@${NOREPLY_DOMAIN}}"
 

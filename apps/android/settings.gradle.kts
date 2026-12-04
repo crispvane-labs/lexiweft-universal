@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "PlainPageUniversalAndroid"
+rootProject.name = "LexiweftUniversalAndroid"
 include(":app")

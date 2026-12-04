@@ -2,7 +2,7 @@
 
 - **Clearance Date:** 5 December 2026
 - **Scope:** Working Codename (`PlainPage`, `PlainPage Vault`, `app.plainpage.universal`) & Vetted Replacement Coined Marks (`Lexiweft`, `Tomeweft`, `Syllavex`)
-- **Repository Maintainer:** `PlainPage Universal Contributors <contributors@users.noreply.github.com>` (100% Zero-PII Documentation)
+- **Repository Maintainer:** `Lexiweft Universal Contributors <contributors@users.noreply.github.com>` (100% Zero-PII Documentation)
 - **Disclaimer:** This technical clearance record summarizes live pre-submission public database, common-law, domain, repository, and store namespace screening performed on 5 December 2026 to satisfy Step 3 / Step 7 of `docs/ARCHITECTURE_PLAN.md`. It is not formal legal advice; consider formal Australian trademark attorney review or IP Australia **TM Headstart** prior to commercial filing.
 
 ---
@@ -13,7 +13,7 @@
 | :--- | :--- | :--- |
 | **`PlainPage` / `PlainPage Vault`** | **COLLISION & DISTINCTIVENESS RISK FOR PUBLIC STORES** (Safe for local/private development only) | Rebrand to a vetted coined mark (**`Lexiweft`** recommended) before Step 9 public store submission to avoid direct Chrome Web Store confusion with `Plainpage: Clean Reader Mode`, USPTO/extension adjacency with `Page Vault`, and Australian *Trade Marks Act 1995 (Cth)* **Section 41** descriptiveness risk. |
 | **`app.plainpage.universal`** | **CLEAN ON EXACT REVERSE-DNS BUNDLE ID** (zero active ASIC/ABN or exact Play/App Store bundle ID match) | Safe for current local builds; align bundle ID to `app.lexiweft.universal` (or chosen coined candidate) if rebranding prior to public release. |
-| **`Lexiweft` / `Tomeweft` / `Syllavex`** | **VETTED COINED REPLACEMENTS (0 STORE & REGISTER HITS)** | Ready for optional pre-Step-9 single-commit rebrand with clean `git revert` rollback. |
+| **`Lexiweft` (ADOPTED)** / `Tomeweft` / `Syllavex` | **ADOPTED (`Lexiweft` / `Lexiweft Studio` / `app.lexiweft.universal` — 0 STORE & REGISTER HITS)** | **Adopted across all 6 targets, store visual assets, SBOM, and tests on 5 December 2026** (retiring the legacy `PlainPage` codename prior to public release). |
 
 ---
 

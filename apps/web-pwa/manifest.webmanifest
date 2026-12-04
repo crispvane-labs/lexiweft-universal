@@ -1,7 +1,7 @@
 {
-  "name": "PlainPage — Universal Snippet Vault & Adaptive Reader",
-  "short_name": "PlainPage Vault",
-  "description": "Offline-first adaptive reader and snippet vault powered by local AI and free-tier Gemini API.",
+  "name": "Lexiweft Studio — Adaptive Reader & Snippet Library",
+  "short_name": "Lexiweft Studio",
+  "description": "Offline-first adaptive reader and snippet library powered by local AI and free-tier Gemini API.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

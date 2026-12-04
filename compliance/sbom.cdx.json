@@ -5,10 +5,10 @@
   "metadata": {
     "component": {
       "type": "application",
-      "bom-ref": "pkg:generic/plainpage-universal@0.1.0",
-      "name": "plainpage-universal",
+      "bom-ref": "pkg:generic/lexiweft-universal@0.1.0",
+      "name": "lexiweft-universal",
       "version": "0.1.0",
-      "purl": "pkg:generic/plainpage-universal@0.1.0",
+      "purl": "pkg:generic/lexiweft-universal@0.1.0",
       "licenses": [
         {
           "license": {
@@ -16,7 +16,7 @@
           }
         }
       ],
-      "description": "Zero-PII cross-platform adaptive webpage reader and offline Snippet Vault (zero npm runtime dependencies; pure-Kotlin AndroidX runtime components)."
+      "description": "Zero-PII cross-platform adaptive webpage reader and offline Lexiweft Studio snippet library (zero npm runtime dependencies; pure-Kotlin AndroidX runtime components)."
     }
   },
   "components": [
@@ -37,7 +37,7 @@
       ],
       "properties": [
         {
-          "name": "plainpage:target",
+          "name": "lexiweft:target",
           "value": "android"
         }
       ]
@@ -59,7 +59,7 @@
       ],
       "properties": [
         {
-          "name": "plainpage:target",
+          "name": "lexiweft:target",
           "value": "android"
         }
       ]
@@ -81,7 +81,7 @@
       ],
       "properties": [
         {
-          "name": "plainpage:target",
+          "name": "lexiweft:target",
           "value": "android"
         }
       ]
@@ -103,7 +103,7 @@
       ],
       "properties": [
         {
-          "name": "plainpage:target",
+          "name": "lexiweft:target",
           "value": "android"
         }
       ]
@@ -111,7 +111,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:generic/plainpage-universal@0.1.0",
+      "ref": "pkg:generic/lexiweft-universal@0.1.0",
       "dependsOn": [
         "pkg:maven/androidx.appcompat/appcompat@1.7.0",
         "pkg:maven/androidx.core/core-ktx@1.15.0",

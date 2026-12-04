@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Opt-in local Git pre-commit hook installer for PlainPage Universal.
+Opt-in local Git pre-commit hook installer for Lexiweft Universal.
 Wires a non-destructive pre-commit gate running compliance/scripts/audit_pii.py --channel all
 before any local commit can be created, with safe non-clobber protection and clean --uninstall.
 Zero-PII compliance helper.
@@ -12,7 +12,8 @@ import stat
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-HOOK_MARKER = "PLAINPAGE_ZERO_PII_PRE_COMMIT_HOOK_V1"
+HOOK_MARKER = "LEXIWEFT_ZERO_PII_PRE_COMMIT_HOOK_V1"
+LEGACY_HOOK_MARKERS = {"PLAINPAGE_ZERO_PII_PRE_COMMIT_HOOK_V1"}
 
 HOOK_SCRIPT = f"""#!/bin/sh
 # {HOOK_MARKER}
@@ -31,7 +32,8 @@ def is_managed_hook(hook_path: Path) -> bool:
     if not hook_path.is_file():
         return False
     try:
-        return HOOK_MARKER in hook_path.read_text(encoding="utf-8")
+        txt = hook_path.read_text(encoding="utf-8")
+        return HOOK_MARKER in txt or any(m in txt for m in LEGACY_HOOK_MARKERS)
     except OSError:
         return False
 
@@ -71,7 +73,7 @@ def cmd_uninstall(git_dir: Path, force: bool) -> int:
         return 0
     if not is_managed_hook(hook_path) and not force:
         print(
-            "REFUSED: Existing pre-commit hook is not managed by PlainPage (pass --force to remove).",
+            "REFUSED: Existing pre-commit hook is not managed by Lexiweft (pass --force to remove).",
             file=sys.stderr,
         )
         return 1
@@ -81,7 +83,7 @@ def cmd_uninstall(git_dir: Path, force: bool) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Manage PlainPage local Git pre-commit Zero-PII hook.")
+    parser = argparse.ArgumentParser(description="Manage Lexiweft local Git pre-commit Zero-PII hook.")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--install", action="store_true", help="Install the pre-commit Zero-PII hook (default)")
     group.add_argument("--uninstall", action="store_true", help="Remove the managed pre-commit Zero-PII hook")

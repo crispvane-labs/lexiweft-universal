@@ -1,4 +1,4 @@
-# PlainPage Universal — HarmonyOS NEXT (5.0+) Container Scaffold
+# Lexiweft Universal — HarmonyOS NEXT (5.0+) Container Scaffold
 
 HarmonyOS NEXT removes AOSP/Android APK runtime support and uses Huawei's native **ArkTS** application model with the Chromium-based **ArkWeb** (`@ohos.web.webview`) rendering engine.
 

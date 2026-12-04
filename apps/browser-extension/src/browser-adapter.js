@@ -1,5 +1,5 @@
 /**
- * PlainPage — Adaptive Reader for Gemini™ (Zero-PII)
+ * Lexiweft — Adaptive Reader for Gemini™ (Zero-PII)
  * Cross-Browser Promise Adapter (Chrome, Edge, Brave, Arc, Firefox Desktop/Android, Safari)
  */
 

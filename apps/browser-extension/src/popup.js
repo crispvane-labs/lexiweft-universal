@@ -1,6 +1,6 @@
 /**
- * PlainPage — Adaptive Reader for Gemini™ (Zero-PII)
- * PlainPage Toolbar Popup Controller
+ * Lexiweft — Adaptive Reader for Gemini™ (Zero-PII)
+ * Lexiweft Toolbar Popup Controller
  */
 import { ext } from './browser-adapter.js';
 import { patternToOriginPermissions, normalizeRulePattern, validateWhitelistCandidate } from '../core/site-rules.js';

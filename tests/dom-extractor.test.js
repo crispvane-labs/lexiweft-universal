@@ -40,7 +40,7 @@ function makeElement(tagName, attrs = {}, children = [], rectTop = 100) {
         if (sel === '.katex') return cls.includes('katex');
         if (sel === '.MathJax') return cls.includes('MathJax');
         if (sel === 'mjx-container') return tag === 'mjx-container';
-        if (sel === '[data-plainpage-ui="true"]') return this.attrs['data-plainpage-ui'] === 'true';
+        if (sel === '[data-lexiweft-ui="true"]') return this.attrs['data-lexiweft-ui'] === 'true';
         if (sel === '[aria-hidden="true"]') return this.attrs['aria-hidden'] === 'true';
         return false;
       });

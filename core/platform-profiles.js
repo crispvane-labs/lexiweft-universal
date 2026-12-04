@@ -1,5 +1,5 @@
 /**
- * PlainPage Universal — Cross-Platform Display & Accessibility Profiles
+ * Lexiweft Universal — Cross-Platform Display & Accessibility Profiles
  * Adapts spacing, contrast, animations, target sizes, and conciseness across 18+ targets.
  * Zero-PII shared core module.
  */

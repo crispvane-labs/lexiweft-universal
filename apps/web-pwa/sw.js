@@ -1,9 +1,9 @@
 /**
- * PlainPage Universal Snippet Vault — Offline Static Assets Service Worker
+ * Lexiweft Studio — Offline Static Assets Service Worker
  * Caches local app shell assets only; never caches external API requests or user snippets.
  * Zero-PII PWA module.
  */
-const CACHE_NAME = 'plainpage-vault-shell-v1';
+const CACHE_NAME = 'lexiweft-studio-shell-v1';
 const APP_SHELL = [
   './',
   './index.html',

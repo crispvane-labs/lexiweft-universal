@@ -1,5 +1,5 @@
 /**
- * PlainPage Universal Snippet Vault & Adaptive Reader PWA Controller
+ * Lexiweft Studio — Adaptive Reader & Snippet Library PWA Controller
  * Shares pure-ESM core engine with zero backend servers and zero PII.
  */
 import {
@@ -13,13 +13,13 @@ import { adaptBlocks, detectBuiltInAiAvailability, testGeminiFreeConnection } fr
 import { createVaultStore, createWebLocalAdapter } from './core/snippet-vault.js';
 import { getProfileTokens } from './core/platform-profiles.js';
 
-const PWA_SETTINGS_KEY = 'plainpage_pwa_settings_v1';
+const PWA_SETTINGS_KEY = 'lexiweft_pwa_settings_v1';
 
 function resolveSafeWebStorage() {
   try {
     const storage = globalThis.localStorage;
     if (storage) {
-      const probeKey = '__plainpage_storage_probe__';
+      const probeKey = '__lexiweft_storage_probe__';
       storage.setItem(probeKey, '1');
       storage.removeItem(probeKey);
       return storage;
@@ -375,12 +375,12 @@ function downloadFile(name, text, mime) {
 
 els.pwaExportJsonBtn.addEventListener('click', async () => {
   const out = await vaultStore.exportBundle({ format: 'json', settings });
-  downloadFile('plainpage-pwa-vault.json', out, 'application/json');
+  downloadFile('lexiweft-studio-pwa.json', out, 'application/json');
 });
 
 els.pwaExportMdBtn.addEventListener('click', async () => {
   const out = await vaultStore.exportBundle({ format: 'markdown' });
-  downloadFile('plainpage-pwa-vault.md', out, 'text/markdown');
+  downloadFile('lexiweft-studio-pwa.md', out, 'text/markdown');
 });
 
 els.pwaImportInput.addEventListener('change', async (e) => {

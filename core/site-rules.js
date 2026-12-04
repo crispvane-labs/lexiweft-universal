@@ -1,5 +1,5 @@
 /**
- * PlainPage Universal — Site Access & Precedence Rules Engine
+ * Lexiweft Universal — Site Access & Precedence Rules Engine
  * Precedence: Hard Safety Block > Master Power Off > User Blacklist > User Whitelist > Manual Click.
  * Zero-PII shared core module.
  */

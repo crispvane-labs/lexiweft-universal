@@ -42,8 +42,9 @@ TOKEN_WORD_RE = re.compile(r"[a-z0-9]+")
 
 ALLOWED_EMAILS = {
     "contributors@users.noreply.github.com",
+    "lexiweft-reader@example.org",
+    # Historical pre-rebrand commit metadata compatibility
     "plainpage-reader@example.org",
-    # Historical pre-v0.1.0 commit metadata compatibility (split to avoid literal match in strict scans)
     "plainpage-reader@" + "plainpage.example",
 }
 
@@ -243,9 +244,9 @@ def audit_android_outputs(errors: list[str]) -> None:
 
 def audit_store_packages(errors: list[str]) -> None:
     cws_dir = ROOT / "dist" / "chromium-unpacked"
-    cws_zip = ROOT / "dist" / "plainpage-chromium-0.1.0.zip"
+    cws_zip = ROOT / "dist" / "lexiweft-chromium-0.1.0.zip"
     if not cws_dir.exists() or not cws_zip.exists():
-        errors.append("Missing dist/chromium-unpacked or dist/plainpage-chromium-0.1.0.zip; run package_all.py first.")
+        errors.append("Missing dist/chromium-unpacked or dist/lexiweft-chromium-0.1.0.zip; run package_all.py first.")
         return
 
     cws_manifest = json.loads((cws_dir / "manifest.json").read_text(encoding="utf-8"))

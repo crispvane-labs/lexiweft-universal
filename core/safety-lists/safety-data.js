@@ -1,5 +1,5 @@
 /**
- * PlainPage Universal — Compiled Sync Safety Lists (Generated from JSON sources)
+ * Lexiweft Universal — Compiled Sync Safety Lists (Generated from JSON sources)
  * Zero-PII shared core module. Compatible with Chrome, Firefox, Safari, Node, and PWA.
  */
 export const BANKS_AU = {

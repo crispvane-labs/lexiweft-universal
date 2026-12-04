@@ -1,7 +1,7 @@
 #!/usr/bin/env swift
 /*
- * PlainPage — Adaptive Reader for Gemini™ — Chrome Web Store 24-bit Visual Asset Renderer
- * Maintainer: PlainPage Universal Contributors
+ * Lexiweft — Adaptive Reader for Gemini™ — Chrome Web Store 24-bit Visual Asset Renderer
+ * Maintainer: Lexiweft Universal Contributors
  * License: MIT
  *
  * Renders copyright-clean 24-bit RGB graphics (raw RGB bytes, no alpha) for
@@ -208,7 +208,7 @@ func renderScreenshot1(outURL: URL) throws {
 
         drawHeaderBanner(
             ctx,
-            badge: "PLAINPAGE — ADAPTIVE READER FOR GEMINI™",
+            badge: "LEXIWEFT — ADAPTIVE READER FOR GEMINI™",
             title: "Adapt Dense Academic Literature to Your Reading Level & Background",
             subtitle: "Converts complex prose in place while keeping links, inline citations, math equations, code blocks, and ads untouched."
         )
@@ -276,7 +276,7 @@ func renderScreenshot1(outURL: URL) throws {
 
         // Bottom Floating Shadow DOM Pill
         fillRoundedRect(ctx, rect: CGRect(x: 168, y: 698, width: 944, height: 58), radius: 29, fill: cSlate900, stroke: cSlate700)
-        drawText("PlainPage   ·   Adapted via gemini-3.5-flash-lite", in: CGRect(x: 196, y: 717, width: 360, height: 22), size: 14, weight: .bold, color: cWhite)
+        drawText("Lexiweft   ·   Adapted via gemini-3.5-flash-lite", in: CGRect(x: 196, y: 717, width: 360, height: 22), size: 14, weight: .bold, color: cWhite)
         _ = drawPill(ctx, text: "Show Original", x: 572, y: 711, height: 32, bg: cTeal700, fg: cWhite, fontSize: 12)
         _ = drawPill(ctx, text: "Save Snippet", x: 702, y: 711, height: 32, bg: cSlate800, fg: cWhite, border: cSlate600, fontSize: 12)
         _ = drawPill(ctx, text: "Pause Site", x: 826, y: 711, height: 32, bg: cSlate800, fg: cWhite, border: cSlate600, fontSize: 12)
@@ -295,14 +295,14 @@ func renderScreenshot2(outURL: URL) throws {
             ctx,
             badge: "TOOLBAR POPUP & CONVENIENT OFF SWITCH",
             title: "One-Click Adaptation, Instant Restore & Effortless Power Control",
-            subtitle: "Switch PlainPage off globally in one click, manage site permissions cleanly, or trigger via keyboard shortcuts."
+            subtitle: "Switch Lexiweft off globally in one click, manage site permissions cleanly, or trigger via keyboard shortcuts."
         )
 
         let cards: [(String, String)] = [
             ("1. Convenient Master Power Switch", "Turn off the extension globally from the top of the popup, via the on-page floating pill, or with Alt+Shift+O. Open converted tabs restore immediately."),
             ("2. Whitelist & Blacklist With Clear Precedence", "Add academic sites to Whitelist or distracting sites to Blacklist in one click. Blacklist always overrides Whitelist, and Hard Safety Guard never overrides."),
             ("3. Hybrid Free-First Gemini Engine", "Runs 100% locally via Chrome On-Device Gemini Nano when available, or uses your opt-in free Google AI Studio key with automatic 429/503 fallback."),
-            ("4. Universal Snippet Vault Access", "Save adapted paragraphs offline with source links (API keys are never exported) and jump directly into your searchable local Vault.")
+            ("4. Lexiweft Studio Offline Library", "Save adapted paragraphs offline with source links (API keys are never exported) and jump directly into your searchable local Lexiweft Studio.")
         ]
 
         for (i, item) in cards.enumerated() {
@@ -316,7 +316,7 @@ func renderScreenshot2(outURL: URL) throws {
         let pop = CGRect(x: 758, y: 136, width: 454, height: 590)
         fillRoundedRect(ctx, rect: pop, radius: 16, fill: cWhite, stroke: cSlate300, lineWidth: 2.0)
 
-        drawText("PlainPage", in: CGRect(x: 786, y: 164, width: 220, height: 28), size: 22, weight: .bold, color: cSlate900)
+        drawText("Lexiweft", in: CGRect(x: 786, y: 164, width: 220, height: 28), size: 22, weight: .bold, color: cSlate900)
         drawText("Adaptive Reader for Gemini™", in: CGRect(x: 786, y: 194, width: 250, height: 20), size: 13, weight: .regular, color: cSlate500)
         _ = drawPill(ctx, text: "● ON", x: 1106, y: 168, height: 34, bg: cMint50, fg: cTeal800, border: cTeal700, fontSize: 13)
 
@@ -328,14 +328,14 @@ func renderScreenshot2(outURL: URL) throws {
 
         // Primary Action Button
         fillRoundedRect(ctx, rect: CGRect(x: 786, y: 366, width: 398, height: 52), radius: 10, fill: cTeal700)
-        drawText("Convert This Page  (Alt+Shift+R)", in: CGRect(x: 786, y: 381, width: 398, height: 24), size: 15, weight: .bold, color: cWhite, align: .center)
+        drawText("Convert This Page  (Alt+Shift+L)", in: CGRect(x: 786, y: 381, width: 398, height: 24), size: 15, weight: .bold, color: cWhite, align: .center)
 
         // 2x2 Action Grid
         let gridBtns = [
             ("Whitelist Site", 786.0, 434.0),
             ("Blacklist Site", 992.0, 434.0),
             ("Settings & Profile", 786.0, 492.0),
-            ("Snippet Vault", 992.0, 492.0)
+            ("Lexiweft Studio", 992.0, 492.0)
         ]
         for (label, bx, by) in gridBtns {
             fillRoundedRect(ctx, rect: CGRect(x: bx, y: by, width: 192, height: 44), radius: 8, fill: cSlate50, stroke: cSlate300)
@@ -416,7 +416,7 @@ func renderScreenshot3(outURL: URL) throws {
         // Card 4: Cross-Platform Display & Ergonomics
         fillRoundedRect(ctx, rect: CGRect(x: 654, y: 448, width: 570, height: 304), radius: 12, fill: cWhite, stroke: cSlate300)
         drawText("4. Cross-Platform Display & Ergonomics Profiles", in: CGRect(x: 676, y: 468, width: 520, height: 24), size: 16.5, weight: .bold, color: cSlate900)
-        drawText("Same shared core across WebExtensions, Universal Snippet Vault PWA, Android, Apple, HarmonyOS NEXT, Handhelds, and BSD.", in: CGRect(x: 676, y: 500, width: 526, height: 42), size: 13, weight: .regular, color: cSlate600)
+        drawText("Same shared core across WebExtensions, Lexiweft Studio PWA, Android, Apple, HarmonyOS NEXT, Handhelds, and BSD.", in: CGRect(x: 676, y: 500, width: 526, height: 42), size: 13, weight: .regular, color: cSlate600)
 
         let modes = [
             ("Desktop / ChromeOS / GoogleBook", 676.0, 558.0, true),
@@ -482,7 +482,7 @@ func renderScreenshot4(outURL: URL) throws {
         drawText("Settings & API keys stay in device-local storage only. Paid Gemini models are strictly blocked. Wipe all data and revoke host permissions in one click.", in: CGRect(x: 78, y: 678, width: 520, height: 60), size: 13.5, weight: .regular, color: cSlate300, lineSpacing: 4)
 
         fillRoundedRect(ctx, rect: CGRect(x: 654, y: 590, width: 570, height: 162), radius: 12, fill: cWhite, stroke: cTeal700, lineWidth: 1.5)
-        _ = drawPill(ctx, text: "UNIVERSAL SNIPPET VAULT", x: 676, y: 610, height: 24, bg: cTeal100, fg: cTeal800, fontSize: 11)
+        _ = drawPill(ctx, text: "LEXIWEFT STUDIO LIBRARY", x: 676, y: 610, height: 24, bg: cTeal100, fg: cTeal800, fontSize: 11)
         drawText("Offline Search, Export JSON / Markdown & Portable PWA", in: CGRect(x: 676, y: 644, width: 520, height: 26), size: 16.5, weight: .bold, color: cSlate900)
         drawText("Save adapted academic excerpts locally across Desktop, Mobile, E-Ink, Foldable, XR & Handheld targets. Export bundles strip API keys automatically.", in: CGRect(x: 676, y: 678, width: 520, height: 60), size: 13.5, weight: .regular, color: cSlate600, lineSpacing: 4)
     }
@@ -495,7 +495,7 @@ func renderPromoSmall(outURL: URL) throws {
         fillGradient(ctx, rect: CGRect(x: 0, y: 0, width: 440, height: 280), start: cSlate900, end: cTeal800)
 
         drawBrandIcon(ctx, rect: CGRect(x: 24, y: 24, width: 48, height: 48))
-        drawText("PlainPage", in: CGRect(x: 86, y: 24, width: 320, height: 30), size: 22, weight: .bold, color: cWhite)
+        drawText("Lexiweft", in: CGRect(x: 86, y: 24, width: 320, height: 30), size: 22, weight: .bold, color: cWhite)
         drawText("Adaptive Reader for Gemini™", in: CGRect(x: 86, y: 52, width: 320, height: 20), size: 13, weight: .medium, color: cTeal100)
 
         drawText(
@@ -521,7 +521,7 @@ func renderPromoMarquee(outURL: URL) throws {
         // Left Hero Column
         drawBrandIcon(ctx, rect: CGRect(x: 64, y: 64, width: 68, height: 68))
         _ = drawPill(ctx, text: "INDEPENDENT MV3 UTILITY FOR GEMINI™", x: 150, y: 64, height: 28, bg: cTeal700, fg: cWhite, fontSize: 12)
-        drawText("PlainPage", in: CGRect(x: 150, y: 98, width: 560, height: 42), size: 34, weight: .bold, color: cWhite)
+        drawText("Lexiweft", in: CGRect(x: 150, y: 98, width: 560, height: 42), size: 34, weight: .bold, color: cWhite)
 
         drawText(
             "Turn Complex Websites Into Clear Reading Tailored to You",

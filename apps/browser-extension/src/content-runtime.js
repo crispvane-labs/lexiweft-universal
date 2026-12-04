@@ -1,6 +1,6 @@
 /**
- * PlainPage — Adaptive Reader for Gemini™ (Zero-PII)
- * PlainPage Content Runtime — Non-Destructive In-Place Replacer, Original RAM Restore & Shadow DOM Pill
+ * Lexiweft — Adaptive Reader for Gemini™ (Zero-PII)
+ * Lexiweft Content Runtime — Non-Destructive In-Place Replacer, Original RAM Restore & Shadow DOM Pill
  * Safe textContent-only DOM builder. Enforces local 4-Layer Hard Safety Guard before extracting any DOM text.
  */
 import { SHORT_NAME } from '../core/defaults.js';
@@ -8,11 +8,11 @@ import { evaluateUrlSafety, inspectDomRiskSignals } from '../core/safety-guard.j
 import { extractReadableBlocks, chunkBlocks, buildSafeNodesFromTokens } from '../core/dom-extractor.js';
 import { getProfileTokens } from '../core/platform-profiles.js';
 
-(function initPlainPageContentRuntime() {
-  if (globalThis.__plainPageContentInitialized) {
+(function initLexiweftContentRuntime() {
+  if (globalThis.__lexiweftContentInitialized) {
     return;
   }
-  globalThis.__plainPageContentInitialized = true;
+  globalThis.__lexiweftContentInitialized = true;
 
   const runtimeApi = typeof globalThis.browser !== 'undefined' ? globalThis.browser : globalThis.chrome;
   const originalDomMap = new Map();
@@ -62,7 +62,7 @@ import { getProfileTokens } from '../core/platform-profiles.js';
     }
 
     const host = document.createElement('div');
-    host.setAttribute('data-plainpage-ui', 'true');
+    host.setAttribute('data-lexiweft-ui', 'true');
     const shadow = host.attachShadow({ mode: 'open' });
 
     const style = document.createElement('style');
@@ -217,8 +217,8 @@ import { getProfileTokens } from '../core/platform-profiles.js';
     for (const saved of originalDomMap.values()) {
       if (saved.element && saved.element.isConnected) {
         saved.element.replaceChildren(...saved.nodes);
-        saved.element.removeAttribute('data-plainpage-adapted');
-        saved.element.removeAttribute('data-plainpage-block-id');
+        saved.element.removeAttribute('data-lexiweft-adapted');
+        saved.element.removeAttribute('data-lexiweft-block-id');
       }
     }
     originalDomMap.clear();
@@ -267,7 +267,7 @@ import { getProfileTokens } from '../core/platform-profiles.js';
     refs.toggleBtn.textContent = 'Cancel';
 
     isConverting = true;
-    const port = runtimeApi.runtime.connect({ name: 'plainpage-convert' });
+    const port = runtimeApi.runtime.connect({ name: 'lexiweft-convert' });
     activePort = port;
 
     port.onMessage.addListener((msg) => {
@@ -294,8 +294,8 @@ import { getProfileTokens } from '../core/platform-profiles.js';
 
           const safeNodes = buildSafeNodesFromTokens(adaptedText, state.linkMap, document);
           state.element.replaceChildren(...safeNodes);
-          state.element.setAttribute('data-plainpage-adapted', 'true');
-          state.element.setAttribute('data-plainpage-block-id', blockId);
+          state.element.setAttribute('data-lexiweft-adapted', 'true');
+          state.element.setAttribute('data-lexiweft-block-id', blockId);
         }
         isConverted = true;
         if (pillRefs) {

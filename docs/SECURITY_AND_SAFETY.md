@@ -1,6 +1,6 @@
 # Security & 4-Layer Non-Overridable Hard Safety Guard
 
-PlainPage enforces a **local-only, zero-telemetry 4-layer safety architecture** that cannot be bypassed by user Whitelists, Auto-Run toggles, or manual clicks.
+Lexiweft enforces a **local-only, zero-telemetry 4-layer safety architecture** that cannot be bypassed by user Whitelists, Auto-Run toggles, or manual clicks.
 
 ## Layer Breakdown
 1. **Layer 1 — Dark Web, Overlay Networks & Restricted Schemes:** Permanently blocks `.onion`, `.i2p`, `.loki`, `.freenet`, `.bit`, `.zkey`, `.exit`, darknet clearnet gateways (`tor2web`, `*.onion.ws`), browser internal URIs (`chrome://`, `about:`, `edge://`), extension stores, non-RFC1918 raw public IP literals, and financial Punycode homographs.

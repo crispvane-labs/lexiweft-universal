@@ -1,6 +1,6 @@
 /**
- * PlainPage — Adaptive Reader for Gemini™ (Zero-PII)
- * PlainPage MV3 Background Service Worker / Event Page
+ * Lexiweft — Adaptive Reader for Gemini™ (Zero-PII)
+ * Lexiweft MV3 Background Service Worker / Event Page
  */
 import { ext } from './browser-adapter.js';
 import { DEFAULT_SETTINGS, FREE_GEMINI_MODEL_CHAIN } from '../core/defaults.js';
@@ -8,8 +8,8 @@ import { evaluateSiteAccess, normalizeRulePattern, patternToOriginPermissions, v
 import { adaptBlocks, detectBuiltInAiAvailability, testGeminiFreeConnection } from '../core/ai-client.js';
 import { createExtensionStorageAdapter, createVaultStore } from '../core/snippet-vault.js';
 
-const SETTINGS_KEY = 'plainpage_settings_v1';
-const AUTORUN_SCRIPT_ID = 'plainpage-autorun';
+const SETTINGS_KEY = 'lexiweft_settings_v1';
+const AUTORUN_SCRIPT_ID = 'lexiweft-autorun';
 const activeTabAbortControllers = new Map();
 
 const vaultStore = createVaultStore(createExtensionStorageAdapter(ext.storageLocal));
@@ -263,7 +263,7 @@ if (ext.commands.onCommand) {
 
 if (ext.runtime.onConnect) {
   ext.runtime.onConnect.addListener((port) => {
-    if (port.name !== 'plainpage-convert') return;
+    if (port.name !== 'lexiweft-convert') return;
 
     const tabId = port.sender?.tab?.id || 0;
     const controller = new AbortController();

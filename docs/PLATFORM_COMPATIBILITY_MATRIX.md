@@ -4,7 +4,7 @@
 | :--- | :--- | :--- |
 | **Chrome, Edge, Brave, Arc (Desktop)** | `dist/chromium-unpacked` / CWS ZIP | MV3 `activeTab` + `optional_host_permissions`, Port streaming, Gemini Nano + Free Gemini API fallback. |
 | **Firefox (Desktop & Android)** | `dist/firefox-unpacked` / AMO ZIP | `browser.*` Promise adapter, Gecko MV3 manifest, AMO `data_collection_permissions`. |
-| **Safari (macOS, iOS, iPadOS, visionOS)** | `apps/apple` + `dist/safari-unpacked` | Universal SwiftUI Universal Snippet Vault container app + Safari Web Extension via `xcrun safari-web-extension-converter`. |
+| **Safari (macOS, iOS, iPadOS, visionOS)** | `apps/apple` + `dist/safari-unpacked` | Universal SwiftUI Lexiweft Studio container app + Safari Web Extension via `xcrun safari-web-extension-converter`. |
 | **macOS (Apple Silicon & Intel)** | WebExtensions + PWA | Zero arch-specific binaries; native dark/light theme & keyboard shortcuts. |
 | **Windows (x64 & Windows on ARM64)** | WebExtensions + PWA | 100% pure ESM runs natively on ARM64 with zero emulation overhead. |
 | **Linux (x64 & Linux ARM64)** | WebExtensions + PWA | Zero glibc native hosts; Flatpak browser compatible. |

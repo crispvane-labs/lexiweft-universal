@@ -1,7 +1,7 @@
 {
-  "name": "plainpage-universal",
+  "name": "lexiweft-universal",
   "version": "0.1.0",
-  "description": "Cross-platform adaptive web reader and Universal Snippet Vault with non-overridable local safety guard.",
+  "description": "Cross-platform adaptive web reader and Lexiweft Studio offline snippet library with non-overridable local safety guard.",
   "private": true,
   "type": "module",
   "scripts": {

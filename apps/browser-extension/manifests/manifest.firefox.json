@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "PlainPage — Adaptive Reader for Gemini™",
-  "short_name": "PlainPage",
+  "name": "Lexiweft — Adaptive Reader for Gemini™",
+  "short_name": "Lexiweft",
   "version": "0.1.0",
   "description": "Adapt webpage text to your reading level, language & background with Gemini AI. Local banking & high-risk site protection.",
   "icons": {
@@ -10,7 +10,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "PlainPage — Adaptive Reader for Gemini™",
+    "default_title": "Lexiweft — Adaptive Reader for Gemini™",
     "default_popup": "src/popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",
@@ -40,7 +40,7 @@
   "commands": {
     "convert-or-restore": {
       "suggested_key": {
-        "default": "Alt+Shift+R"
+        "default": "Alt+Shift+L"
       },
       "description": "Convert or restore the current webpage"
     },
@@ -53,7 +53,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "plainpage-reader@example.org",
+      "id": "lexiweft-reader@example.org",
       "strict_min_version": "128.0",
       "data_collection_permissions": {
         "required": [

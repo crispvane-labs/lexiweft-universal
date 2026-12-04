@@ -1,14 +1,14 @@
-// PlainPage Universal — Apple Container App (macOS, iOS, iPadOS, visionOS)
-// Zero-PII container host for Safari Web Extension + Universal Snippet Vault.
+// Lexiweft Universal — Apple Container App (macOS, iOS, iPadOS, visionOS)
+// Zero-PII container host for Safari Web Extension + Lexiweft Studio.
 
 import SwiftUI
 import WebKit
 
 @main
-struct PlainPageVaultApp: App {
+struct LexiweftStudioApp: App {
     var body: some Scene {
         WindowGroup {
-            PlainPageVaultRootView()
+            LexiweftStudioRootView()
                 #if os(visionOS)
                 .frame(minWidth: 680, minHeight: 540)
                 #endif
@@ -16,7 +16,7 @@ struct PlainPageVaultApp: App {
     }
 }
 
-struct PlainPageVaultRootView: View {
+struct LexiweftStudioRootView: View {
     @State private var showPrivacySheet = false
 
     var body: some View {
@@ -25,7 +25,7 @@ struct PlainPageVaultRootView: View {
                 VaultWebContainerView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .navigationTitle("PlainPage Vault")
+            .navigationTitle("Lexiweft Studio")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Privacy & Safety") {
@@ -48,9 +48,9 @@ struct PrivacySummarySheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("PlainPage Privacy & Local Safety Guard")
+            Text("Lexiweft Privacy & Local Safety Guard")
                 .font(.title2.bold())
-            Text("Enable the PlainPage Safari Web Extension in Safari Settings > Extensions to adapt dense web articles inline.")
+            Text("Enable the Lexiweft Safari Web Extension in Safari Settings > Extensions to adapt dense web articles inline.")
             Text("Global and Australian banking websites, dark web overlays, and high-risk credential/payment pages are permanently blocked locally on-device.")
             Text("All snippets and API keys stay strictly on this device. No developer servers exist.")
             Spacer()

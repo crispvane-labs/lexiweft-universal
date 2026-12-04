@@ -1,7 +1,7 @@
 import web_webview from '@ohos.web.webview';
 
 /**
- * PlainPage Universal — HarmonyOS NEXT ArkUI + ArkWeb Container
+ * Lexiweft Universal — HarmonyOS NEXT ArkUI + ArkWeb Container
  * Zero-PII scaffold hosting local rawfile/web-pwa Universal Snippet Vault.
  */
 @Entry
@@ -14,7 +14,7 @@ struct Index {
     Column() {
       if (!this.consentAccepted) {
         Column({ space: 12 }) {
-          Text('PlainPage Universal — Privacy & Local Safety Notice')
+          Text('Lexiweft Universal — Privacy & Local Safety Notice')
             .fontSize(20)
             .fontWeight(FontWeight.Bold)
           Text('Your snippets, reader profile, and safety lists stay locally on this device. Optional cloud AI calls require your explicit consent and API key in Settings.')

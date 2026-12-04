@@ -1,5 +1,5 @@
 /**
- * PlainPage Universal — Non-Overridable 4-Layer Local Hard Safety Guard
+ * Lexiweft Universal — Non-Overridable 4-Layer Local Hard Safety Guard
  * Zero-PII shared core module. Runs 100% locally with zero network telemetry.
  */
 import {

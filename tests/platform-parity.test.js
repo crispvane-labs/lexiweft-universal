@@ -1,5 +1,5 @@
 /**
- * PlainPage Universal — Cross-Platform Manifest, SDK & Staged Asset Parity Suite
+ * Lexiweft Universal — Cross-Platform Manifest, SDK & Staged Asset Parity Suite
  * Verifies version, bundle ID, store compliance, Android API 36 / 16 KB page-size,
  * WebView security hardening, and byte-for-byte native web-pwa staging.
  */
@@ -47,7 +47,7 @@ function hashDirectoryTree(dirPath) {
   return digestMap;
 }
 
-test('Cross-platform version (0.1.0) and bundle-ID (app.plainpage.universal) parity across all 6 targets', () => {
+test('Cross-platform version (0.1.0) and bundle-ID (app.lexiweft.universal) parity across all 6 targets', () => {
   const pkg = readJson('package.json');
   assert.equal(pkg.version, '0.1.0');
 
@@ -85,16 +85,16 @@ test('Cross-platform version (0.1.0) and bundle-ID (app.plainpage.universal) par
   }
 
   const androidGradle = readText('apps/android/app/build.gradle.kts');
-  assert.match(androidGradle, /namespace\s*=\s*"app\.plainpage\.universal"/);
-  assert.match(androidGradle, /applicationId\s*=\s*"app\.plainpage\.universal"/);
+  assert.match(androidGradle, /namespace\s*=\s*"app\.lexiweft\.universal"/);
+  assert.match(androidGradle, /applicationId\s*=\s*"app\.lexiweft\.universal"/);
   assert.match(androidGradle, /versionName\s*=\s*"0\.1\.0"/);
 
   const harmonyApp = readJson('apps/harmonyos/AppScope/app.json5');
-  assert.equal(harmonyApp.app?.bundleName, 'app.plainpage.universal');
+  assert.equal(harmonyApp.app?.bundleName, 'app.lexiweft.universal');
   assert.equal(harmonyApp.app?.versionName, '0.1.0');
 
   const appleScript = readText('apps/apple/convert-safari-extension.sh');
-  assert.match(appleScript, /--bundle-identifier\s+"app\.plainpage\.universal"/);
+  assert.match(appleScript, /--bundle-identifier\s+"app\.lexiweft\.universal"/);
 });
 
 test('Store, OS, SDK API-36, 16 KB page-size, and WebView hardening invariants', () => {
@@ -106,7 +106,7 @@ test('Store, OS, SDK API-36, 16 KB page-size, and WebView hardening invariants',
 
   const firefox = readJson('apps/browser-extension/manifests/manifest.firefox.json');
   assert.deepEqual(firefox.background?.scripts, ['src/background.js']);
-  assert.equal(firefox.browser_specific_settings?.gecko?.id, 'plainpage-reader@example.org');
+  assert.equal(firefox.browser_specific_settings?.gecko?.id, 'lexiweft-reader@example.org');
   assert.equal(firefox.browser_specific_settings?.gecko?.strict_min_version, '128.0');
   assert.equal(firefox.browser_specific_settings?.gecko_android?.strict_min_version, '128.0');
   assert.deepEqual(firefox.browser_specific_settings?.gecko?.data_collection_permissions?.required, ['none']);
@@ -131,7 +131,7 @@ test('Store, OS, SDK API-36, 16 KB page-size, and WebView hardening invariants',
   assert.match(androidManifest, /android:allowBackup="false"/);
   assert.match(androidManifest, /android:usesCleartextTraffic="false"/);
 
-  const mainActivity = readText('apps/android/app/src/main/kotlin/app/plainpage/universal/MainActivity.kt');
+  const mainActivity = readText('apps/android/app/src/main/kotlin/app/lexiweft/universal/MainActivity.kt');
   assert.match(mainActivity, /settings\.allowFileAccess\s*=\s*false/);
   assert.match(mainActivity, /settings\.allowContentAccess\s*=\s*false/);
   assert.match(mainActivity, /WebSettings\.MIXED_CONTENT_NEVER_ALLOW/);
@@ -211,10 +211,10 @@ test('Deterministic dist/SHA256SUMS.txt manifest matches all built ZIP archives 
   assert.deepEqual(parsedEntries, sortedEntries, 'SHA256SUMS.txt entries must be deterministically sorted');
 
   const expectedRequired = [
-    'dist/plainpage-chromium-0.1.0.zip',
-    'dist/plainpage-firefox-0.1.0.zip',
-    'dist/plainpage-safari-0.1.0.zip',
-    'dist/plainpage-web-pwa-0.1.0.zip'
+    'dist/lexiweft-chromium-0.1.0.zip',
+    'dist/lexiweft-firefox-0.1.0.zip',
+    'dist/lexiweft-safari-0.1.0.zip',
+    'dist/lexiweft-web-pwa-0.1.0.zip'
   ];
   const storeAssetsDir = path.join(ROOT, 'store-assets');
   if (fs.existsSync(storeAssetsDir)) {
@@ -235,7 +235,7 @@ test('Apple Safari host app wires standalone Universal Snippet Vault for App Sto
   assert.match(convertScript, /safari-ext-banner/);
   assert.match(convertScript, /globalThis\.show\s*=/);
 
-  const generatedAppDir = path.join(ROOT, 'apps', 'apple', 'generated-xcode', 'PlainPage Vault');
+  const generatedAppDir = path.join(ROOT, 'apps', 'apple', 'generated-xcode', 'Lexiweft Studio');
   if (!fs.existsSync(generatedAppDir)) return;
 
   const mainHtml = fs.readFileSync(
@@ -314,7 +314,7 @@ test('Android 16 adaptive/monochrome vector launcher icon and strict OS network_
     assert.ok(vecXml.includes('android:height="108dp"'), `${vecPath} must use 108dp adaptive icon height`);
   }
 
-  const mainActivity = readText('apps/android/app/src/main/kotlin/app/plainpage/universal/MainActivity.kt');
+  const mainActivity = readText('apps/android/app/src/main/kotlin/app/lexiweft/universal/MainActivity.kt');
   assert.ok(mainActivity.includes('ALLOWED_WEBVIEW_HOSTS'), 'MainActivity.kt must enforce WebView host allowlist');
   assert.ok(mainActivity.includes('generativelanguage.googleapis.com'), 'MainActivity.kt missing Gemini host allowlist');
 });
@@ -323,7 +323,7 @@ test('Opt-in Git pre-commit Zero-PII hook installer supports install, status, no
   const installer = path.join(ROOT, 'compliance', 'scripts', 'install_git_hooks.py');
   assert.ok(fs.existsSync(installer), 'install_git_hooks.py must exist');
 
-  const tmpGitDir = fs.mkdtempSync(path.join(os.tmpdir(), 'plainpage-hook-'));
+  const tmpGitDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lexiweft-hook-'));
   const runHookCli = (args) =>
     execFileSync('python3', ['-B', installer, '--git-dir', tmpGitDir, ...args], {
       encoding: 'utf8'
@@ -338,7 +338,7 @@ test('Opt-in Git pre-commit Zero-PII hook installer supports install, status, no
 
     const hookPath = path.join(tmpGitDir, 'hooks', 'pre-commit');
     const hookText = fs.readFileSync(hookPath, 'utf8');
-    assert.ok(hookText.includes('PLAINPAGE_ZERO_PII_PRE_COMMIT_HOOK_V1'));
+    assert.ok(hookText.includes('LEXIWEFT_ZERO_PII_PRE_COMMIT_HOOK_V1'));
     assert.ok(hookText.includes('audit_pii.py" --channel all'));
     assert.equal(hookText.includes('/' + 'Users' + '/'), false, 'Hook must not embed local home paths');
     assert.ok((fs.statSync(hookPath).mode & 0o111) !== 0, 'Hook must be executable');
@@ -421,7 +421,7 @@ test('Strict zero-exfiltration Content Security Policy enforced across all manif
     'apps/browser-extension/src/options.html',
     'apps/browser-extension/src/popup.html'
   ];
-  const appleMainRel = 'apps/apple/generated-xcode/PlainPage Vault/Shared (App)/Resources/Base.lproj/Main.html';
+  const appleMainRel = 'apps/apple/generated-xcode/Lexiweft Studio/Shared (App)/Resources/Base.lproj/Main.html';
   if (fs.existsSync(path.join(ROOT, appleMainRel))) {
     htmlTargets.push(appleMainRel);
   }
@@ -508,7 +508,7 @@ test('Android 16 predictive back, BadParcelable-safe share bounds, and popup loc
   const androidManifest = readText('apps/android/app/src/main/AndroidManifest.xml');
   assert.match(androidManifest, /android:enableOnBackInvokedCallback="true"/);
 
-  const mainActivity = readText('apps/android/app/src/main/kotlin/app/plainpage/universal/MainActivity.kt');
+  const mainActivity = readText('apps/android/app/src/main/kotlin/app/lexiweft/universal/MainActivity.kt');
   assert.ok(mainActivity.includes('import androidx.activity.OnBackPressedCallback'));
   assert.ok(mainActivity.includes('onBackPressedDispatcher.addCallback'));
   assert.ok(mainActivity.includes('backCallback.isEnabled = view.canGoBack()'));
@@ -529,8 +529,8 @@ test('Apple WKWebView and HarmonyOS ArkWeb enforce force-cast-free bridge, popup
   assert.ok(convertScript.includes('url.isFileURL'));
   assert.ok(convertScript.includes('decisionHandler(.cancel)'));
 
-  const swiftApp = readText('apps/apple/PlainPageVaultApp.swift');
-  assert.equal(swiftApp.includes('as!'), false, 'PlainPageVaultApp.swift must not use Swift force-casts');
+  const swiftApp = readText('apps/apple/LexiweftStudioApp.swift');
+  assert.equal(swiftApp.includes('as!'), false, 'LexiweftStudioApp.swift must not use Swift force-casts');
   assert.ok(swiftApp.includes('WKNavigationDelegate'));
   assert.ok(swiftApp.includes('javaScriptCanOpenWindowsAutomatically = false'));
   assert.ok(swiftApp.includes('webView.navigationDelegate = delegate'));
@@ -543,7 +543,7 @@ test('Apple WKWebView and HarmonyOS ArkWeb enforce force-cast-free bridge, popup
     'apps',
     'apple',
     'generated-xcode',
-    'PlainPage Vault',
+    'Lexiweft Studio',
     'Shared (App)',
     'ViewController.swift'
   );
@@ -584,7 +584,7 @@ test('Minimal release archive hygiene excludes build-time core/safety-lists/*.js
     'apps',
     'apple',
     'generated-xcode',
-    'PlainPage Vault',
+    'Lexiweft Studio',
     'Shared (Extension)',
     'Resources'
   );
@@ -613,7 +613,7 @@ test('5 Dec 2026 Master Plan, EU CRA SECURITY.md, CycloneDX SBOM, PrivacyInfo.xc
   const sbom = readJson('compliance/sbom.cdx.json');
   assert.equal(sbom.bomFormat, 'CycloneDX');
   assert.equal(sbom.specVersion, '1.5');
-  assert.equal(sbom.metadata?.component?.name, 'plainpage-universal');
+  assert.equal(sbom.metadata?.component?.name, 'lexiweft-universal');
   assert.equal(sbom.metadata?.component?.version, '0.1.0');
   assert.equal('timestamp' in (sbom.metadata || {}), false, 'SBOM must omit volatile timestamps for determinism');
   assert.equal(Array.isArray(sbom.components) && sbom.components.length, 4, 'SBOM must list all 4 AndroidX runtime libraries');
@@ -634,7 +634,7 @@ test('5 Dec 2026 Master Plan, EU CRA SECURITY.md, CycloneDX SBOM, PrivacyInfo.xc
     assert.ok(privacyManifest.includes(requiredKey), `apps/apple/PrivacyInfo.xcprivacy missing ${requiredKey}`);
   }
 
-  const generatedAppleDir = path.join(ROOT, 'apps', 'apple', 'generated-xcode', 'PlainPage Vault');
+  const generatedAppleDir = path.join(ROOT, 'apps', 'apple', 'generated-xcode', 'Lexiweft Studio');
   if (fs.existsSync(generatedAppleDir)) {
     for (const sub of ['Shared (App)', 'Shared (Extension)']) {
       const copiedManifest = path.join(generatedAppleDir, sub, 'Resources', 'PrivacyInfo.xcprivacy');
@@ -713,4 +713,41 @@ test('Pre-submission multi-jurisdiction trademark clearance report documents Cla
     readText('README.md').includes('docs/TRADEMARK_CLEARANCE_REPORT.md'),
     'README.md must link docs/TRADEMARK_CLEARANCE_REPORT.md'
   );
+});
+
+test('Rebrand completeness: zero active PlainPage identifiers remain outside historical clearance provenance', () => {
+  const excluded = new Set([
+    'docs/TRADEMARK_CLEARANCE_REPORT.md',
+    'compliance/scripts/audit_pii.py',
+    'compliance/scripts/install_git_hooks.py',
+    'tests/platform-parity.test.js'
+  ]);
+  const binaryExts = new Set(['.png', '.jar', '.zip', '.apk', '.aab', '.ico', '.icns']);
+  const skipDirs = new Set(['.git', 'dist', 'store-assets', 'node_modules', 'generated-xcode', 'build', '.gradle', '__pycache__']);
+  const offenders = [];
+
+  function scanDir(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (skipDirs.has(entry.name)) continue;
+        scanDir(path.join(dir, entry.name));
+      } else if (entry.isFile()) {
+        const full = path.join(dir, entry.name);
+        const rel = path.relative(ROOT, full).split(path.sep).join('/');
+        if (excluded.has(rel) || binaryExts.has(path.extname(rel).toLowerCase())) continue;
+        const text = fs.readFileSync(full, 'utf8');
+        if (text.toLowerCase().includes('plain' + 'page')) {
+          offenders.push(rel);
+        }
+      }
+    }
+  }
+
+  scanDir(ROOT);
+  assert.deepEqual(offenders, [], `Found stray retired brand references in: ${offenders.join(', ')}`);
+
+  const chromium = readJson('apps/browser-extension/manifests/manifest.chromium.json');
+  const firefox = readJson('apps/browser-extension/manifests/manifest.firefox.json');
+  assert.equal(chromium.commands?.['convert-or-restore']?.suggested_key?.default, 'Alt+Shift+L');
+  assert.equal(firefox.commands?.['convert-or-restore']?.suggested_key?.default, 'Alt+Shift+L');
 });

@@ -226,7 +226,7 @@ function createMv3Harness() {
   const mockChrome = {
     runtime: {
       lastError: null,
-      getURL: (p) => `chrome-extension://plainpage-test/${p}`,
+      getURL: (p) => `chrome-extension://lexiweft-test/${p}`,
       openOptionsPage: (cb) => { if (cb) cb(); },
       onInstalled: { addListener: () => {} },
       onStartup: { addListener: () => {} },
@@ -557,7 +557,7 @@ test('E2E 2: Live DOM password input triggers Layer 4 Hard Safety Block even on 
   const res = await harness.bgSendMessage({ type: 'TRIGGER_CONVERT_ACTIVE' });
   assert.equal(res.ok, false);
   assert.equal(res.blocked, true);
-  assert.equal(p.getAttribute('data-plainpage-adapted'), null);
+  assert.equal(p.getAttribute('data-lexiweft-adapted'), null);
 });
 
 test('E2E 3: Full Port-streamed academic conversion preserves links/ads/math and Master Off restores DOM', async () => {
@@ -644,20 +644,20 @@ test('E2E 3: Full Port-streamed academic conversion preserves links/ads/math and
   assert.equal(harness.state.fetchCalls[0].url.includes('test-free-key-xyz'), false);
   assert.equal(harness.state.fetchCalls[0].init.headers['x-goog-api-key'], 'test-free-key-xyz');
 
-  assert.equal(proseP.getAttribute('data-plainpage-adapted'), 'true');
+  assert.equal(proseP.getAttribute('data-lexiweft-adapted'), 'true');
   assert.ok(proseP.textContent.includes('Simple plain summary linking to the longitudinal benchmark [12].'));
   const rebuiltLink = proseP.querySelector('a');
   assert.equal(rebuiltLink.getAttribute('href'), 'https://arxiv.org/abs/2501.04192');
   assert.equal(rebuiltLink.getAttribute('rel'), 'noopener noreferrer');
 
   // AdSense and KaTeX must remain 100% untouched
-  assert.equal(adText.getAttribute('data-plainpage-adapted'), null);
+  assert.equal(adText.getAttribute('data-lexiweft-adapted'), null);
   assert.ok(adText.textContent.includes('Sponsored advertisement copy'));
-  assert.equal(mathText.getAttribute('data-plainpage-adapted'), null);
+  assert.equal(mathText.getAttribute('data-lexiweft-adapted'), null);
   assert.ok(mathText.textContent.includes('E = mc^2'));
 
   // Shadow DOM floating pill mounted cleanly
-  const pill = doc.querySelector('[data-plainpage-ui="true"]');
+  const pill = doc.querySelector('[data-lexiweft-ui="true"]');
   assert.ok(pill);
   assert.ok(pill.shadowRoot);
 
@@ -665,9 +665,9 @@ test('E2E 3: Full Port-streamed academic conversion preserves links/ads/math and
   const offRes = await harness.bgSendMessage({ type: 'TOGGLE_POWER' });
   assert.equal(offRes.settings.enabled, false);
   assert.equal(harness.state.badgeByTab.get(1)?.text, 'OFF');
-  assert.equal(proseP.getAttribute('data-plainpage-adapted'), null);
+  assert.equal(proseP.getAttribute('data-lexiweft-adapted'), null);
   assert.ok(proseP.textContent.includes('Empirical parameterizations exhibit heteroscedastic variance'));
-  assert.equal(doc.querySelector('[data-plainpage-ui="true"]'), null);
+  assert.equal(doc.querySelector('[data-lexiweft-ui="true"]'), null);
 });
 
 test('E2E 4: Whitelist Auto-Run registers dynamic content scripts and Blacklist overrides Whitelist', async () => {
@@ -684,7 +684,7 @@ test('E2E 4: Whitelist Auto-Run registers dynamic content scripts and Blacklist 
   assert.equal(wlRes.ok, true);
 
   assert.equal(harness.state.registeredScripts.length, 1);
-  assert.equal(harness.state.registeredScripts[0].id, 'plainpage-autorun');
+  assert.equal(harness.state.registeredScripts[0].id, 'lexiweft-autorun');
   assert.ok(harness.state.registeredScripts[0].matches.includes('https://arxiv.org/*'));
 
   const shouldRun = await harness.bgSendMessage({

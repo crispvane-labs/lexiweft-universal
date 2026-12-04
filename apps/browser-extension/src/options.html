@@ -1,19 +1,19 @@
-<!-- PlainPage — Adaptive Reader for Gemini™ (Zero-PII) -->
+<!-- Lexiweft — Adaptive Reader for Gemini™ (Zero-PII) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Configure your PlainPage reader profile, custom instructions, site rules, and offline Universal Snippet Vault.">
-  <title>Settings — PlainPage Adaptive Reader for Gemini™</title>
+  <meta name="description" content="Configure your Lexiweft reader profile, custom instructions, site rules, and offline Lexiweft Studio snippet library.">
+  <title>Settings — Lexiweft Adaptive Reader for Gemini™</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <div class="page-shell">
     <header class="page-header">
       <div>
-        <h1>PlainPage — Settings &amp; Universal Snippet Vault</h1>
+        <h1>Lexiweft — Settings &amp; Lexiweft Studio</h1>
         <p class="subtitle">Adaptive Reader for Gemini™ · Zero-Telemetry Local Settings</p>
       </div>
       <div class="header-actions">
@@ -31,7 +31,7 @@
       <!-- Natural-Language Profile -->
       <section class="card">
         <h2>1. Your Reader Profile (Natural Language)</h2>
-        <p class="help">Describe your preferred reading level, language, profession, academic qualifications, and background. PlainPage tailors technical jargon and explanations to match.</p>
+        <p class="help">Describe your preferred reading level, language, profession, academic qualifications, and background. Lexiweft tailors technical jargon and explanations to match.</p>
         <label class="field-label" for="readerProfileInput">Reader Profile</label>
         <textarea id="readerProfileInput" rows="5" maxlength="2000" placeholder="Example: Reading level: Year 12 plain English. Target language: English. Background: high-school science teacher or curious general reader. Explain clinical or physics jargon with everyday examples."></textarea>
         <div id="profileChips" class="chip-row" aria-label="Profile examples"></div>
@@ -40,7 +40,7 @@
       <!-- Gemini-style Custom Instructions -->
       <section class="card">
         <h2>2. Custom Instructions (Personalisation)</h2>
-        <p class="help">Works like Custom Instructions in Gemini apps: tell PlainPage how to format, summarize, keep citations, or adapt tone across pages.</p>
+        <p class="help">Works like Custom Instructions in Gemini apps: tell Lexiweft how to format, summarize, keep citations, or adapt tone across pages.</p>
         <label class="field-label" for="customInstructionsInput">Custom Instructions</label>
         <textarea id="customInstructionsInput" rows="5" maxlength="2000" placeholder="Example: Keep all dates, sample sizes, and inline citations intact. Define specialist acronyms in parentheses on first mention. Keep paragraphs short."></textarea>
         <div id="instructionChips" class="chip-row" aria-label="Custom instruction examples"></div>
@@ -95,7 +95,7 @@
         <div class="disclosure-box">
           <h3>Prominent In-App Privacy Disclosure (Required for Cloud Mode)</h3>
           <ul>
-            <li><strong>Direct Client-to-Google Connection:</strong> PlainPage operates zero developer servers. When Cloud Mode runs, only the selected webpage prose, your Reader Profile, and Custom Instructions are sent directly from your browser to Google's Gemini API.</li>
+            <li><strong>Direct Client-to-Google Connection:</strong> Lexiweft operates zero developer servers. When Cloud Mode runs, only the selected webpage prose, your Reader Profile, and Custom Instructions are sent directly from your browser to Google's Gemini API.</li>
             <li><strong>Free-Tier API Data Policy:</strong> Google's free Gemini Developer API tier allows Google to use submitted prompts and responses to improve products. For sensitive reading, switch to <strong>On-Device Only</strong> mode.</li>
             <li><strong>Banking &amp; High-Risk Exclusion:</strong> Do not paste sensitive PII or credentials into your profile; banking, dark-web, and password/payment pages are permanently blocked.</li>
           </ul>
@@ -146,7 +146,7 @@
 
       <!-- Universal Snippet Vault -->
       <section id="vaultSection" class="card">
-        <h2>6. Universal Snippet Vault (Offline Local Storage)</h2>
+        <h2>6. Lexiweft Studio (Offline Snippet Library)</h2>
         <p class="help">Save adapted academic excerpts locally, export portable JSON or Markdown backups (API keys are never exported), or wipe everything cleanly.</p>
         <div class="input-row">
           <input id="vaultSearchInput" type="search" aria-label="Search saved snippets" placeholder="Search saved snippets...">
@@ -164,7 +164,7 @@
     </main>
 
     <footer class="page-footer">
-      <p><strong>PlainPage — Adaptive Reader for Gemini™</strong> · Maintainer: PlainPage Universal Contributors</p>
+      <p><strong>Lexiweft — Adaptive Reader for Gemini™</strong> · Maintainer: Lexiweft Universal Contributors</p>
       <p>Independent utility. Not affiliated with, endorsed by, or sponsored by Alphabet Inc., Google LLC, Apple Inc., Mozilla Foundation, or Huawei. Statutory consumer guarantees under the Australian Consumer Law apply and are never excluded.</p>
     </footer>
   </div>

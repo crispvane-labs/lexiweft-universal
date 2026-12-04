@@ -1,9 +1,9 @@
 # Chrome Web Store & Multi-Store Release Kit (Verified 5 December 2026)
 
-**Extension Name:** `PlainPage — Adaptive Reader for Gemini™`  
-**Short Name:** `PlainPage`  
+**Extension Name:** `Lexiweft — Adaptive Reader for Gemini™`  
+**Short Name:** `Lexiweft`  
 **Version:** `0.1.0`  
-**Maintainer:** `PlainPage Universal Contributors` *(For untracked local Chrome Web Store builds that require verified publisher contact attribution, use the opt-in dual-target flag `python3 -B compliance/scripts/package_all.py --store-attribution store-attribution.local.json` with an untracked local config ignored by `.gitignore`; enter statutory EU DSA trader details directly inside each store's developer dashboard only — never embed personal PII inside Git-tracked repository files.)*
+**Maintainer:** `Lexiweft Universal Contributors` *(For untracked local Chrome Web Store builds that require verified publisher contact attribution, use the opt-in dual-target flag `python3 -B compliance/scripts/package_all.py --store-attribution store-attribution.local.json` with an untracked local config ignored by `.gitignore`; enter statutory EU DSA trader details directly inside each store's developer dashboard only — never embed personal PII inside Git-tracked repository files.)*
 
 ---
 
@@ -11,7 +11,7 @@
 
 | Asset Role | Relative File | Verified Specification |
 | :--- | :--- | :--- |
-| **Chrome Web Store Package** | `dist/plainpage-chromium-0.1.0.zip` | MV3, `~70 KB` (cap: `2 GB`), no deprecated `"author"` key, `description` `122/132` chars |
+| **Chrome Web Store Package** | `dist/lexiweft-chromium-0.1.0.zip` | MV3, `~70 KB` (cap: `2 GB`), no deprecated `"author"` key, `description` `122/132` chars |
 | **Store Listing Icon** | `dist/chromium-unpacked/icons/icon-128.png` | `128x128` RGBA PNG, 0 metadata chunks |
 | **Screenshot 1** | `store-assets/screenshot-1-academic-adaptation.png` | `1280x800`, 24-bit RGB (no alpha), 0 metadata chunks |
 | **Screenshot 2** | `store-assets/screenshot-2-popup-and-power-controls.png` | `1280x800`, 24-bit RGB (no alpha), 0 metadata chunks |
@@ -24,7 +24,7 @@
 
 ## 2. Chrome Web Store Dashboard Fields (Copy-Paste Ready)
 
-- **Title:** `PlainPage — Adaptive Reader for Gemini™`
+- **Title:** `Lexiweft — Adaptive Reader for Gemini™`
 - **Summary (122 / 132 characters):**
   `Adapt webpage text to your reading level, language & background with Gemini AI. Local banking & high-risk site protection.`
 - **Category:** `Accessibility` (or `Productivity`)
@@ -57,30 +57,30 @@
   - **`storage`:** Stores Reader Profile, Custom Instructions, Whitelist/Blacklist, display profile, optional local API key, and Snippet Vault records strictly in device-local `chrome.storage.local` (never synced).
   - **`optional_host_permissions` (`https://*/*`, `http://*/*`):** Requested per-origin at runtime only when the user enables Auto-Run on a whitelisted site or explicitly grants consent to connect directly to `generativelanguage.googleapis.com`.
 - **Remote Code Declaration:** `No, I am not using remote code` (100% locally bundled ES modules and IIFE scripts; zero dynamic script evaluation).
-- **Data Usage Declarations:** PlainPage operates zero developer servers and does not collect, sell, or share browsing history, credentials, or user data. Webpage text and profile prompts stay on-device (Gemini Nano) or travel directly from the user's browser to Google's Gemini API only after explicit Prominent Disclosure consent.
+- **Data Usage Declarations:** Lexiweft operates zero developer servers and does not collect, sell, or share browsing history, credentials, or user data. Webpage text and profile prompts stay on-device (Gemini Nano) or travel directly from the user's browser to Google's Gemini API only after explicit Prominent Disclosure consent.
 - **EU DSA Trader Declaration Reminder:** Enter statutory EU DSA trader/non-trader details manually inside the Chrome Web Store Developer Dashboard account profile only—never embed home address or phone details inside extension files or `.zip` packages.
 
 ---
 
 ## 4. Mozilla Add-ons (`Firefox AMO` — Desktop & Android)
 
-- **Upload Archive:** `dist/plainpage-firefox-0.1.0.zip` (`~66 KB`; MV3 event page `background.scripts: ["src/background.js"]`, `type: "module"`).
-- **Add-on ID & Minimum Versions:** `gecko.id: "plainpage-reader@example.org"`, `strict_min_version: "128.0"` for both `gecko` (Desktop) and `gecko_android` (Firefox for Android).
+- **Upload Archive:** `dist/lexiweft-firefox-0.1.0.zip` (`~66 KB`; MV3 event page `background.scripts: ["src/background.js"]`, `type: "module"`).
+- **Add-on ID & Minimum Versions:** `gecko.id: "lexiweft-reader@example.org"`, `strict_min_version: "128.0"` for both `gecko` (Desktop) and `gecko_android` (Firefox for Android).
 - **Mandatory Built-in Data Collection Consent (`data_collection_permissions`):**
   ```json
   "data_collection_permissions": {
     "required": ["none"]
   }
   ```
-  PlainPage collects and transmits zero telemetry or browsing history to developer servers. Optional direct client-to-Google Gemini API calls require explicit in-app Prominent Disclosure consent and a user-supplied free Google AI Studio API key.
+  Lexiweft collects and transmits zero telemetry or browsing history to developer servers. Optional direct client-to-Google Gemini API calls require explicit in-app Prominent Disclosure consent and a user-supplied free Google AI Studio API key.
 - **Category & License:** `Appearance` / `Language Support` (or `Productivity`); License: `MIT`.
 - **Source Code Submission Note:** All extension scripts (`src/background.js`, `src/popup.js`, `src/options.js`, `src/browser-adapter.js`, `core/*.js`, and concatenated `src/content.bundle.js`) are unminified, unobfuscated plain JavaScript. No separate transpiled source archive is required unless requested by AMO reviewers (if requested, archive the repository excluding `.git`, `dist/`, `store-assets/`, and native build outputs).
 - **Notes for AMO Reviewers (Copy-Paste Ready):**
   ```text
-  PlainPage requires no login or developer backend.
+  Lexiweft requires no login or developer backend.
   1. Open Settings (Options page) to inspect Reader Profile starter chips, Custom Instructions, Display Profiles (including E-Ink), and the local Universal Snippet Vault.
   2. Test the 4-Layer Local Hard Safety Guard by attempting to whitelist "commbank.com.au" or "example1234567890.onion" — both are permanently rejected locally.
-  3. Open any standard article (e.g., https://en.wikipedia.org/wiki/Readability) and click the toolbar icon -> "Convert This Page": without Prominent Disclosure consent, PlainPage extracts readable blocks locally and displays the Prominent Disclosure notice without sending any network request.
+  3. Open any standard article (e.g., https://en.wikipedia.org/wiki/Readability) and click the toolbar icon -> "Convert This Page": without Prominent Disclosure consent, Lexiweft extracts readable blocks locally and displays the Prominent Disclosure notice without sending any network request.
   4. Optional live adaptation can be tested with any free Google AI Studio Gemini API key after accepting the Prominent Disclosure checkbox in Settings.
   ```
 
@@ -88,7 +88,7 @@
 
 ## 5. Microsoft Edge Add-ons (`Partner Center`)
 
-- **Upload Archive:** `dist/plainpage-chromium-0.1.0.zip` (`~70 KB`, Manifest V3, comment-free `manifest.json`).
+- **Upload Archive:** `dist/lexiweft-chromium-0.1.0.zip` (`~70 KB`, Manifest V3, comment-free `manifest.json`).
 - **Visual Assets:**
   - **Store Icon:** `dist/chromium-unpacked/icons/icon-128.png` (`128x128` PNG, 0 metadata chunks).
   - **Screenshots (`1280x800` 24-bit PNG):** `store-assets/screenshot-1-academic-adaptation.png`, `store-assets/screenshot-2-popup-and-power-controls.png`, `store-assets/screenshot-3-profile-and-custom-instructions.png`, `store-assets/screenshot-4-safety-guard-and-privacy.png`.
@@ -96,7 +96,7 @@
 - **Category & Summary:** Category: `Accessibility` (secondary: `Productivity`); Short Summary (`122 / 132` chars): `Adapt webpage text to your reading level, language & background with Gemini AI. Local banking & high-risk site protection.`
 - **Certification Notes for Edge Reviewers (Copy-Paste Ready):**
   ```text
-  No user account or sign-in is required. PlainPage operates zero developer servers and uses least-privilege permissions (activeTab, scripting, storage, plus runtime per-origin optional_host_permissions).
+  No user account or sign-in is required. Lexiweft operates zero developer servers and uses least-privilege permissions (activeTab, scripting, storage, plus runtime per-origin optional_host_permissions).
   - Test Settings UI, starter chips, E-Ink ergonomics profile, Universal Snippet Vault, and 1-click "Wipe All Local Data".
   - Verify the non-overridable local Hard Safety Guard blocks banking domains (e.g., commbank.com.au) and .onion domains from whitelisting or execution.
   - On standard pages, clicking "Convert This Page" enforces Prominent Disclosure consent before any optional direct request to generativelanguage.googleapis.com using a user-supplied free Google AI Studio key.
@@ -106,12 +106,12 @@
 
 ## 6. Apple App Store Connect (`macOS 14+`, `iOS 17+`, `iPadOS 17+`, `visionOS 2+`)
 
-- **App Name & Bundle Identifier:** `PlainPage Vault` (`app.plainpage.universal`) with embedded Safari Web Extension (`PlainPage Vault Extension`).
-- **Build Generation & Privacy Manifest:** Run `apps/apple/convert-safari-extension.sh` (passes `--copy-resources --no-open --no-prompt --force`, automatically scrubs Xcode `Created by` template PII headers, replaces Xcode's `message.body as! String` force-cast with a `guard let` check, copies `apps/apple/PrivacyInfo.xcprivacy` into both `Shared (App)/Resources/` and `Shared (Extension)/Resources/`, and strips `eXIf` metadata chunks from generated AppIcon PNGs) into `apps/apple/generated-xcode/`, and wire `apps/apple/PlainPageVaultApp.swift` + `dist/web-pwa/` into the host container target.
+- **App Name & Bundle Identifier:** `Lexiweft Studio` (`app.lexiweft.universal`) with embedded Safari Web Extension (`Lexiweft Studio Extension`).
+- **Build Generation & Privacy Manifest:** Run `apps/apple/convert-safari-extension.sh` (passes `--copy-resources --no-open --no-prompt --force`, automatically scrubs Xcode `Created by` template PII headers, replaces Xcode's `message.body as! String` force-cast with a `guard let` check, copies `apps/apple/PrivacyInfo.xcprivacy` into both `Shared (App)/Resources/` and `Shared (Extension)/Resources/`, and strips `eXIf` metadata chunks from generated AppIcon PNGs) into `apps/apple/generated-xcode/`, and wire `apps/apple/LexiweftVaultApp.swift` + `dist/web-pwa/` into the host container target.
 - **Apple Privacy Manifest (`apps/apple/PrivacyInfo.xcprivacy`):** Declares `NSPrivacyTracking = false`, `NSPrivacyTrackingDomains = []`, `NSPrivacyCollectedDataTypes = []`, and `NSPrivacyAccessedAPITypes = []` for Xcode 26 / iOS 26 / macOS 26 App Store Connect submission.
 - **App Store Review Guideline `4.2` (Minimum Functionality) Reviewer Note (Copy-Paste Ready):**
   ```text
-  PlainPage Vault provides standalone utility inside the host container app in addition to the Safari Web Extension: users can manage their natural-language Reader Profile, configure Custom Instructions, inspect the 4-Layer Local Safety Guard policy, and search/import/export their offline Universal Snippet Vault directly inside the container app before enabling the Safari Web Extension in Safari Settings > Extensions. No account or login is required.
+  Lexiweft Studio provides standalone utility inside the host container app in addition to the Safari Web Extension: users can manage their natural-language Reader Profile, configure Custom Instructions, inspect the 4-Layer Local Safety Guard policy, and search/import/export their offline Universal Snippet Vault directly inside the container app before enabling the Safari Web Extension in Safari Settings > Extensions. No account or login is required.
   ```
 - **App Privacy ("Nutrition Label") Declarations:**
   - **Data Collection:** `No, we do not collect data from this app` (**Data Not Collected**).
@@ -123,7 +123,7 @@
 ## 7. Google Play Console & Zero-GMS Android (`API 36` / `Fire OS` / `F-Droid`)
 
 - **Application Metadata & Technical Compliance (Verified 5 December 2026):**
-  - **Application ID:** `app.plainpage.universal` (`versionCode = 1`, `versionName = "0.1.0"`).
+  - **Application ID:** `app.lexiweft.universal` (`versionCode = 1`, `versionName = "0.1.0"`).
   - **Target & Compile SDK:** `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36` (Android 16 — meets Google Play requirement effective 31 August 2026; AGP `8.9.1`, `android.useAndroidX=true`, R8 `isMinifyEnabled = true` + `isShrinkResources = true`).
   - **16 KB Memory Page Size & Size Budget:** Pure Kotlin + AndroidX (`0` `.so` native libraries — automatically 16 KB page-size compliant). Stage `dist/web-pwa/` into `apps/android/app/src/main/assets/web-pwa/` before building `.aab`/`.apk`; verified release AAB footprint `~0.96 MiB` (`1,007,767` bytes; Play Console base module cap: `500 MB` compressed; mobile-data warning threshold: `200 MB`).
   - **Supply-Chain & Governance Artifacts:** CycloneDX 1.5 SBOM at `compliance/sbom.cdx.json`, EU CRA vulnerability policy at `SECURITY.md`, and third-party license notices at `THIRD_PARTY_NOTICES.md`.
@@ -135,7 +135,7 @@
   - *Do you provide a way for users to request that their data is deleted?* **Not applicable** (no accounts or remote storage; built-in 1-click **Wipe All Local Data** clears all on-device storage immediately).
 - **Google Play Console — App Content Declarations:**
   - **Ads:** `No, my app does not contain ads`.
-  - **App Access:** `All functionality is available without special access` (offline Universal Snippet Vault, Reader Profile manager, Android Share Sheet `"Adapt with PlainPage"`, and 4-Layer Hard Safety Guard work immediately without login; optional cloud adaptation uses any free Google AI Studio key).
+  - **App Access:** `All functionality is available without special access` (offline Universal Snippet Vault, Reader Profile manager, Android Share Sheet `"Adapt with Lexiweft"`, and 4-Layer Hard Safety Guard work immediately without login; optional cloud adaptation uses any free Google AI Studio key).
   - **Account Deletion Policy:** `Not applicable` (no user accounts created or required).
   - **Financial Features / Health / Government Apps:** `None` (accessibility/reading utility whose local Hard Safety Guard blocks banking, payment, and government auth portals).
   - **Target Audience:** `13+ / General Audience` (not designed primarily for children under 13).
@@ -144,7 +144,7 @@
 
 ## 8. Huawei AppGallery Connect (`HarmonyOS NEXT 5.0+`)
 
-- **Bundle Metadata:** `bundleName: "app.plainpage.universal"`, `vendor: "plainpage"`, `versionCode: 100000`, `versionName: "0.1.0"` (`apps/harmonyos/AppScope/app.json5`).
+- **Bundle Metadata:** `bundleName: "app.lexiweft.universal"`, `vendor: "lexiweft"`, `versionCode: 100000`, `versionName: "0.1.0"` (`apps/harmonyos/AppScope/app.json5`).
 - **Build Staging:** Copy `dist/web-pwa/` into `apps/harmonyos/entry/src/main/resources/rawfile/web-pwa/` for HarmonyOS NEXT ArkTS + ArkWeb (`@ohos.web.webview`) packaging.
 - **PIPL & AppGallery Privacy Compliance Notes:**
   - Displays a clear first-launch local privacy notice aligned with PIPL requirements prior to any user-initiated network request.

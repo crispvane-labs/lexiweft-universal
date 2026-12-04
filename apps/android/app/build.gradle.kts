@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "app.plainpage.universal"
+    namespace = "app.lexiweft.universal"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.plainpage.universal"
+        applicationId = "app.lexiweft.universal"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

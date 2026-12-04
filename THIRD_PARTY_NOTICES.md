@@ -1,7 +1,7 @@
 # Third-Party Notices & Open-Source Software Attribution
 
 **Baseline Verified:** 5 December 2026  
-**Project:** PlainPage Universal (`v0.1.0`, MIT License)  
+**Project:** Lexiweft Universal (`v0.1.0`, MIT License)  
 **SBOM Reference:** [`compliance/sbom.cdx.json`](compliance/sbom.cdx.json) (CycloneDX 1.5)
 
 ## 1. Zero-Dependency Pure-ESM Core, Browser Extensions, Web PWA, Apple & HarmonyOS Targets

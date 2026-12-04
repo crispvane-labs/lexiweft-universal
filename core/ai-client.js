@@ -1,5 +1,5 @@
 /**
- * PlainPage Universal — Free-First Hybrid AI Client (Chrome Built-in AI + Free-Tier Gemini API BYOK)
+ * Lexiweft Universal — Free-First Hybrid AI Client (Chrome Built-in AI + Free-Tier Gemini API BYOK)
  * Never silently invokes paid models. Sends API key strictly via x-goog-api-key header.
  * Zero-PII shared core module.
  */

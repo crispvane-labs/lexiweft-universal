@@ -1,11 +1,11 @@
 /**
- * PlainPage Universal — Offline-First Universal Snippet Vault
+ * Lexiweft Universal — Offline-First Lexiweft Studio Snippet Library
  * Storage-adapter-agnostic store. Never exports API keys.
  * Zero-PII shared core module.
  */
 import { evaluateUrlSafety } from './safety-guard.js';
 
-export const VAULT_STORAGE_KEY = 'plainpage_snippet_vault_v1';
+export const VAULT_STORAGE_KEY = 'lexiweft_snippet_vault_v1';
 export const VAULT_SCHEMA_VERSION = 1;
 
 function generateId() {
@@ -113,7 +113,7 @@ export function createVaultStore(adapter) {
         : undefined;
 
       if (format === 'markdown') {
-        const lines = ['# PlainPage Universal Snippet Vault', ''];
+        const lines = ['# Lexiweft Studio — Saved Snippets', ''];
         for (const s of snippets) {
           lines.push(`## ${s.title}`);
           if (s.sourceUrl) lines.push(`- Source: ${s.sourceUrl}`);

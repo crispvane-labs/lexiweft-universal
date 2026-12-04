@@ -2,7 +2,7 @@
 """
 Builds and validates self-contained unpacked directories and release ZIP packages
 for Chromium (Chrome/Edge/Brave/Arc/ChromeOS/GoogleBook), Firefox (Desktop/Android),
-Safari (macOS/iOS/iPadOS/visionOS), and the standalone Universal Snippet Vault PWA.
+Safari (macOS/iOS/iPadOS/visionOS), and the standalone Lexiweft Studio PWA.
 """
 import argparse
 import hashlib
@@ -51,7 +51,7 @@ def sync_safety_data_js() -> None:
     threats = json.loads((lists_dir / "threat-hashes.json").read_text(encoding="utf-8"))
     out = (
         "/**\n"
-        " * PlainPage Universal — Compiled Sync Safety Lists (Generated from JSON sources)\n"
+        " * Lexiweft Universal — Compiled Sync Safety Lists (Generated from JSON sources)\n"
         " * Zero-PII shared core module. Compatible with Chrome, Firefox, Safari, Node, and PWA.\n"
         " */\n"
         f"export const BANKS_AU = {json.dumps(banks_au, indent=2)};\n\n"
@@ -71,8 +71,8 @@ def strip_esm_syntax(source: str) -> str:
 
 def build_content_bundle(dest_path: Path) -> None:
     parts = [
-        "/* PlainPage — Adaptive Reader for Gemini™ (Zero-PII Bundle) */",
-        "/* PlainPage Bundled Content Script (IIFE) */",
+        "/* Lexiweft — Adaptive Reader for Gemini™ (Zero-PII Bundle) */",
+        "/* Lexiweft Bundled Content Script (IIFE) */",
         "(function () {",
         "'use strict';",
     ]
@@ -155,7 +155,7 @@ def build_pwa_dist() -> None:
     shutil.copytree(PWA_DIR, pwa_out, ignore=shutil.ignore_patterns(".*"))
     shutil.copytree(CORE_DIR, pwa_out / "core", ignore=shutil.ignore_patterns(".*", "*.json"))
     subprocess.run(["node", "--check", str(pwa_out / "app.js")], check=True)
-    pwa_zip = DIST_DIR / "plainpage-web-pwa-0.1.0.zip"
+    pwa_zip = DIST_DIR / "lexiweft-web-pwa-0.1.0.zip"
     size = write_zip_from_dir(pwa_out, pwa_zip)
     print(f"Built PWA: {pwa_out.relative_to(ROOT)} + {pwa_zip.relative_to(ROOT)} ({size} bytes)")
 
@@ -172,7 +172,7 @@ def stage_native_pwa_assets() -> None:
 
 def write_cyclonedx_sbom() -> Path:
     pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
-    app_name = pkg.get("name", "plainpage-universal")
+    app_name = pkg.get("name", "lexiweft-universal")
     app_version = pkg.get("version", "0.1.0")
     app_license = pkg.get("license", "MIT")
     root_ref = f"pkg:generic/{app_name}@{app_version}"
@@ -196,7 +196,7 @@ def write_cyclonedx_sbom() -> Path:
                     "purl": purl,
                     "licenses": [{"license": {"id": "Apache-2.0"}}],
                     "properties": [
-                        {"name": "plainpage:target", "value": "android"},
+                        {"name": "lexiweft:target", "value": "android"},
                     ],
                 }
             )
@@ -214,7 +214,7 @@ def write_cyclonedx_sbom() -> Path:
                 "purl": root_ref,
                 "licenses": [{"license": {"id": app_license}}],
                 "description": (
-                    "Zero-PII cross-platform adaptive webpage reader and offline Snippet Vault "
+                    "Zero-PII cross-platform adaptive webpage reader and offline Lexiweft Studio snippet library "
                     "(zero npm runtime dependencies; pure-Kotlin AndroidX runtime components)."
                 ),
             }
@@ -238,7 +238,7 @@ def build_cws_attributed_target(attribution_json: Path) -> Path:
     """
     Opt-in dual-target store packager: injects verified Chrome Web Store publisher
     attribution strictly into untracked dist/cws-attributed-unpacked and
-    dist/plainpage-chromium-cws-attributed-0.1.0.zip without touching Git-tracked
+    dist/lexiweft-chromium-cws-attributed-0.1.0.zip without touching Git-tracked
     files, dist/SHA256SUMS.txt, or manifest.json (deprecated 'author' stays omitted).
     """
     raw_cfg = json.loads(attribution_json.read_text(encoding="utf-8"))
@@ -260,7 +260,7 @@ def build_cws_attributed_target(attribution_json: Path) -> Path:
     if license_path.exists():
         lic_text = license_path.read_text(encoding="utf-8")
         license_path.write_text(
-            lic_text.replace("PlainPage Universal Contributors", f"{publisher_name} <{publisher_email}>"),
+            lic_text.replace("Lexiweft Universal Contributors", f"{publisher_name} <{publisher_email}>"),
             encoding="utf-8",
         )
 
@@ -277,7 +277,7 @@ def build_cws_attributed_target(attribution_json: Path) -> Path:
         txt = popup_html.read_text(encoding="utf-8")
         popup_html.write_text(
             txt.replace(
-                "<p>Maintainer: PlainPage Universal Contributors</p>",
+                "<p>Maintainer: Lexiweft Universal Contributors</p>",
                 f'<p>Developer: {safe_name} · <a href="mailto:{safe_email}">{safe_email}</a></p>',
             ),
             encoding="utf-8",
@@ -288,7 +288,7 @@ def build_cws_attributed_target(attribution_json: Path) -> Path:
         txt = options_html.read_text(encoding="utf-8")
         options_html.write_text(
             txt.replace(
-                "Maintainer: PlainPage Universal Contributors",
+                "Maintainer: Lexiweft Universal Contributors",
                 f'Developer: {safe_name} · <a href="mailto:{safe_email}">{safe_email}</a>',
             ),
             encoding="utf-8",
@@ -303,7 +303,7 @@ def build_cws_attributed_target(attribution_json: Path) -> Path:
     ]:
         subprocess.run(["node", "--check", str(js_file)], check=True)
 
-    attr_zip = DIST_DIR / "plainpage-chromium-cws-attributed-0.1.0.zip"
+    attr_zip = DIST_DIR / "lexiweft-chromium-cws-attributed-0.1.0.zip"
     size = write_zip_from_dir(attr_dir, attr_zip)
     print(f"Built opt-in CWS attributed store package: {attr_zip.relative_to(ROOT)} ({size} bytes)")
     return attr_zip
@@ -330,7 +330,7 @@ def write_sha256_manifest() -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="PlainPage Universal deterministic multi-platform packager")
+    parser = argparse.ArgumentParser(description="Lexiweft Universal deterministic multi-platform packager")
     parser.add_argument(
         "--store-attribution",
         type=Path,
@@ -349,9 +349,12 @@ def main() -> None:
     subprocess.run(["node", "--test", *core_tests], check=True)
 
     DIST_DIR.mkdir(parents=True, exist_ok=True)
-    build_extension_target("chromium", "manifest.chromium.json", "plainpage-chromium-0.1.0.zip")
-    build_extension_target("firefox", "manifest.firefox.json", "plainpage-firefox-0.1.0.zip")
-    build_extension_target("safari", "manifest.safari.json", "plainpage-safari-0.1.0.zip")
+    for stale_zip in DIST_DIR.glob("*.zip"):
+        if "-cws-attributed-" not in stale_zip.name:
+            stale_zip.unlink()
+    build_extension_target("chromium", "manifest.chromium.json", "lexiweft-chromium-0.1.0.zip")
+    build_extension_target("firefox", "manifest.firefox.json", "lexiweft-firefox-0.1.0.zip")
+    build_extension_target("safari", "manifest.safari.json", "lexiweft-safari-0.1.0.zip")
     build_pwa_dist()
     stage_native_pwa_assets()
     write_cyclonedx_sbom()

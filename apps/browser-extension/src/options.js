@@ -1,6 +1,6 @@
 /**
- * PlainPage — Adaptive Reader for Gemini™ (Zero-PII)
- * PlainPage Settings, Site Lists, Disclosure & Universal Snippet Vault Controller
+ * Lexiweft — Adaptive Reader for Gemini™ (Zero-PII)
+ * Lexiweft Settings, Site Lists, Disclosure & Lexiweft Studio Controller
  */
 import { ext } from './browser-adapter.js';
 import {
@@ -391,12 +391,12 @@ function triggerDownload(filename, content, mime) {
 
 els.exportJsonBtn.addEventListener('click', async () => {
   const res = await ext.runtime.sendMessage({ type: 'EXPORT_VAULT', format: 'json' });
-  if (res?.ok) triggerDownload('plainpage-vault-export.json', res.data, 'application/json');
+  if (res?.ok) triggerDownload('lexiweft-studio-export.json', res.data, 'application/json');
 });
 
 els.exportMdBtn.addEventListener('click', async () => {
   const res = await ext.runtime.sendMessage({ type: 'EXPORT_VAULT', format: 'markdown' });
-  if (res?.ok) triggerDownload('plainpage-vault-export.md', res.data, 'text/markdown');
+  if (res?.ok) triggerDownload('lexiweft-studio-export.md', res.data, 'text/markdown');
 });
 
 els.importJsonInput.addEventListener('change', async (e) => {

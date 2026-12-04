@@ -1,8 +1,8 @@
-# Master Architecture, Best-Practice End-to-End Workflow & Unified Audit Plan — PlainPage Universal
+# Master Architecture, Best-Practice End-to-End Workflow & Unified Audit Plan — Lexiweft Universal
 
 - **Plan & Compliance Baseline Date:** 5 December 2026
-- **Project / Release Candidate:** `PlainPage Universal` (`v0.1.0`, Bundle / Application ID: `app.plainpage.universal`)
-- **Repository Identity:** `PlainPage Universal Contributors <contributors@users.noreply.github.com>` (100% Zero-PII Git source tree, tags, and commit history)
+- **Project / Release Candidate:** `Lexiweft Universal` (`v0.1.0`, Bundle / Application ID: `app.lexiweft.universal`)
+- **Repository Identity:** `Lexiweft Universal Contributors <contributors@users.noreply.github.com>` (100% Zero-PII Git source tree, tags, and commit history)
 
 ---
 
@@ -22,12 +22,12 @@ All core business logic lives in `core/` as pure, dependency-free ECMAScript mod
 ### 2. Manifest V3 & Native Container Execution Lifecycle
 - **On-Demand (`activeTab`):** Clicking Convert injects `src/content.bundle.js` into the active tab only after `evaluateSiteAccess()` passes.
 - **Auto-Run on Whitelisted Sites:** When enabled, `background.js` registers a dynamic script strictly for explicitly granted whitelisted origins via `scripting.registerContentScripts`, and unregisters immediately when disabled or toggled OFF.
-- **Streaming Port (`plainpage-convert`):** Keeps MV3 service workers active cleanly across long academic articles and supports instant `AbortController` cancellation on Restore or Master Power Off.
+- **Streaming Port (`lexiweft-convert`):** Keeps MV3 service workers active cleanly across long academic articles and supports instant `AbortController` cancellation on Restore or Master Power Off.
 - **Multi-Platform Targets (6 Targets):**
-  1. **Chromium MV3** (`dist/plainpage-chromium-0.1.0.zip` — Chrome, Edge, Brave, Arc, ChromeOS, GoogleBook).
-  2. **Firefox MV3** (`dist/plainpage-firefox-0.1.0.zip` — Desktop & Firefox for Android, `gecko.id: "plainpage-reader@example.org"`, `data_collection_permissions.required: ["none"]`).
-  3. **Safari Web Extension & Apple Host Vault** (`dist/plainpage-safari-0.1.0.zip`, `apps/apple/convert-safari-extension.sh`, `apps/apple/PlainPageVaultApp.swift`, `apps/apple/PrivacyInfo.xcprivacy` — macOS, iOS, iPadOS, visionOS).
-  4. **Universal Snippet Vault PWA** (`apps/web-pwa/`, `dist/plainpage-web-pwa-0.1.0.zip` — offline-first Service Worker, WCAG 2.2 AA).
+  1. **Chromium MV3** (`dist/lexiweft-chromium-0.1.0.zip` — Chrome, Edge, Brave, Arc, ChromeOS, GoogleBook).
+  2. **Firefox MV3** (`dist/lexiweft-firefox-0.1.0.zip` — Desktop & Firefox for Android, `gecko.id: "lexiweft-reader@example.org"`, `data_collection_permissions.required: ["none"]`).
+  3. **Safari Web Extension & Apple Host Vault** (`dist/lexiweft-safari-0.1.0.zip`, `apps/apple/convert-safari-extension.sh`, `apps/apple/LexiweftStudioApp.swift`, `apps/apple/PrivacyInfo.xcprivacy` — macOS, iOS, iPadOS, visionOS).
+  4. **Universal Snippet Vault PWA** (`apps/web-pwa/`, `dist/lexiweft-web-pwa-0.1.0.zip` — offline-first Service Worker, WCAG 2.2 AA).
   5. **Zero-GMS Android 16 Companion** (`apps/android/` — `compileSdk = 36`, `targetSdk = 36`, `0` native `.so` files for 16 KB page-size parity, Predictive Back, `BadParcelableException`-safe `ACTION_SEND` caps, strict `network_security_config.xml`).
   6. **HarmonyOS NEXT Companion** (`apps/harmonyos/` — ArkTS + ArkWeb with `.fileAccess(false)`, `.multiWindowAccess(false)`, `.onLoadIntercept` local-only allowlist, and PIPL notice).
 
@@ -54,16 +54,16 @@ All core business logic lives in `core/` as pure, dependency-free ECMAScript mod
    - Screen candidate brand names before release for distinctiveness, political neutrality, cultural appropriateness, and zero Alphabet/third-party mark collision across:
      - **IP Australia:** TM Checker + boolean/phonetic/fuzzy searches in Australian Trade Mark Search (ATMS) across **Nice Class 9** (downloadable software/extensions) and **Nice Class 42** (SaaS/AI reading tools) using official IP Australia Picklist terms (optional commercial flagship step: confidential IP Australia **TM Headstart** for `5`-business-day examiner feedback prior to public launch).
      - **Common-Law & Global Registers:** ASIC Business Names / ABN Lookup, `.com.au` / `.au` / `.com` domains, WIPO Global Brand Database, and USPTO.
-     - **Store & Repo Namespaces:** Google Play, Apple App Store, Chrome Web Store, reverse-DNS package IDs (`app.plainpage.universal`), and GitHub.
+     - **Store & Repo Namespaces:** Google Play, Apple App Store, Chrome Web Store, reverse-DNS package IDs (`app.lexiweft.universal`), and GitHub.
    - Present three vetted naming options using case-sensitive opposite-end trigger keys (`[q]` `(Recommended)` first, `[p]`, `[z]`), and run a pre-submission trademark delta check in Step 7 before external store upload.
 
 ### Phase 2 — Zero-PII Scaffolding, Iterative Secure Build & Accessibility
 
 4. **Isolated Workspace, Zero-PII Local Git & Dual-Target Build Split:**
-   - Local Git repository configured with neutral contributor identity (`PlainPage Universal Contributors <contributors@users.noreply.github.com>`), strict `.gitignore` (blocking `.env`, keystores, `.jks`, `.p8`, `.ipa`, `.xcarchive`, `.map`, `store-attribution.local.json`, `DerivedData/`, `node_modules/`, `dist/`, `apps/apple/generated-xcode/`), and active Zero-PII pre-commit hook installed via `compliance/scripts/install_git_hooks.py`.
+   - Local Git repository configured with neutral contributor identity (`Lexiweft Universal Contributors <contributors@users.noreply.github.com>`), strict `.gitignore` (blocking `.env`, keystores, `.jks`, `.p8`, `.ipa`, `.xcarchive`, `.map`, `store-attribution.local.json`, `DerivedData/`, `node_modules/`, `dist/`, `apps/apple/generated-xcode/`), and active Zero-PII pre-commit hook installed via `compliance/scripts/install_git_hooks.py`.
    - **Automated Dual-Target Packaging (`compliance/scripts/package_all.py`):**
-     - **Default GitHub / Open-Source Build (`npm run package`):** Produces 100% Zero-PII deterministic bundles (`dist/plainpage-chromium-0.1.0.zip`, `dist/plainpage-firefox-0.1.0.zip`, `dist/plainpage-safari-0.1.0.zip`, `dist/plainpage-web-pwa-0.1.0.zip`), `compliance/sbom.cdx.json`, and `dist/SHA256SUMS.txt`.
-     - **Opt-In Store-Attributed Build (`--store-attribution store-attribution.local.json`):** Reads an untracked local JSON file (`{"publisherName": "...", "publisherEmail": "..."}`, ignored by `.gitignore`) to generate an untracked Chrome Web Store build (`dist/plainpage-chromium-cws-attributed-0.1.0.zip`) with verified publisher footer/headers while keeping Git-tracked files, `manifest.json` (no `"author"` key), and `dist/SHA256SUMS.txt` 100% Zero-PII.
+     - **Default GitHub / Open-Source Build (`npm run package`):** Produces 100% Zero-PII deterministic bundles (`dist/lexiweft-chromium-0.1.0.zip`, `dist/lexiweft-firefox-0.1.0.zip`, `dist/lexiweft-safari-0.1.0.zip`, `dist/lexiweft-web-pwa-0.1.0.zip`), `compliance/sbom.cdx.json`, and `dist/SHA256SUMS.txt`.
+     - **Opt-In Store-Attributed Build (`--store-attribution store-attribution.local.json`):** Reads an untracked local JSON file (`{"publisherName": "...", "publisherEmail": "..."}`, ignored by `.gitignore`) to generate an untracked Chrome Web Store build (`dist/lexiweft-chromium-cws-attributed-0.1.0.zip`) with verified publisher footer/headers while keeping Git-tracked files, `manifest.json` (no `"author"` key), and `dist/SHA256SUMS.txt` 100% Zero-PII.
 5. **Iterative Modular Development with 4 Refinement Options per Milestone (`q`, `p`, `z`, `m`):**
    - Build slice by slice with automated Node unit/parity tests (`npm test`), WCAG 2.2 AA accessibility (`<main>` landmarks, `>=24x24 px` hit targets, contrast, TalkBack/VoiceOver/keyboard navigation, `0` orphaned inputs), and local Git rollback commits/tags at each milestone.
    - Present four selectable refinement options (`[q]` `(Recommended)` + explicit clean rollback path first, `[p]`, `[z]`, `[m]`) whenever advancing interactive milestones.
@@ -103,7 +103,7 @@ All core business logic lives in `core/` as pure, dependency-free ECMAScript mod
 
 12. **Strategic Public GitHub Release Verification & Flip `[Touch ID required]`:**
     - Sync all post-review commits to Private GitHub and re-verify that 100% of tracked files, tags, and `git log -p --all` contain `0` personal developer PII, `0` store console UUIDs, `0` local filesystem paths, and `0` secrets (or export a clean squashed zero-PII public release branch if preferred).
-    - Confirm `LICENSE` (MIT) covers source code while `docs/TRADEMARK_AND_IP_NOTICE.md` explicitly reserves the `PlainPage` name, icons, and store-listing assets against third-party clone redistribution.
+    - Confirm `LICENSE` (MIT) covers source code while `docs/TRADEMARK_AND_IP_NOTICE.md` explicitly reserves the `Lexiweft` name, icons, and store-listing assets against third-party clone redistribution.
     - Confirm branch protection, Secret Scanning, Push Protection, and `SECURITY.md` Private Vulnerability Reporting are enabled, then require Touch ID authorisation to publish publicly on GitHub.
 13. **Day-2 Live Health, CRA Vulnerability Readiness & Policy Drift Cadence:**
     - Monitor telemetry-free store vitals (Android Vitals, Xcode Organizer, Chrome Web Store / AMO dashboards).
@@ -118,7 +118,7 @@ All core business logic lives in `core/` as pure, dependency-free ECMAScript mod
 | :--- | :--- | :--- | :--- |
 | **Step 1** | Zero-PII Local-First Architecture | **PASS** | Zero developer backend, zero accounts, zero analytics/ad SDKs, 4-layer local Hard Safety Guard |
 | **Step 2** | 2026 SDK, Legal & Alphabet Policy Gate | **PASS** | Android API `36` + `0` `.so` (`16 KB`), `PrivacyInfo.xcprivacy`, MV3 `122/132` chars, `APP 1.7–1.9` ADM (`docs/PRIVACY.md`), EU CRA (`SECURITY.md`), EU AI Act Art. 50 |
-| **Step 3** | Trademark & Namespace Clearance | **COMPLETED (CWS Collision Flagged; 3 Coined Marks Vetted)** | Full 5 Dec 2026 audit recorded in `docs/TRADEMARK_CLEARANCE_REPORT.md`: flagged CWS `Plainpage: Clean Reader Mode` collision, `Page Vault` adjacency, and AU Section 41 risk; cleared 3 zero-hit coined marks (`Lexiweft` recommended, `Tomeweft`, `Syllavex`) for optional pre-Step-9 rebrand |
+| **Step 3** | Trademark & Namespace Clearance | **PASS (Rebranded to `Lexiweft`)** | Full 5 Dec 2026 multi-jurisdiction audit in `docs/TRADEMARK_CLEARANCE_REPORT.md`; resolved legacy codename CWS collision & Section 41 risk by adopting vetted coined mark `Lexiweft` (`Lexiweft Studio` / `app.lexiweft.universal`) across all 6 targets |
 | **Step 4** | Zero-PII Git, Pre-Commit Hook & Dual-Target Split | **PASS** | Neutral Git author, live `.git/hooks/pre-commit`, `.gitignore` hardened, opt-in `package_all.py --store-attribution` verified |
 | **Step 5** | Modular Tests & WCAG 2.2 AA Parity | **PASS** | `44/44` automated Node tests (`npm test`), `100/100/100/100` Lighthouse on PWA/Options/Popup, Safari WebKit Desktop/Mobile/Print verified |
 | **Step 6** | OWASP Hardening, CycloneDX SBOM & Size Hygiene | **PASS** | Strict CSP across all manifests/HTMLs, SHA-pinned CI actions, `compliance/sbom.cdx.json` (`1.5`), `THIRD_PARTY_NOTICES.md`, ZIPs `~40–67 KB`, `.aab` `~0.96 MiB` |

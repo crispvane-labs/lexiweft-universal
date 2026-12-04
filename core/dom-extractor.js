@@ -1,5 +1,5 @@
 /**
- * PlainPage Universal — Safe DOM Extractor & XSS-Free Node Builder
+ * Lexiweft Universal — Safe DOM Extractor & XSS-Free Node Builder
  * Excludes AdSense, Google Ads, YouTube players, forms, math, and code blocks.
  * Strictly zero raw HTML string assignment; builds DOM nodes via textContent/createTextNode only.
  */
@@ -62,7 +62,7 @@ export const EXCLUDED_SELECTORS = [
   'ytd-in-feed-ad-layout-renderer',
   'ytd-promoted-sparkles-web-renderer',
   'ytcp-app',
-  '[data-plainpage-ui="true"]',
+  '[data-lexiweft-ui="true"]',
   '[aria-hidden="true"]'
 ].join(', ');
 
@@ -239,7 +239,7 @@ export function extractReadableBlocks(doc, options = {}) {
 
   for (const el of elements) {
     if (hasExcludedAncestor(el)) continue;
-    if (el.getAttribute && el.getAttribute('data-plainpage-adapted') === 'true') continue;
+    if (el.getAttribute && el.getAttribute('data-lexiweft-adapted') === 'true') continue;
 
     // Avoid nested block duplication (e.g. <p> inside <li> or <blockquote>)
     const nested = typeof el.querySelector === 'function' ? el.querySelector('p, li, blockquote') : null;

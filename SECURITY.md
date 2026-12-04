@@ -1,11 +1,11 @@
-# Security Policy — PlainPage Universal
+# Security Policy — Lexiweft Universal
 
 **Baseline Verified:** 5 December 2026  
-**Maintainer:** PlainPage Universal Contributors
+**Maintainer:** Lexiweft Universal Contributors
 
 ## 1. Supported Versions
 
-Security patches are provided for the latest published release of PlainPage Universal across all supported browser extension stores, the standalone Web PWA, Apple container targets, Android 16 (API 36), and HarmonyOS NEXT:
+Security patches are provided for the latest published release of Lexiweft Universal across all supported browser extension stores, the standalone Web PWA, Apple container targets, Android 16 (API 36), and HarmonyOS NEXT:
 
 | Version | Supported |
 | :--- | :---: |
@@ -16,12 +16,12 @@ Security patches are provided for the latest published release of PlainPage Univ
 
 Please **do not** disclose security vulnerabilities in public GitHub issues, pull requests, or public store reviews.
 
-1. Use **GitHub Private Vulnerability Reporting** (`Security` -> `Advisories` -> `Report a vulnerability`) in the official PlainPage Universal repository.
+1. Use **GitHub Private Vulnerability Reporting** (`Security` -> `Advisories` -> `Report a vulnerability`) in the official Lexiweft Universal repository.
 2. Include the affected version, target platform (Chromium/Firefox/Safari/Web PWA/Apple/Android/HarmonyOS), minimal reproduction steps, and security impact.
 
 ## 3. Response & EU Cyber Resilience Act (CRA Article 14) Timelines
 
-PlainPage Universal maintains operational readiness aligned with **EU Cyber Resilience Act (Regulation (EU) 2024/2847) Article 14** (active 11 September 2026):
+Lexiweft Universal maintains operational readiness aligned with **EU Cyber Resilience Act (Regulation (EU) 2024/2847) Article 14** (active 11 September 2026):
 
 - **Critical / Actively Exploited Vulnerabilities (`<= 24 hours`):** Initial acknowledgement and early-warning triage within 24 hours, supporting EU CRA Article 14(2)(a) 24-hour early-warning reporting to ENISA / relevant CSIRTs where applicable.
 - **Standard Vulnerability Reports (`<= 72 hours`):** Formal assessment and status update within 72 hours, supporting EU CRA Article 14(2)(b) notification timelines.
@@ -29,4 +29,4 @@ PlainPage Universal maintains operational readiness aligned with **EU Cyber Resi
 
 ## 4. Client-Only Security Boundary
 
-PlainPage Universal operates **zero developer servers**, stores all profiles, snippets, and optional API keys locally on-device, enforces strict browser/WebView Content Security Policy (`connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'`), and enforces a non-overridable 4-layer local Hard Safety Guard on banking, dark-web, threat, and active credential/payment pages.
+Lexiweft Universal operates **zero developer servers**, stores all profiles, snippets, and optional API keys locally on-device, enforces strict browser/WebView Content Security Policy (`connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'`), and enforces a non-overridable 4-layer local Hard Safety Guard on banking, dark-web, threat, and active credential/payment pages.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-PlainPage — Adaptive Reader for Gemini™ — Chrome Web Store 24-bit PNG Asset Packager & Validator
-Maintainer: PlainPage Universal Contributors
+Lexiweft — Adaptive Reader for Gemini™ — Chrome Web Store 24-bit PNG Asset Packager & Validator
+Maintainer: Lexiweft Universal Contributors
 License: MIT
 
 Invokes compliance/scripts/render_store_assets.swift inside a temporary directory

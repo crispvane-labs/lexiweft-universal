@@ -1,10 +1,10 @@
 /**
- * PlainPage Universal — Shared Defaults & Free-Tier Model Configuration
+ * Lexiweft Universal — Shared Defaults & Free-Tier Model Configuration
  * Zero-PII shared core module.
  */
 
-export const BRAND_NAME = 'PlainPage — Adaptive Reader for Gemini™';
-export const SHORT_NAME = 'PlainPage';
+export const BRAND_NAME = 'Lexiweft — Adaptive Reader for Gemini™';
+export const SHORT_NAME = 'Lexiweft';
 export const APP_VERSION = '0.1.0';
 
 export const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';

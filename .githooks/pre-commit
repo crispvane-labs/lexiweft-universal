@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Portable Zero-PII, secret, file-size, and PlainPage compliance pre-commit guard
+# Portable Zero-PII, secret, file-size, and Lexiweft compliance pre-commit guard
 
 MAX_BYTES=52428800 # 50 MiB (GitHub warning threshold)
 OS_USER="$(id -un 2>/dev/null || true)"
@@ -86,10 +86,10 @@ if [ -n "$SECRET_SCAN_LINES" ]; then
   fi
 fi
 
-# 4. Run PlainPage Universal's built-in SHA-256/XSS/PNG/manifest audit gate
+# 4. Run Lexiweft Universal's built-in SHA-256/XSS/PNG/manifest audit gate
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 if [ -f "$REPO_ROOT/compliance/scripts/audit_pii.py" ]; then
-  if [ -f "$REPO_ROOT/dist/plainpage-chromium-0.1.0.zip" ]; then
+  if [ -f "$REPO_ROOT/dist/lexiweft-chromium-0.1.0.zip" ]; then
     python3 -B "$REPO_ROOT/compliance/scripts/audit_pii.py" --channel all
   else
     python3 -B "$REPO_ROOT/compliance/scripts/audit_pii.py" --channel zero-pii
