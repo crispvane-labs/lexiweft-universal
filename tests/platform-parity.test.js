@@ -175,3 +175,46 @@ test('Staged web-pwa assets match dist/web-pwa byte-for-byte across Android, Har
     assert.ok(rel in distHashes, `APP_SHELL entry "${entry}" is missing from dist/web-pwa`);
   }
 });
+
+test('Deterministic dist/SHA256SUMS.txt manifest matches all built ZIP archives and store PNGs', () => {
+  const sumsPath = path.join(ROOT, 'dist', 'SHA256SUMS.txt');
+  assert.ok(fs.existsSync(sumsPath), 'dist/SHA256SUMS.txt must exist after package_all.py');
+
+  const lines = fs
+    .readFileSync(sumsPath, 'utf8')
+    .split('\n')
+    .map((l) => l.trimEnd())
+    .filter(Boolean);
+  assert.ok(lines.length >= 3, 'SHA256SUMS.txt must list all built release ZIP archives');
+
+  const parsedEntries = [];
+  for (const line of lines) {
+    const match = /^([0-9a-f]{64})  (.+)$/.exec(line);
+    assert.ok(match, `Invalid SHA256SUMS.txt line format: ${line}`);
+    const [, expectedHash, relPath] = match;
+    assert.equal(path.isAbsolute(relPath), false, `SHA256SUMS.txt must use relative paths only: ${relPath}`);
+    const absPath = path.join(ROOT, relPath);
+    assert.ok(fs.existsSync(absPath), `Listed artifact missing on disk: ${relPath}`);
+    const actualHash = crypto.createHash('sha256').update(fs.readFileSync(absPath)).digest('hex');
+    assert.equal(actualHash, expectedHash, `SHA-256 mismatch for ${relPath}`);
+    parsedEntries.push(relPath);
+  }
+
+  const sortedEntries = [...parsedEntries].sort();
+  assert.deepEqual(parsedEntries, sortedEntries, 'SHA256SUMS.txt entries must be deterministically sorted');
+
+  const expectedRequired = [
+    'dist/plainpage-chromium-0.1.0.zip',
+    'dist/plainpage-firefox-0.1.0.zip',
+    'dist/plainpage-safari-0.1.0.zip'
+  ];
+  const storeAssetsDir = path.join(ROOT, 'store-assets');
+  if (fs.existsSync(storeAssetsDir)) {
+    for (const filePath of walkFiles(storeAssetsDir, (f) => f.endsWith('.png'))) {
+      expectedRequired.push(path.relative(ROOT, filePath).split(path.sep).join('/'));
+    }
+  }
+  for (const rel of expectedRequired) {
+    assert.ok(parsedEntries.includes(rel), `SHA256SUMS.txt missing required artifact: ${rel}`);
+  }
+});

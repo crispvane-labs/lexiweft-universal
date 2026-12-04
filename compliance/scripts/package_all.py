@@ -4,6 +4,7 @@ Builds and validates self-contained unpacked directories and release ZIP package
 for Chromium (Chrome/Edge/Brave/Arc/ChromeOS/GoogleBook), Firefox (Desktop/Android),
 Safari (macOS/iOS/iPadOS/visionOS), and the standalone Universal Snippet Vault PWA.
 """
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -17,9 +18,11 @@ CORE_DIR = ROOT / "core"
 EXT_DIR = ROOT / "apps" / "browser-extension"
 PWA_DIR = ROOT / "apps" / "web-pwa"
 DIST_DIR = ROOT / "dist"
+STORE_ASSETS_DIR = ROOT / "store-assets"
 ANDROID_PWA_ASSET_DIR = ROOT / "apps" / "android" / "app" / "src" / "main" / "assets" / "web-pwa"
 HARMONYOS_PWA_RAWFILE_DIR = ROOT / "apps" / "harmonyos" / "entry" / "src" / "main" / "resources" / "rawfile" / "web-pwa"
 POST_BUILD_TESTS = {"extension-runtime.test.js", "platform-parity.test.js"}
+DETERMINISTIC_ZIP_TIMESTAMP = (2026, 1, 1, 0, 0, 0)
 
 CONTENT_BUNDLE_ORDER = [
     CORE_DIR / "safety-lists" / "safety-data.js",
@@ -96,7 +99,11 @@ def write_zip_from_dir(source_dir: Path, zip_path: Path) -> int:
             rel = file_path.relative_to(source_dir)
             if any(part in FORBIDDEN_ZIP_PARTS or part.startswith(".") for part in rel.parts):
                 continue
-            zf.write(file_path, arcname=rel.as_posix())
+            info = zipfile.ZipInfo(filename=rel.as_posix(), date_time=DETERMINISTIC_ZIP_TIMESTAMP)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            zf.writestr(info, file_path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     size = zip_path.stat().st_size
     if size >= MAX_CWS_ZIP_BYTES:
         raise ValueError(f"{zip_path} exceeds 2 GB cap ({size} bytes)")
@@ -154,6 +161,24 @@ def stage_native_pwa_assets() -> None:
         print(f"Staged native PWA assets: {target_dir.relative_to(ROOT)}")
 
 
+def write_sha256_manifest() -> Path:
+    artifact_paths: list[Path] = list(sorted(DIST_DIR.glob("*.zip")))
+    if STORE_ASSETS_DIR.exists():
+        artifact_paths.extend(sorted(STORE_ASSETS_DIR.glob("*.png")))
+    artifact_paths = sorted(artifact_paths, key=lambda p: p.relative_to(ROOT).as_posix())
+
+    lines: list[str] = []
+    for artifact in artifact_paths:
+        digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+        rel = artifact.relative_to(ROOT).as_posix()
+        lines.append(f"{digest}  {rel}")
+
+    manifest_path = DIST_DIR / "SHA256SUMS.txt"
+    manifest_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Wrote deterministic checksum manifest: {manifest_path.relative_to(ROOT)} ({len(lines)} artifacts)")
+    return manifest_path
+
+
 def main() -> None:
     sync_safety_data_js()
     subprocess.run([sys.executable, "-B", str(ROOT / "compliance" / "scripts" / "generate_icons.py")], check=True)
@@ -170,6 +195,7 @@ def main() -> None:
     build_extension_target("safari", "manifest.safari.json", "plainpage-safari-0.1.0.zip")
     build_pwa_dist()
     stage_native_pwa_assets()
+    write_sha256_manifest()
 
     post_build_tests = [
         str(ROOT / "tests" / name)
