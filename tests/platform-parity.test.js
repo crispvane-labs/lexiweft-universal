@@ -443,3 +443,40 @@ test('Strict zero-exfiltration Content Security Policy enforced across all manif
     }
   }
 });
+
+test('CI supply-chain security pins all GitHub Actions to 40-char SHAs and enforces Android API 36 binary audit', () => {
+  const workflowsDir = path.join(ROOT, '.github', 'workflows');
+  const workflowFiles = walkFiles(workflowsDir, (f) => f.endsWith('.yml') || f.endsWith('.yaml'));
+  assert.ok(workflowFiles.length >= 1, 'Expected at least one GitHub Actions workflow');
+
+  let totalUses = 0;
+  for (const wfPath of workflowFiles) {
+    const rel = path.relative(ROOT, wfPath).split(path.sep).join('/');
+    const yaml = fs.readFileSync(wfPath, 'utf8');
+    const usesMatches = Array.from(yaml.matchAll(/^\s*(?:-\s*)?uses:\s*(.+)$/gm)).map((m) => m[1].trim());
+    totalUses += usesMatches.length;
+
+    for (const target of usesMatches) {
+      assert.match(
+        target,
+        /^actions\/[a-z0-9-]+@[0-9a-f]{40}\s+#\s*v\d+\.\d+\.\d+$/,
+        `${rel}: action "${target}" must be an official actions/* pinned to a 40-char SHA with version comment`
+      );
+    }
+
+    const checkoutCount = usesMatches.filter((u) => u.startsWith('actions/checkout@')).length;
+    const noPersistCount = (yaml.match(/persist-credentials:\s*false/g) || []).length;
+    assert.equal(noPersistCount, checkoutCount, `${rel}: every actions/checkout must set persist-credentials: false`);
+  }
+  assert.ok(totalUses >= 7, `Expected >= 7 SHA-pinned uses steps across CI jobs, found ${totalUses}`);
+
+  const ciYaml = readText('.github/workflows/ci.yml');
+  assert.match(ciYaml, /^\s*verify-android-api36-zero-pii:/m, 'ci.yml missing verify-android-api36-zero-pii job');
+  assert.ok(ciYaml.includes('"platforms;android-36"'), 'ci.yml must provision Android API 36 platform');
+  assert.ok(
+    ciYaml.includes('./apps/android/gradlew -p apps/android --no-daemon assembleDebug bundleRelease'),
+    'ci.yml must run Android Gradle assembleDebug bundleRelease'
+  );
+  assert.ok(ciYaml.includes(".endswith('.so')"), 'ci.yml must verify 0 native .so files for 16 KB page-size parity');
+  assert.ok(ciYaml.includes('audit_pii.py --channel all'), 'ci.yml must run audit_pii.py binary Zero-PII scan');
+});
