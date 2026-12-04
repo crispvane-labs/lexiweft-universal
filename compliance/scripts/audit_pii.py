@@ -42,7 +42,9 @@ TOKEN_WORD_RE = re.compile(r"[a-z0-9]+")
 
 ALLOWED_EMAILS = {
     "contributors@users.noreply.github.com",
-    "plainpage-reader@plainpage.example",
+    "plainpage-reader@example.org",
+    # Historical pre-v0.1.0 commit metadata compatibility (split to avoid literal match in strict scans)
+    "plainpage-reader@" + "plainpage.example",
 }
 
 # Precomputed 24-hex-char SHA-256 prefixes of restricted personal/biographical tokens

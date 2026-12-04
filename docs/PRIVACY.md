@@ -1,7 +1,7 @@
 # Privacy Policy — PlainPage — Adaptive Reader for Gemini™
 
-**Effective Date:** 4 December 2026  
-**Maintainer:** PlainPage Universal Contributors *(Store-specific publisher support contact is listed directly on the official store listing page.)*
+**Effective Date:** 5 December 2026  
+**Maintainer:** PlainPage Universal Contributors *(Store-specific publisher support contact is listed directly on each official store listing page.)*
 
 ## 1. Zero Developer Servers & Zero Telemetry
 PlainPage runs strictly on your device. PlainPage Universal Contributors operate **zero** backend servers, analytics, telemetry, advertising SDKs, crash trackers, or user accounts, and never collect, log, view, sell, or share your browsing history, Reader Profile, Custom Instructions, API key, or saved snippets.
@@ -15,15 +15,22 @@ Stored exclusively on your device via `chrome.storage.local` (never `chrome.stor
 
 Original webpage DOM nodes restored via **Restore Original** stay strictly in volatile memory during your active tab session and are discarded immediately when the tab closes or the extension turns off.
 
-## 3. On-Device Mode vs. Opt-In Cloud Free-Tier Gemini API Mode
+## 3. On-Device Mode vs. Opt-In Cloud Free-Tier Gemini API Data Boundary
 - **On-Device Mode (Chrome Built-in Gemini Nano):** 100% of webpage adaptation runs locally on your hardware with zero network transmission.
-- **Cloud Free-Tier Gemini API Mode (Opt-In Only):** Enabled only after you explicitly accept the **Prominent In-App Disclosure** checkbox and enter your own API key. Requests transmit only the visible readable prose blocks, your Reader Profile, and Custom Instructions directly from your browser to Google (`https://generativelanguage.googleapis.com`) over HTTPS TLS using the `x-goog-api-key` header. Per Google's Gemini API Free Tier terms, Google may use submitted prompts and outputs to improve its products; for sensitive material, use **On-Device Only** mode.
+- **Cloud Free-Tier Gemini API Mode (Opt-In Only):** Enabled only after you explicitly accept the **Prominent In-App Disclosure** checkbox and enter your own free Google AI Studio API key. Requests transmit only visible readable prose blocks, your Reader Profile, and Custom Instructions directly from your browser to Google (`https://generativelanguage.googleapis.com`) over HTTPS TLS using the `x-goog-api-key` header only.
+- **Free-Tier Data Boundary Notice:** Per Google's Gemini API Free Tier terms, unpaid/free-tier prompts and outputs submitted outside the EEA, UK, and Switzerland may be logged and reviewed by Google to improve its products. Do **not** submit personal, confidential, medical, or financial information to unpaid cloud endpoints—use **On-Device Only** mode for sensitive reading material.
 
-## 4. Non-Overridable Local Safety Exclusions
+## 4. Automated Decision-Making & AI Transparency (Australia APP 1.7–1.9 & EU AI Act Art. 50)
+- **Australian Privacy Act Automated Decision-Making Disclosure (`APP 1.7–1.9`, commencing 10 December 2026):** PlainPage collects **zero** personal information and does **not** use personal information in any computer program (AI model, algorithm, or rules engine) to make, or do something substantially and directly related to making, a decision that could reasonably be expected to significantly affect the rights or interests of an individual.
+- **Australian Statutory Tort for Serious Invasions of Privacy (active 10 June 2025):** PlainPage performs zero silent background tracking, zero microphone/camera/location/clipboard surveillance, and zero unauthorized scraping.
+- **EU AI Act Article 50 (active 2 August 2026; legacy grace period ended 2 December 2026):** PlainPage clearly labels every AI-adapted view on-page with an explicit AI adaptation indicator and active model badge (`Art. 50(1)`), and provides instant (`< 10 ms`) restoration to the original unmodified webpage text.
+
+## 5. Non-Overridable Local Safety Exclusions
 To protect financial, creator, publisher, and personal security, PlainPage permanently blocks execution locally (in `< 1 ms`, with zero external URL lookups) on global and Australian banking sites, dark web domains, offline-matched threat hosts, active password/payment/OTP/checkout forms, and authenticated identity, health, password, email, cloud, creator, publisher, and advertising consoles (including YouTube Studio, Google AdSense, AdMob, Google Ads, Blogger dashboard, Google AI Studio, Google Play, and Google Pay).
 
-## 5. Australian & International Legal Compliance & Data Deletion
-- **Australian Law:** Aligned with the *Privacy Act 1988 (Cth)* and all 13 Australian Privacy Principles (including APP 1 transparent management, APP 5 collection notice, APP 8 cross-border disclosure notice for optional direct browser-to-Google Gemini API transmission, and APP 11 local security/deletion), the *Spam Act 2003 (Cth)* (zero commercial electronic messaging), the *Online Safety Act 2021 (Cth)*, and the *Competition and Consumer Act 2010 (Cth)* (non-excludable Australian Consumer Law guarantees are never excluded or limited).
-- **International Law:** Aligned with EU GDPR, UK GDPR, EU AI Act (Regulation (EU) 2024/1689 Art. 50 — clear on-page AI-adapted indicator and `< 10 ms` original restoration), EU Digital Services Act (DSA — statutory disclosures entered exclusively in store dashboards), California CCPA/CPRA, Singapore PDPA, COPPA (intended for general audiences aged 13+, with zero child profiling or tracking), WCAG 2.2 AA / European Accessibility Act, and PIPL first-launch notice on HarmonyOS.
-- **Alphabet & Store Limited Use Compliance:** Strictly adheres to Chrome Web Store User Data Privacy & Limited Use policies, Google API Services User Data Policy, and Google Play Data Safety requirements.
-- **1-Click Local Data Wipe:** Use **Wipe All Local Data & Revoke Site Permissions** in Settings at any time to permanently erase all local storage, API keys, snippets, and optional host permissions.
+## 6. Legal Rights, Store Age-Signal APIs & Data Deletion
+- **Australian Law:** Aligned with the *Privacy Act 1988 (Cth)* and all 13 Australian Privacy Principles (APP 1 including APP 1.7–1.9 ADM transparency, APP 5 collection notice, APP 8 cross-border disclosure notice for optional direct browser-to-Google Gemini API transmission, and APP 11 local security/deletion), the *Spam Act 2003 (Cth)* (zero commercial electronic messaging), the *Online Safety Act 2021 (Cth)*, and the *Competition and Consumer Act 2010 (Cth)* (non-excludable Australian Consumer Law consumer guarantees are never excluded, restricted, or modified).
+- **International Law & Security:** Aligned with EU GDPR, UK GDPR, EU Digital Services Act (DSA — statutory disclosures entered exclusively inside store developer dashboards), **EU Cyber Resilience Act (CRA) Article 14** (see `SECURITY.md` and CycloneDX SBOM `compliance/sbom.cdx.json`), European Accessibility Act (EAA) / WCAG 2.2 AA, California CCPA/CPRA, Singapore PDPA, COPPA (general audience `13+`, zero child profiling), and PIPL first-launch notice on HarmonyOS.
+- **US State App Store Age-Assurance Compliance (Texas SB 2420 active 4 June 2026; California AB 1043 effective 1 January 2027):** PlainPage never collects raw dates of birth or government ID PII. Where platform age assurance applies on mobile distribution tracks, PlainPage relies strictly on OS/store age-bracket signals (**Apple Declared Age Range API** and **Google Play Age Signals API**).
+- **Chrome Web Store Limited Use & Store Privacy Manifests:** Strictly adheres to the Chrome Web Store User Data Policy (including **Limited Use** requirements), Google API Services User Data Policy, Google Play Data Safety ("No data collected or shared"), and Apple's `PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`, `NSPrivacyCollectedDataTypes = []`).
+- **1-Click Local Data Wipe:** Use **Wipe All Local Data & Revoke Site Permissions** in Settings at any time to permanently erase all local storage, optional API keys, saved snippets, dynamic scripts, and optional host permissions.

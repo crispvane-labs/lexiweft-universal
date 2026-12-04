@@ -298,7 +298,17 @@ main_html = f"""<!DOCTYPE html>
 </html>
 """
 (shared_res / "Base.lproj" / "Main.html").write_text(main_html, encoding="utf-8")
-print("Wired standalone Universal Snippet Vault into Apple Shared (App)/Resources cleanly.")
+
+# 8. Copy mandatory Apple App Store Privacy Manifest (PrivacyInfo.xcprivacy) into App & Extension resources
+privacy_manifest_src = root_dir / "apps" / "apple" / "PrivacyInfo.xcprivacy"
+if privacy_manifest_src.exists():
+    privacy_manifest_bytes = privacy_manifest_src.read_bytes()
+    (shared_res / "PrivacyInfo.xcprivacy").write_bytes(privacy_manifest_bytes)
+    ext_res = app_root / "Shared (Extension)" / "Resources"
+    if ext_res.exists():
+        (ext_res / "PrivacyInfo.xcprivacy").write_bytes(privacy_manifest_bytes)
+
+print("Wired standalone Universal Snippet Vault and PrivacyInfo.xcprivacy into Apple Shared Resources cleanly.")
 PY
 
 echo "Xcode project generated, wired, and scrubbed at: $OUT_DIR"

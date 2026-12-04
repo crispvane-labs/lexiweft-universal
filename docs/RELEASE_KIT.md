@@ -1,9 +1,9 @@
-# Chrome Web Store & Multi-Store Release Kit (Verified 4 December 2026)
+# Chrome Web Store & Multi-Store Release Kit (Verified 5 December 2026)
 
 **Extension Name:** `PlainPage — Adaptive Reader for Gemini™`  
 **Short Name:** `PlainPage`  
 **Version:** `0.1.0`  
-**Maintainer:** `PlainPage Universal Contributors` *(Enter your verified store publisher contact email and statutory EU DSA details directly inside each store's developer dashboard only — never embed personal PII inside repository files or `.zip` packages.)*
+**Maintainer:** `PlainPage Universal Contributors` *(For untracked local Chrome Web Store builds that require verified publisher contact attribution, use the opt-in dual-target flag `python3 -B compliance/scripts/package_all.py --store-attribution store-attribution.local.json` with an untracked local config ignored by `.gitignore`; enter statutory EU DSA trader details directly inside each store's developer dashboard only — never embed personal PII inside Git-tracked repository files.)*
 
 ---
 
@@ -64,8 +64,8 @@
 
 ## 4. Mozilla Add-ons (`Firefox AMO` — Desktop & Android)
 
-- **Upload Archive:** `dist/plainpage-firefox-0.1.0.zip` (`~70 KB`; MV3 event page `background.scripts: ["src/background.js"]`, `type: "module"`).
-- **Add-on ID & Minimum Versions:** `gecko.id: "plainpage-reader@plainpage.example"`, `strict_min_version: "128.0"` for both `gecko` (Desktop) and `gecko_android` (Firefox for Android).
+- **Upload Archive:** `dist/plainpage-firefox-0.1.0.zip` (`~66 KB`; MV3 event page `background.scripts: ["src/background.js"]`, `type: "module"`).
+- **Add-on ID & Minimum Versions:** `gecko.id: "plainpage-reader@example.org"`, `strict_min_version: "128.0"` for both `gecko` (Desktop) and `gecko_android` (Firefox for Android).
 - **Mandatory Built-in Data Collection Consent (`data_collection_permissions`):**
   ```json
   "data_collection_permissions": {
@@ -107,7 +107,8 @@
 ## 6. Apple App Store Connect (`macOS 14+`, `iOS 17+`, `iPadOS 17+`, `visionOS 2+`)
 
 - **App Name & Bundle Identifier:** `PlainPage Vault` (`app.plainpage.universal`) with embedded Safari Web Extension (`PlainPage Vault Extension`).
-- **Build Generation:** Run `apps/apple/convert-safari-extension.sh` (passes `--copy-resources --no-open --no-prompt --force`, automatically scrubs Xcode `Created by` template PII headers and strips `eXIf` metadata chunks from generated AppIcon PNGs) into `apps/apple/generated-xcode/`, and wire `apps/apple/PlainPageVaultApp.swift` + `dist/web-pwa/` into the host container target.
+- **Build Generation & Privacy Manifest:** Run `apps/apple/convert-safari-extension.sh` (passes `--copy-resources --no-open --no-prompt --force`, automatically scrubs Xcode `Created by` template PII headers, replaces Xcode's `message.body as! String` force-cast with a `guard let` check, copies `apps/apple/PrivacyInfo.xcprivacy` into both `Shared (App)/Resources/` and `Shared (Extension)/Resources/`, and strips `eXIf` metadata chunks from generated AppIcon PNGs) into `apps/apple/generated-xcode/`, and wire `apps/apple/PlainPageVaultApp.swift` + `dist/web-pwa/` into the host container target.
+- **Apple Privacy Manifest (`apps/apple/PrivacyInfo.xcprivacy`):** Declares `NSPrivacyTracking = false`, `NSPrivacyTrackingDomains = []`, `NSPrivacyCollectedDataTypes = []`, and `NSPrivacyAccessedAPITypes = []` for Xcode 26 / iOS 26 / macOS 26 App Store Connect submission.
 - **App Store Review Guideline `4.2` (Minimum Functionality) Reviewer Note (Copy-Paste Ready):**
   ```text
   PlainPage Vault provides standalone utility inside the host container app in addition to the Safari Web Extension: users can manage their natural-language Reader Profile, configure Custom Instructions, inspect the 4-Layer Local Safety Guard policy, and search/import/export their offline Universal Snippet Vault directly inside the container app before enabling the Safari Web Extension in Safari Settings > Extensions. No account or login is required.
@@ -121,10 +122,12 @@
 
 ## 7. Google Play Console & Zero-GMS Android (`API 36` / `Fire OS` / `F-Droid`)
 
-- **Application Metadata & Technical Compliance (Verified 4 December 2026):**
+- **Application Metadata & Technical Compliance (Verified 5 December 2026):**
   - **Application ID:** `app.plainpage.universal` (`versionCode = 1`, `versionName = "0.1.0"`).
   - **Target & Compile SDK:** `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36` (Android 16 — meets Google Play requirement effective 31 August 2026; AGP `8.9.1`, `android.useAndroidX=true`, R8 `isMinifyEnabled = true` + `isShrinkResources = true`).
-  - **16 KB Memory Page Size & Size Budget:** Pure Kotlin + AndroidX (`0` `.so` native libraries — automatically 16 KB page-size compliant). Stage `dist/web-pwa/` (`~152 KB`) into `apps/android/app/src/main/assets/web-pwa/` before building `.aab`/`.apk`; projected release AAB footprint `< 5 MB` (Play Console base module cap: `500 MB` compressed; mobile-data warning threshold: `200 MB`).
+  - **16 KB Memory Page Size & Size Budget:** Pure Kotlin + AndroidX (`0` `.so` native libraries — automatically 16 KB page-size compliant). Stage `dist/web-pwa/` into `apps/android/app/src/main/assets/web-pwa/` before building `.aab`/`.apk`; verified release AAB footprint `~0.96 MiB` (`1,007,767` bytes; Play Console base module cap: `500 MB` compressed; mobile-data warning threshold: `200 MB`).
+  - **Supply-Chain & Governance Artifacts:** CycloneDX 1.5 SBOM at `compliance/sbom.cdx.json`, EU CRA vulnerability policy at `SECURITY.md`, and third-party license notices at `THIRD_PARTY_NOTICES.md`.
+  - **Staged Track Rollout Requirement (Personal Play Account):** Submit first to **Closed Testing** with `16–20` opted-in active testers (buffer above the mandatory `12`-tester minimum) for `14` continuous days prior to applying for Production access and phased rollout (`10% -> 25% -> 50% -> 100%`).
   - **Zero-GMS / Open Ecosystem Parity:** Zero Google Play Services (`com.google.android.gms`) and zero Firebase SDKs — identical APK/AAB support for **Google Play**, **GrapheneOS**, **LineageOS**, **/e/OS**, **F-Droid / IzzyOnDroid**, **Amazon Fire OS**, **Samsung DeX**, **Foldables**, **E-Ink Tablets**, **GoogleBook (AluminiumOS)**, and **Android XR**.
 - **Google Play Console — Data Safety Questionnaire:**
   - *Does your app collect or share any of the required user data types?* **No**.

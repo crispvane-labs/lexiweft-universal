@@ -18,16 +18,24 @@ __pycache__/
 *.pyo
 *.log
 
-# Secrets & signing material
+# Secrets, signing material & untracked store attribution overrides
 .env
 .env.*
 *.key
 *.pem
+*.p8
 *.p12
 *.keystore
 *.jks
+keystore.properties
+client_secret*.json
+store-attribution.local.json
 
-# Native build outputs & generated workspaces
+# Native build outputs, source maps & generated workspaces
+*.ipa
+*.xcarchive
+*.map
+DerivedData/
 apps/apple/generated-xcode/
 apps/android/local.properties
 apps/android/.gradle/

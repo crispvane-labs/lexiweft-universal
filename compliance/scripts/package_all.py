@@ -4,7 +4,9 @@ Builds and validates self-contained unpacked directories and release ZIP package
 for Chromium (Chrome/Edge/Brave/Arc/ChromeOS/GoogleBook), Firefox (Desktop/Android),
 Safari (macOS/iOS/iPadOS/visionOS), and the standalone Universal Snippet Vault PWA.
 """
+import argparse
 import hashlib
+import html
 import json
 from pathlib import Path
 import re
@@ -19,10 +21,13 @@ EXT_DIR = ROOT / "apps" / "browser-extension"
 PWA_DIR = ROOT / "apps" / "web-pwa"
 DIST_DIR = ROOT / "dist"
 STORE_ASSETS_DIR = ROOT / "store-assets"
+SBOM_PATH = ROOT / "compliance" / "sbom.cdx.json"
+ANDROID_GRADLE_PATH = ROOT / "apps" / "android" / "app" / "build.gradle.kts"
 ANDROID_PWA_ASSET_DIR = ROOT / "apps" / "android" / "app" / "src" / "main" / "assets" / "web-pwa"
 HARMONYOS_PWA_RAWFILE_DIR = ROOT / "apps" / "harmonyos" / "entry" / "src" / "main" / "resources" / "rawfile" / "web-pwa"
 POST_BUILD_TESTS = {"extension-runtime.test.js", "platform-parity.test.js"}
 DETERMINISTIC_ZIP_TIMESTAMP = (2026, 1, 1, 0, 0, 0)
+GRADLE_IMPL_RE = re.compile(r'implementation\(\s*"([^":]+):([^":]+):([^":]+)"\s*\)')
 
 CONTENT_BUNDLE_ORDER = [
     CORE_DIR / "safety-lists" / "safety-data.js",
@@ -165,8 +170,149 @@ def stage_native_pwa_assets() -> None:
         print(f"Staged native PWA assets: {target_dir.relative_to(ROOT)}")
 
 
+def write_cyclonedx_sbom() -> Path:
+    pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    app_name = pkg.get("name", "plainpage-universal")
+    app_version = pkg.get("version", "0.1.0")
+    app_license = pkg.get("license", "MIT")
+    root_ref = f"pkg:generic/{app_name}@{app_version}"
+
+    components: list[dict[str, object]] = []
+    dep_refs: list[str] = []
+    if ANDROID_GRADLE_PATH.exists():
+        gradle_text = ANDROID_GRADLE_PATH.read_text(encoding="utf-8")
+        matches = sorted(set(GRADLE_IMPL_RE.findall(gradle_text)))
+        for group, artifact, version in matches:
+            purl = f"pkg:maven/{group}/{artifact}@{version}"
+            dep_refs.append(purl)
+            components.append(
+                {
+                    "type": "library",
+                    "bom-ref": purl,
+                    "group": group,
+                    "name": artifact,
+                    "version": version,
+                    "scope": "required",
+                    "purl": purl,
+                    "licenses": [{"license": {"id": "Apache-2.0"}}],
+                    "properties": [
+                        {"name": "plainpage:target", "value": "android"},
+                    ],
+                }
+            )
+
+    sbom = {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "version": 1,
+        "metadata": {
+            "component": {
+                "type": "application",
+                "bom-ref": root_ref,
+                "name": app_name,
+                "version": app_version,
+                "purl": root_ref,
+                "licenses": [{"license": {"id": app_license}}],
+                "description": (
+                    "Zero-PII cross-platform adaptive webpage reader and offline Snippet Vault "
+                    "(zero npm runtime dependencies; pure-Kotlin AndroidX runtime components)."
+                ),
+            }
+        },
+        "components": components,
+        "dependencies": [
+            {
+                "ref": root_ref,
+                "dependsOn": dep_refs,
+            }
+        ],
+    }
+
+    SBOM_PATH.parent.mkdir(parents=True, exist_ok=True)
+    SBOM_PATH.write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote deterministic CycloneDX 1.5 SBOM: {SBOM_PATH.relative_to(ROOT)} ({len(components)} runtime components)")
+    return SBOM_PATH
+
+
+def build_cws_attributed_target(attribution_json: Path) -> Path:
+    """
+    Opt-in dual-target store packager: injects verified Chrome Web Store publisher
+    attribution strictly into untracked dist/cws-attributed-unpacked and
+    dist/plainpage-chromium-cws-attributed-0.1.0.zip without touching Git-tracked
+    files, dist/SHA256SUMS.txt, or manifest.json (deprecated 'author' stays omitted).
+    """
+    raw_cfg = json.loads(attribution_json.read_text(encoding="utf-8"))
+    publisher_name = str(raw_cfg.get("publisherName", "")).strip()
+    publisher_email = str(raw_cfg.get("publisherEmail", "")).strip()
+    if not publisher_name or not publisher_email or "@" not in publisher_email:
+        raise ValueError("store-attribution JSON must define non-empty 'publisherName' and valid 'publisherEmail'")
+
+    base_dir = DIST_DIR / "chromium-unpacked"
+    if not base_dir.exists():
+        raise FileNotFoundError("dist/chromium-unpacked missing; build chromium target first")
+
+    attr_dir = DIST_DIR / "cws-attributed-unpacked"
+    if attr_dir.exists():
+        shutil.rmtree(attr_dir)
+    shutil.copytree(base_dir, attr_dir)
+
+    license_path = attr_dir / "LICENSE"
+    if license_path.exists():
+        lic_text = license_path.read_text(encoding="utf-8")
+        license_path.write_text(
+            lic_text.replace("PlainPage Universal Contributors", f"{publisher_name} <{publisher_email}>"),
+            encoding="utf-8",
+        )
+
+    header_comment = f"/* Developer: {publisher_name} <{publisher_email}> */\n"
+    src_dir = attr_dir / "src"
+    for code_file in sorted(src_dir.iterdir()):
+        if code_file.suffix in {".js", ".css"}:
+            code_file.write_text(header_comment + code_file.read_text(encoding="utf-8"), encoding="utf-8")
+
+    safe_name = html.escape(publisher_name)
+    safe_email = html.escape(publisher_email)
+    popup_html = src_dir / "popup.html"
+    if popup_html.exists():
+        txt = popup_html.read_text(encoding="utf-8")
+        popup_html.write_text(
+            txt.replace(
+                "<p>Maintainer: PlainPage Universal Contributors</p>",
+                f'<p>Developer: {safe_name} · <a href="mailto:{safe_email}">{safe_email}</a></p>',
+            ),
+            encoding="utf-8",
+        )
+
+    options_html = src_dir / "options.html"
+    if options_html.exists():
+        txt = options_html.read_text(encoding="utf-8")
+        options_html.write_text(
+            txt.replace(
+                "Maintainer: PlainPage Universal Contributors",
+                f'Developer: {safe_name} · <a href="mailto:{safe_email}">{safe_email}</a>',
+            ),
+            encoding="utf-8",
+        )
+
+    validate_manifest(attr_dir / "manifest.json", "chromium")
+    for js_file in [
+        src_dir / "content.bundle.js",
+        src_dir / "background.js",
+        src_dir / "popup.js",
+        src_dir / "options.js",
+    ]:
+        subprocess.run(["node", "--check", str(js_file)], check=True)
+
+    attr_zip = DIST_DIR / "plainpage-chromium-cws-attributed-0.1.0.zip"
+    size = write_zip_from_dir(attr_dir, attr_zip)
+    print(f"Built opt-in CWS attributed store package: {attr_zip.relative_to(ROOT)} ({size} bytes)")
+    return attr_zip
+
+
 def write_sha256_manifest() -> Path:
-    artifact_paths: list[Path] = list(sorted(DIST_DIR.glob("*.zip")))
+    artifact_paths: list[Path] = [
+        p for p in sorted(DIST_DIR.glob("*.zip")) if "-cws-attributed-" not in p.name
+    ]
     if STORE_ASSETS_DIR.exists():
         artifact_paths.extend(sorted(STORE_ASSETS_DIR.glob("*.png")))
     artifact_paths = sorted(artifact_paths, key=lambda p: p.relative_to(ROOT).as_posix())
@@ -184,6 +330,15 @@ def write_sha256_manifest() -> Path:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="PlainPage Universal deterministic multi-platform packager")
+    parser.add_argument(
+        "--store-attribution",
+        type=Path,
+        default=None,
+        help="Optional untracked JSON file ({publisherName, publisherEmail}) to build an untracked CWS attributed ZIP.",
+    )
+    args = parser.parse_args()
+
     sync_safety_data_js()
     subprocess.run([sys.executable, "-B", str(ROOT / "compliance" / "scripts" / "generate_icons.py")], check=True)
     core_tests = [
@@ -199,7 +354,11 @@ def main() -> None:
     build_extension_target("safari", "manifest.safari.json", "plainpage-safari-0.1.0.zip")
     build_pwa_dist()
     stage_native_pwa_assets()
+    write_cyclonedx_sbom()
     write_sha256_manifest()
+
+    if args.store_attribution is not None:
+        build_cws_attributed_target(args.store_attribution)
 
     post_build_tests = [
         str(ROOT / "tests" / name)

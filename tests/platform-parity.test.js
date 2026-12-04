@@ -106,7 +106,7 @@ test('Store, OS, SDK API-36, 16 KB page-size, and WebView hardening invariants',
 
   const firefox = readJson('apps/browser-extension/manifests/manifest.firefox.json');
   assert.deepEqual(firefox.background?.scripts, ['src/background.js']);
-  assert.equal(firefox.browser_specific_settings?.gecko?.id, 'plainpage-reader@plainpage.example');
+  assert.equal(firefox.browser_specific_settings?.gecko?.id, 'plainpage-reader@example.org');
   assert.equal(firefox.browser_specific_settings?.gecko?.strict_min_version, '128.0');
   assert.equal(firefox.browser_specific_settings?.gecko_android?.strict_min_version, '128.0');
   assert.deepEqual(firefox.browser_specific_settings?.gecko?.data_collection_permissions?.required, ['none']);
@@ -599,4 +599,86 @@ test('Minimal release archive hygiene excludes build-time core/safety-lists/*.js
     const leakedJson = walkFiles(safetyDir, (f) => f.endsWith('.json'));
     assert.deepEqual(leakedJson, [], `${relTarget} must not ship build-time safety-lists JSON files`);
   }
+});
+
+test('5 Dec 2026 Master Plan, EU CRA SECURITY.md, CycloneDX SBOM, PrivacyInfo.xcprivacy, APP 1.7-1.9 ADM, and dual-target invariants', () => {
+  const securityMd = readText('SECURITY.md');
+  assert.ok(securityMd.includes('Private Vulnerability Reporting'), 'SECURITY.md missing Private Vulnerability Reporting');
+  assert.ok(securityMd.includes('Cyber Resilience Act'), 'SECURITY.md missing EU CRA reference');
+  assert.ok(securityMd.includes('24 hours') && securityMd.includes('72 hours'), 'SECURITY.md missing CRA 24h/72h timelines');
+
+  const noticesMd = readText('THIRD_PARTY_NOTICES.md');
+  assert.ok(noticesMd.includes('compliance/sbom.cdx.json'), 'THIRD_PARTY_NOTICES.md missing SBOM reference');
+
+  const sbom = readJson('compliance/sbom.cdx.json');
+  assert.equal(sbom.bomFormat, 'CycloneDX');
+  assert.equal(sbom.specVersion, '1.5');
+  assert.equal(sbom.metadata?.component?.name, 'plainpage-universal');
+  assert.equal(sbom.metadata?.component?.version, '0.1.0');
+  assert.equal('timestamp' in (sbom.metadata || {}), false, 'SBOM must omit volatile timestamps for determinism');
+  assert.equal(Array.isArray(sbom.components) && sbom.components.length, 4, 'SBOM must list all 4 AndroidX runtime libraries');
+  for (const comp of sbom.components) {
+    assert.match(comp.purl, /^pkg:maven\/androidx\./);
+    assert.equal(comp.licenses?.[0]?.license?.id, 'Apache-2.0');
+    assert.ok(noticesMd.includes(comp.purl), `THIRD_PARTY_NOTICES.md missing SBOM component ${comp.purl}`);
+  }
+
+  const privacyManifest = readText('apps/apple/PrivacyInfo.xcprivacy');
+  for (const requiredKey of [
+    '<key>NSPrivacyTracking</key>',
+    '<false/>',
+    '<key>NSPrivacyTrackingDomains</key>',
+    '<key>NSPrivacyCollectedDataTypes</key>',
+    '<key>NSPrivacyAccessedAPITypes</key>'
+  ]) {
+    assert.ok(privacyManifest.includes(requiredKey), `apps/apple/PrivacyInfo.xcprivacy missing ${requiredKey}`);
+  }
+
+  const generatedAppleDir = path.join(ROOT, 'apps', 'apple', 'generated-xcode', 'PlainPage Vault');
+  if (fs.existsSync(generatedAppleDir)) {
+    for (const sub of ['Shared (App)', 'Shared (Extension)']) {
+      const copiedManifest = path.join(generatedAppleDir, sub, 'Resources', 'PrivacyInfo.xcprivacy');
+      assert.ok(fs.existsSync(copiedManifest), `Missing synced ${sub}/Resources/PrivacyInfo.xcprivacy`);
+      assert.equal(fs.readFileSync(copiedManifest, 'utf8'), privacyManifest, `${sub} PrivacyInfo.xcprivacy drifted`);
+    }
+  }
+
+  const privacyMd = readText('docs/PRIVACY.md');
+  assert.ok(privacyMd.includes('5 December 2026'), 'docs/PRIVACY.md missing 5 December 2026 date');
+  assert.ok(privacyMd.includes('APP 1.7'), 'docs/PRIVACY.md missing APP 1.7-1.9 ADM disclosure');
+  assert.ok(privacyMd.includes('10 December 2026'), 'docs/PRIVACY.md missing 10 December 2026 ADM effective date');
+  assert.ok(privacyMd.includes('PrivacyInfo.xcprivacy'), 'docs/PRIVACY.md missing Apple PrivacyInfo.xcprivacy note');
+  assert.ok(privacyMd.includes('SB 2420') && privacyMd.includes('AB 1043'), 'docs/PRIVACY.md missing OS age-signal API review');
+
+  const trademarkMd = readText('docs/TRADEMARK_AND_IP_NOTICE.md');
+  assert.ok(trademarkMd.includes('5 December 2026'), 'docs/TRADEMARK_AND_IP_NOTICE.md missing 5 December 2026 date');
+  assert.ok(trademarkMd.includes('MIT License'), 'docs/TRADEMARK_AND_IP_NOTICE.md must scope MIT License away from brand assets');
+
+  const masterPlan = readText('docs/ARCHITECTURE_PLAN.md');
+  for (const marker of [
+    '5 December 2026',
+    'Phase 1',
+    'Phase 2',
+    'Phase 3',
+    'Phase 4',
+    'Phase 5',
+    'Nice Class 9',
+    'Nice Class 42',
+    'TM Headstart',
+    '--store-attribution',
+    'CycloneDX 1.5',
+    'Closed Testing',
+    '16–20',
+    '10% -> 25% -> 50% -> 100%',
+    'EU CRA Art. 14',
+    'Touch ID required'
+  ]) {
+    assert.ok(masterPlan.includes(marker), `docs/ARCHITECTURE_PLAN.md missing required workflow gate "${marker}"`);
+  }
+
+  const packagerPy = readText('compliance/scripts/package_all.py');
+  assert.ok(packagerPy.includes('def write_cyclonedx_sbom'), 'package_all.py missing write_cyclonedx_sbom');
+  assert.ok(packagerPy.includes('--store-attribution'), 'package_all.py missing --store-attribution dual-target flag');
+  assert.ok(packagerPy.includes('def build_cws_attributed_target'), 'package_all.py missing build_cws_attributed_target');
+  assert.ok(packagerPy.includes('"-cws-attributed-" not in p.name'), 'SHA256SUMS.txt must exclude untracked attributed ZIPs');
 });
