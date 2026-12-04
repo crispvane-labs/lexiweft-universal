@@ -74,8 +74,13 @@ test('Cross-platform version (0.1.0) and bundle-ID (app.plainpage.universal) par
     );
     assert.equal(
       manifest.content_security_policy?.extension_pages,
-      "script-src 'self'; object-src 'self';",
+      "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none';",
       `${label}: strict extension_pages CSP required`
+    );
+    assert.equal(
+      'web_accessible_resources' in manifest,
+      false,
+      `${label}: extension pages must not be exposed via web_accessible_resources`
     );
   }
 
@@ -380,6 +385,61 @@ test('WCAG 2.2 AA landmarks, meta descriptions, and zero orphaned form controls 
       const hasAria = /\baria-label(?:ledby)?="[^"]+"/i.test(attrs);
       const hasLabel = Boolean(id && (labelForIds.has(id) || wrappedIds.has(id)));
       assert.ok(hasAria || hasLabel, `${relPath}: orphaned <${tagName}> control (id=${id || 'none'})`);
+    }
+  }
+});
+
+test('Strict zero-exfiltration Content Security Policy enforced across all manifests and HTML UIs', () => {
+  const requiredDirectives = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self' data:",
+    "connect-src 'self' https://generativelanguage.googleapis.com",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'"
+  ];
+
+  for (const manifestRel of [
+    'apps/browser-extension/manifests/manifest.chromium.json',
+    'apps/browser-extension/manifests/manifest.firefox.json',
+    'apps/browser-extension/manifests/manifest.safari.json'
+  ]) {
+    const manifest = readJson(manifestRel);
+    const csp = manifest.content_security_policy?.extension_pages || '';
+    for (const directive of requiredDirectives) {
+      assert.ok(csp.includes(directive), `${manifestRel}: missing CSP directive "${directive}"`);
+    }
+    assert.equal(csp.includes('unsafe-inline'), false, `${manifestRel}: unsafe-inline forbidden`);
+    assert.equal(csp.includes('unsafe-eval'), false, `${manifestRel}: unsafe-eval forbidden`);
+    assert.equal('web_accessible_resources' in manifest, false, `${manifestRel}: web_accessible_resources forbidden`);
+  }
+
+  const htmlTargets = [
+    'apps/web-pwa/index.html',
+    'apps/browser-extension/src/options.html',
+    'apps/browser-extension/src/popup.html'
+  ];
+  const appleMainRel = 'apps/apple/generated-xcode/PlainPage Vault/Shared (App)/Resources/Base.lproj/Main.html';
+  if (fs.existsSync(path.join(ROOT, appleMainRel))) {
+    htmlTargets.push(appleMainRel);
+  }
+
+  for (const htmlRel of htmlTargets) {
+    const html = readText(htmlRel);
+    const cspMatch = /<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i.exec(html);
+    assert.ok(cspMatch, `${htmlRel}: missing <meta http-equiv="Content-Security-Policy">`);
+    const csp = cspMatch[1];
+    for (const directive of requiredDirectives) {
+      assert.ok(csp.includes(directive), `${htmlRel}: missing <meta> CSP directive "${directive}"`);
+    }
+    if (htmlRel === 'apps/web-pwa/index.html') {
+      assert.ok(csp.includes("worker-src 'self'"), `${htmlRel}: missing worker-src 'self'`);
+      assert.ok(csp.includes("manifest-src 'self'"), `${htmlRel}: missing manifest-src 'self'`);
+    }
+    for (const forbidden of ['unsafe-inline', 'unsafe-eval', 'frame-ancestors', 'report-uri', 'sandbox']) {
+      assert.equal(csp.includes(forbidden), false, `${htmlRel}: forbidden <meta> CSP token "${forbidden}"`);
     }
   }
 });
