@@ -75,7 +75,8 @@ for png_path in out_dir.rglob("*.png"):
     if stripped:
         png_path.write_bytes(b"".join(kept))
 
-# 3. Enable scrolling on iOS/iPadOS and keep host Vault open when opening Safari Settings on macOS
+# 3. Harden ViewController.swift: enable iOS scrolling, keep host Vault open, remove force-cast,
+#    lock down popups, and enforce file:// + blob: top-level WKNavigationDelegate allowlist
 vc_path = shared_app / "ViewController.swift"
 if vc_path.exists():
     vc = vc_path.read_text(encoding="utf-8")
@@ -84,6 +85,35 @@ if vc_path.exists():
         "self.webView.scrollView.isScrollEnabled = true",
     )
     vc = re.sub(r"\n\s*DispatchQueue\.main\.async\s*\{\s*NSApp\.terminate\(self\)\s*\}", "", vc)
+    vc = vc.replace(
+        'if (message.body as! String != "open-preferences") {',
+        'guard let action = message.body as? String, action == "open-preferences" else {',
+    )
+    if "javaScriptCanOpenWindowsAutomatically" not in vc:
+        vc = vc.replace(
+            'self.webView.configuration.userContentController.add(self, name: "controller")',
+            'self.webView.configuration.preferences.javaScriptCanOpenWindowsAutomatically = false\n        self.webView.configuration.userContentController.add(self, name: "controller")',
+            1,
+        )
+    if "decidePolicyFor navigationAction:" not in vc:
+        nav_policy_method = """    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = navigationAction.request.url else {
+            decisionHandler(.cancel)
+            return
+        }
+        if url.isFileURL || url.scheme?.lowercased() == "blob" {
+            decisionHandler(.allow)
+            return
+        }
+        decisionHandler(.cancel)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {"""
+        vc = vc.replace(
+            "    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {",
+            nav_policy_method,
+            1,
+        )
     vc_path.write_text(vc, encoding="utf-8")
 
 # 4. Upgrade macOS storyboard window from tiny 425x325 splash to resizable 980x700 workspace

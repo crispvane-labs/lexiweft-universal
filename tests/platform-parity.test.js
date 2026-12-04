@@ -520,3 +520,47 @@ test('Android 16 predictive back, BadParcelable-safe share bounds, and popup loc
   assert.match(mainActivity, /settings\.setSupportMultipleWindows\(false\)/);
   assert.ok(mainActivity.includes('override fun onDestroy()'));
 });
+
+test('Apple WKWebView and HarmonyOS ArkWeb enforce force-cast-free bridge, popup lockdown, and local-only navigation allowlists', () => {
+  const convertScript = readText('apps/apple/convert-safari-extension.sh');
+  assert.ok(convertScript.includes('guard let action = message.body as? String, action == "open-preferences" else'));
+  assert.ok(convertScript.includes('javaScriptCanOpenWindowsAutomatically = false'));
+  assert.ok(convertScript.includes('decidePolicyFor navigationAction: WKNavigationAction'));
+  assert.ok(convertScript.includes('url.isFileURL'));
+  assert.ok(convertScript.includes('decisionHandler(.cancel)'));
+
+  const swiftApp = readText('apps/apple/PlainPageVaultApp.swift');
+  assert.equal(swiftApp.includes('as!'), false, 'PlainPageVaultApp.swift must not use Swift force-casts');
+  assert.ok(swiftApp.includes('WKNavigationDelegate'));
+  assert.ok(swiftApp.includes('javaScriptCanOpenWindowsAutomatically = false'));
+  assert.ok(swiftApp.includes('webView.navigationDelegate = delegate'));
+  assert.ok(swiftApp.includes('decidePolicyFor navigationAction: WKNavigationAction'));
+  assert.ok(swiftApp.includes('url.isFileURL'));
+  assert.ok(swiftApp.includes('decisionHandler(.cancel)'));
+
+  const generatedVcPath = path.join(
+    ROOT,
+    'apps',
+    'apple',
+    'generated-xcode',
+    'PlainPage Vault',
+    'Shared (App)',
+    'ViewController.swift'
+  );
+  if (fs.existsSync(generatedVcPath)) {
+    const generatedVc = fs.readFileSync(generatedVcPath, 'utf8');
+    assert.equal(generatedVc.includes('as!'), false, 'Generated ViewController.swift must not contain as! force-casts');
+    assert.ok(generatedVc.includes('guard let action = message.body as? String, action == "open-preferences" else'));
+    assert.ok(generatedVc.includes('javaScriptCanOpenWindowsAutomatically = false'));
+    assert.ok(generatedVc.includes('decidePolicyFor navigationAction: WKNavigationAction'));
+    assert.ok(generatedVc.includes('url.isFileURL'));
+    assert.ok(generatedVc.includes('decisionHandler(.cancel)'));
+  }
+
+  const harmonyIndex = readText('apps/harmonyos/entry/src/main/ets/pages/Index.ets');
+  assert.match(harmonyIndex, /\.fileAccess\(false\)/);
+  assert.match(harmonyIndex, /\.multiWindowAccess\(false\)/);
+  assert.ok(harmonyIndex.includes('.onLoadIntercept('));
+  assert.ok(harmonyIndex.includes("lower.startsWith('resource://rawfile/')"));
+  assert.ok(harmonyIndex.includes("lower.startsWith('blob:')"));
+});

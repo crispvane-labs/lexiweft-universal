@@ -65,22 +65,56 @@ struct PrivacySummarySheet: View {
     }
 }
 
+final class HardenedWebNavigationDelegate: NSObject, WKNavigationDelegate {
+    func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationAction: WKNavigationAction,
+        decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+    ) {
+        guard let url = navigationAction.request.url else {
+            decisionHandler(.cancel)
+            return
+        }
+        if url.isFileURL || url.scheme?.lowercased() == "blob" {
+            decisionHandler(.allow)
+            return
+        }
+        decisionHandler(.cancel)
+    }
+}
+
 #if os(macOS)
 struct VaultWebContainerView: NSViewRepresentable {
-    func makeNSView(context: Context) -> WKWebView { makeHardenedWebView() }
+    func makeCoordinator() -> HardenedWebNavigationDelegate {
+        HardenedWebNavigationDelegate()
+    }
+
+    func makeNSView(context: Context) -> WKWebView {
+        makeHardenedWebView(delegate: context.coordinator)
+    }
+
     func updateNSView(_ nsView: WKWebView, context: Context) {}
 }
 #else
 struct VaultWebContainerView: UIViewRepresentable {
-    func makeUIView(context: Context) -> WKWebView { makeHardenedWebView() }
+    func makeCoordinator() -> HardenedWebNavigationDelegate {
+        HardenedWebNavigationDelegate()
+    }
+
+    func makeUIView(context: Context) -> WKWebView {
+        makeHardenedWebView(delegate: context.coordinator)
+    }
+
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
 #endif
 
-private func makeHardenedWebView() -> WKWebView {
+private func makeHardenedWebView(delegate: WKNavigationDelegate) -> WKWebView {
     let config = WKWebViewConfiguration()
     config.websiteDataStore = .default()
+    config.preferences.javaScriptCanOpenWindowsAutomatically = false
     let webView = WKWebView(frame: .zero, configuration: config)
+    webView.navigationDelegate = delegate
     if let mainHtml = Bundle.main.url(forResource: "Main", withExtension: "html") {
         let accessRoot = Bundle.main.resourceURL ?? mainHtml.deletingLastPathComponent()
         webView.loadFileURL(mainHtml, allowingReadAccessTo: accessRoot)

@@ -35,6 +35,16 @@ struct Index {
           .javaScriptAccess(true)
           .domStorageAccess(true)
           .fileAccess(false)
+          .multiWindowAccess(false)
+          .onLoadIntercept((event) => {
+            const reqUrl: string = event?.data?.getRequestUrl ? event.data.getRequestUrl() : '';
+            const lower: string = reqUrl.toLowerCase();
+            const isLocalRawfile: boolean =
+              lower.startsWith('resource://rawfile/') ||
+              lower.startsWith('blob:') ||
+              lower === 'about:blank';
+            return !isLocalRawfile;
+          })
           .width('100%')
           .height('100%')
       }
