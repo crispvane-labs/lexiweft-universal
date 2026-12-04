@@ -260,3 +260,17 @@ test('Apple Safari host app wires standalone Universal Snippet Vault for App Sto
   assert.ok(storyboard.includes('resizable="YES"'), 'macOS storyboard window must be resizable');
   assert.ok(storyboard.includes('width="980" height="700"'), 'macOS storyboard window must use workspace dimensions');
 });
+
+test('Least-privilege Zero-PII CI workflow enforces reproducible builds and PII gates', () => {
+  const ciYaml = readText('.github/workflows/ci.yml');
+  assert.match(ciYaml, /permissions:\s*\n\s*contents:\s*read/);
+  assert.match(ciYaml, /persist-credentials:\s*false/);
+  assert.equal(ciYaml.includes('pull_request_target'), false, 'CI must not use privileged pull_request_target');
+  assert.equal(ciYaml.includes('secrets.'), false, 'Zero-secret CI workflow must not reference secrets');
+  assert.ok(ciYaml.includes('package_all.py'), 'CI must run deterministic package_all.py');
+  assert.ok(ciYaml.includes('shasum -a 256 -c dist/SHA256SUMS.txt'), 'CI must verify dist/SHA256SUMS.txt');
+  assert.ok(ciYaml.includes('npm test'), 'CI must run npm test');
+  assert.ok(ciYaml.includes('audit_pii.py --channel all'), 'CI must run audit_pii.py --channel all');
+  assert.ok(ciYaml.includes('audit_pii.py --channel cws'), 'CI must run audit_pii.py --channel cws');
+  assert.ok(ciYaml.includes('audit_pii.py --channel zero-pii'), 'CI must run audit_pii.py --channel zero-pii');
+});

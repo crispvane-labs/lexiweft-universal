@@ -1,0 +1,72 @@
+# PlainPage Universal — Least-Privilege Zero-PII Build, Parity & Compliance Gate
+name: Zero-PII Build & Compliance Gate
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-zero-pii-and-packages:
+    name: Reproducible Builds, Tests & Zero-PII Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository (full history for Zero-PII scan, no persisted credentials)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build deterministic packages twice and verify SHA-256 checksums
+        run: |
+          python3 -B compliance/scripts/package_all.py
+          cp dist/SHA256SUMS.txt /tmp/plainpage-ci-sha1.txt
+          python3 -B compliance/scripts/package_all.py
+          cmp -s /tmp/plainpage-ci-sha1.txt dist/SHA256SUMS.txt
+          rm -f /tmp/plainpage-ci-sha1.txt
+          shasum -a 256 -c dist/SHA256SUMS.txt
+
+      - name: Run full unit, MV3 E2E, and cross-platform parity test suite
+        run: npm test
+
+      - name: Run multi-channel Zero-PII, XSS, manifest, and PNG metadata audit
+        run: |
+          python3 -B compliance/scripts/audit_pii.py --channel all
+          python3 -B compliance/scripts/audit_pii.py --channel cws
+          python3 -B compliance/scripts/audit_pii.py --channel zero-pii
+
+      - name: Verify full Git commit history has zero PII, path, secret, or email leaks
+        run: |
+          python3 -B -c "
+          import subprocess, sys
+          sys.path.insert(0, 'compliance/scripts')
+          import audit_pii
+          log = subprocess.check_output(['git', 'log', '-p', '--all'], text=True)
+          errs = []
+          audit_pii.scan_text('git-log-all', '.txt', log, errs, check_sinks=False)
+          assert not errs, errs
+          print('PASS git-log-all: 0 leaks across', len(log.splitlines()), 'diff lines')
+          "
