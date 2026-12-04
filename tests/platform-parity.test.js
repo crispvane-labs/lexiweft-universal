@@ -5,8 +5,10 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -310,4 +312,43 @@ test('Android 16 adaptive/monochrome vector launcher icon and strict OS network_
   const mainActivity = readText('apps/android/app/src/main/kotlin/app/plainpage/universal/MainActivity.kt');
   assert.ok(mainActivity.includes('ALLOWED_WEBVIEW_HOSTS'), 'MainActivity.kt must enforce WebView host allowlist');
   assert.ok(mainActivity.includes('generativelanguage.googleapis.com'), 'MainActivity.kt missing Gemini host allowlist');
+});
+
+test('Opt-in Git pre-commit Zero-PII hook installer supports install, status, non-clobber, and uninstall', () => {
+  const installer = path.join(ROOT, 'compliance', 'scripts', 'install_git_hooks.py');
+  assert.ok(fs.existsSync(installer), 'install_git_hooks.py must exist');
+
+  const tmpGitDir = fs.mkdtempSync(path.join(os.tmpdir(), 'plainpage-hook-'));
+  const runHookCli = (args) =>
+    execFileSync('python3', ['-B', installer, '--git-dir', tmpGitDir, ...args], {
+      encoding: 'utf8'
+    }).trim();
+
+  try {
+    assert.equal(runHookCli(['--status']), 'STATUS: NOT_INSTALLED');
+
+    const installOut = runHookCli(['--install']);
+    assert.match(installOut, /^INSTALLED:/);
+    assert.equal(runHookCli(['--status']), 'STATUS: INSTALLED');
+
+    const hookPath = path.join(tmpGitDir, 'hooks', 'pre-commit');
+    const hookText = fs.readFileSync(hookPath, 'utf8');
+    assert.ok(hookText.includes('PLAINPAGE_ZERO_PII_PRE_COMMIT_HOOK_V1'));
+    assert.ok(hookText.includes('audit_pii.py" --channel all'));
+    assert.equal(hookText.includes('/' + 'Users' + '/'), false, 'Hook must not embed local home paths');
+    assert.ok((fs.statSync(hookPath).mode & 0o111) !== 0, 'Hook must be executable');
+
+    const uninstallOut = runHookCli(['--uninstall']);
+    assert.match(uninstallOut, /^UNINSTALLED:/);
+    assert.equal(fs.existsSync(hookPath), false);
+    assert.equal(runHookCli(['--status']), 'STATUS: NOT_INSTALLED');
+
+    // Non-clobber protection for custom user hooks
+    const customHook = '#!/bin/sh\necho custom-user-hook\n';
+    fs.writeFileSync(hookPath, customHook, 'utf8');
+    assert.throws(() => runHookCli(['--install']), 'Must refuse overwriting foreign pre-commit hook without --force');
+    assert.equal(fs.readFileSync(hookPath, 'utf8'), customHook);
+  } finally {
+    fs.rmSync(tmpGitDir, { recursive: true, force: true });
+  }
 });
