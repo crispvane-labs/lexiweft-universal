@@ -503,3 +503,20 @@ test('Web App Manifest enforces explicit share_target enctype and separate any/m
     assert.ok(seenPairs.has(required), `Web App Manifest missing required icon entry ${required}`);
   }
 });
+
+test('Android 16 predictive back, BadParcelable-safe share bounds, and popup lockdown invariants', () => {
+  const androidManifest = readText('apps/android/app/src/main/AndroidManifest.xml');
+  assert.match(androidManifest, /android:enableOnBackInvokedCallback="true"/);
+
+  const mainActivity = readText('apps/android/app/src/main/kotlin/app/plainpage/universal/MainActivity.kt');
+  assert.ok(mainActivity.includes('import androidx.activity.OnBackPressedCallback'));
+  assert.ok(mainActivity.includes('onBackPressedDispatcher.addCallback'));
+  assert.ok(mainActivity.includes('backCallback.isEnabled = view.canGoBack()'));
+  assert.match(mainActivity, /MAX_SHARED_TITLE_CHARS\s*=\s*300/);
+  assert.match(mainActivity, /MAX_SHARED_URL_CHARS\s*=\s*2_048/);
+  assert.match(mainActivity, /MAX_SHARED_TEXT_CHARS\s*=\s*24_000/);
+  assert.ok(mainActivity.includes('runCatching { source.getStringExtra(key) }'));
+  assert.match(mainActivity, /settings\.javaScriptCanOpenWindowsAutomatically\s*=\s*false/);
+  assert.match(mainActivity, /settings\.setSupportMultipleWindows\(false\)/);
+  assert.ok(mainActivity.includes('override fun onDestroy()'));
+});
