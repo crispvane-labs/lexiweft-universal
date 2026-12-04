@@ -682,3 +682,35 @@ test('5 Dec 2026 Master Plan, EU CRA SECURITY.md, CycloneDX SBOM, PrivacyInfo.xc
   assert.ok(packagerPy.includes('def build_cws_attributed_target'), 'package_all.py missing build_cws_attributed_target');
   assert.ok(packagerPy.includes('"-cws-attributed-" not in p.name'), 'SHA256SUMS.txt must exclude untracked attributed ZIPs');
 });
+
+test('Pre-submission multi-jurisdiction trademark clearance report documents Class 9/42, collisions, and 3 coined candidates', () => {
+  const report = readText('docs/TRADEMARK_CLEARANCE_REPORT.md');
+  for (const marker of [
+    '5 December 2026',
+    'Nice Class 9',
+    'Nice Class 42',
+    'Section 41',
+    'TM Headstart',
+    'Plainpage: Clean Reader Mode',
+    'Page Vault',
+    '165 571 942',
+    'Lexiweft',
+    'Tomeweft',
+    'Syllavex'
+  ]) {
+    assert.ok(report.includes(marker), `docs/TRADEMARK_CLEARANCE_REPORT.md missing required marker "${marker}"`);
+  }
+
+  assert.ok(
+    readText('docs/ARCHITECTURE_PLAN.md').includes('docs/TRADEMARK_CLEARANCE_REPORT.md'),
+    'docs/ARCHITECTURE_PLAN.md must link docs/TRADEMARK_CLEARANCE_REPORT.md'
+  );
+  assert.ok(
+    readText('compliance/COMPLIANCE_CHECKLIST.md').includes('docs/TRADEMARK_CLEARANCE_REPORT.md'),
+    'compliance/COMPLIANCE_CHECKLIST.md must link docs/TRADEMARK_CLEARANCE_REPORT.md'
+  );
+  assert.ok(
+    readText('README.md').includes('docs/TRADEMARK_CLEARANCE_REPORT.md'),
+    'README.md must link docs/TRADEMARK_CLEARANCE_REPORT.md'
+  );
+});
