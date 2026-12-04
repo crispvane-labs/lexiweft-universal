@@ -274,3 +274,40 @@ test('Least-privilege Zero-PII CI workflow enforces reproducible builds and PII 
   assert.ok(ciYaml.includes('audit_pii.py --channel cws'), 'CI must run audit_pii.py --channel cws');
   assert.ok(ciYaml.includes('audit_pii.py --channel zero-pii'), 'CI must run audit_pii.py --channel zero-pii');
 });
+
+test('Android 16 adaptive/monochrome vector launcher icon and strict OS network_security_config invariants', () => {
+  const androidManifest = readText('apps/android/app/src/main/AndroidManifest.xml');
+  assert.match(androidManifest, /android:icon="@mipmap\/ic_launcher"/);
+  assert.match(androidManifest, /android:roundIcon="@mipmap\/ic_launcher_round"/);
+  assert.match(androidManifest, /android:networkSecurityConfig="@xml\/network_security_config"/);
+
+  const netSec = readText('apps/android/app/src/main/res/xml/network_security_config.xml');
+  assert.match(netSec, /<base-config\s+cleartextTrafficPermitted="false">/);
+  assert.match(netSec, /<trust-anchors\s*\/>/);
+  assert.match(netSec, /<domain\s+includeSubdomains="false">generativelanguage\.googleapis\.com<\/domain>/);
+  assert.match(netSec, /<domain\s+includeSubdomains="false">appassets\.androidplatform\.net<\/domain>/);
+
+  for (const iconXmlPath of [
+    'apps/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml',
+    'apps/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml'
+  ]) {
+    const iconXml = readText(iconXmlPath);
+    assert.ok(iconXml.includes('@drawable/ic_launcher_background'), `${iconXmlPath} missing background`);
+    assert.ok(iconXml.includes('@drawable/ic_launcher_foreground'), `${iconXmlPath} missing foreground`);
+    assert.ok(iconXml.includes('@drawable/ic_launcher_monochrome'), `${iconXmlPath} missing monochrome`);
+  }
+
+  for (const vecPath of [
+    'apps/android/app/src/main/res/drawable/ic_launcher_background.xml',
+    'apps/android/app/src/main/res/drawable/ic_launcher_foreground.xml',
+    'apps/android/app/src/main/res/drawable/ic_launcher_monochrome.xml'
+  ]) {
+    const vecXml = readText(vecPath);
+    assert.ok(vecXml.includes('android:width="108dp"'), `${vecPath} must use 108dp adaptive icon width`);
+    assert.ok(vecXml.includes('android:height="108dp"'), `${vecPath} must use 108dp adaptive icon height`);
+  }
+
+  const mainActivity = readText('apps/android/app/src/main/kotlin/app/plainpage/universal/MainActivity.kt');
+  assert.ok(mainActivity.includes('ALLOWED_WEBVIEW_HOSTS'), 'MainActivity.kt must enforce WebView host allowlist');
+  assert.ok(mainActivity.includes('generativelanguage.googleapis.com'), 'MainActivity.kt missing Gemini host allowlist');
+});

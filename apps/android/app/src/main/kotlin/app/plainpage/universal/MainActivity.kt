@@ -10,6 +10,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import androidx.webkit.WebViewAssetLoader
+import java.io.ByteArrayInputStream
 
 /**
  * PlainPage Universal Android Companion (Zero-GMS, Zero-Native .so, API 36)
@@ -17,6 +18,13 @@ import androidx.webkit.WebViewAssetLoader
  * Android XR, GrapheneOS/LineageOS//e/OS, and Amazon Fire OS.
  */
 class MainActivity : AppCompatActivity() {
+
+    companion object {
+        private val ALLOWED_WEBVIEW_HOSTS = setOf(
+            "appassets.androidplatform.net",
+            "generativelanguage.googleapis.com"
+        )
+    }
 
     private lateinit var webView: WebView
 
@@ -39,14 +47,30 @@ class MainActivity : AppCompatActivity() {
                     view: WebView,
                     request: WebResourceRequest
                 ): WebResourceResponse? {
-                    return assetLoader.shouldInterceptRequest(request.url)
+                    val uri = request.url
+                    val scheme = uri.scheme?.lowercase() ?: ""
+                    val host = uri.host?.lowercase() ?: ""
+                    if (scheme != "https" || host !in ALLOWED_WEBVIEW_HOSTS) {
+                        return WebResourceResponse(
+                            "text/plain",
+                            "UTF-8",
+                            403,
+                            "Blocked",
+                            emptyMap(),
+                            ByteArrayInputStream(ByteArray(0))
+                        )
+                    }
+                    if (host == "appassets.androidplatform.net") {
+                        return assetLoader.shouldInterceptRequest(uri)
+                    }
+                    return null
                 }
 
                 override fun shouldOverrideUrlLoading(
                     view: WebView,
                     request: WebResourceRequest
                 ): Boolean {
-                    val host = request.url.host ?: ""
+                    val host = request.url.host?.lowercase() ?: ""
                     return host != "appassets.androidplatform.net"
                 }
             }
