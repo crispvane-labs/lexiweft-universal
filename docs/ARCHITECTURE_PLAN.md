@@ -77,7 +77,7 @@ All core business logic lives in `core/` as pure, dependency-free ECMAScript mod
    - Execute one authoritative automated RC verification gate across all layers:
      - **Unit, Parity & Build Integrity:** `shasum -a 256 -c dist/SHA256SUMS.txt`, `npm test` (`44/44` assertions), Android `assembleDebug` + `bundleRelease` + `lintVitalRelease`, Apple `swiftc -parse-as-library -typecheck` + unsigned `xcodebuild` (macOS + iOS Simulator).
      - **Live UI & Accessibility Verification:** Browser priority chain (Antigravity inbuilt browser -> Chrome for Testing `--isolated` -> Chrome Beta -> main Chrome; plus isolated Safari/WebKit) with mandatory tab closure after verification (`100/100/100/100` Desktop Lighthouse across PWA, Options, Popup; `0` console errors & `0` horizontal overflow on Desktop `1280x800`, Mobile `390x844`, and `print`).
-     - **Dual Automated PII, Secret & Policy Audits:** Both repository-native `compliance/scripts/audit_pii.py` (`--channel all`, `cws`, `zero-pii`) and lifecycle strict gate `audit_project.py --strict` across `--target github`, `--target cws` (Chromium, Firefox, Safari ZIPs), `--target android`, and `--target ios` must return **`0` errors and `0` warnings**.
+     - **Dual Automated PII, Secret & Policy Audits:** Both repository-native `compliance/scripts/audit_pii.py` (`--channel all`, `cws`, `zero-pii`) and self-contained `compliance/scripts/audit_rc_strict.py` (`npm run audit:rc`, mirrored by external `audit_project.py --strict`) across GitHub, Chromium/Firefox/Safari/PWA ZIPs, Android API 36, and Apple iOS/macOS targets must return **`0` errors and `0` warnings**.
      - **Pre-Submission Legal & Trademark Delta Check:** Confirm `compliance/COMPLIANCE_CHECKLIST.md` (`5 December 2026`) and perform a final IP Australia ATMS + store namespace delta check prior to Phase 4 external upload.
 
 ### Phase 4 — Private GitHub Backup, Staged Store Review & Public Launch
@@ -94,7 +94,7 @@ All core business logic lives in `core/` as pure, dependency-free ECMAScript mod
      - **Apple App Store & Chrome Web Store:** Validate via **TestFlight** and **CWS Unlisted / Trusted Testers**, then submit for formal store review.
 10. **Store Reviewer Approval Loop:**
     - Monitor review queues across CWS, AMO, Edge Partner Center, Play Console, App Store Connect, and AppGallery Connect.
-    - Apply any reviewer-requested code or metadata edits on a tracked Git branch, re-run the full Step 7 automated RC audit gate (`npm run package`, `npm test`, `audit_pii.py`, `audit_project.py --strict`), sync the Private GitHub tag, and resubmit until approved.
+    - Apply any reviewer-requested code or metadata edits on a tracked Git branch, re-run the full Step 7 automated RC audit gate (`npm run package`, `npm test`, `npm run audit`, `npm run audit:rc`), sync the Private GitHub tag, and resubmit until approved.
 11. **Phased Public Store Rollout & Production Verification `[Touch ID required]`:**
     - Require Touch ID authorisation before promoting approved builds to Public Production using phased percentage rollout (`10% -> 25% -> 50% -> 100%` where supported on Play, App Store, and CWS) so an instant halt/rollback remains available.
     - Install the live store-distributed package on real devices/browsers to confirm end-to-end production behavior.

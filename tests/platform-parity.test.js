@@ -751,3 +751,70 @@ test('Rebrand completeness: zero active PlainPage identifiers remain outside his
   assert.equal(chromium.commands?.['convert-or-restore']?.suggested_key?.default, 'Alt+Shift+L');
   assert.equal(firefox.commands?.['convert-or-restore']?.suggested_key?.default, 'Alt+Shift+L');
 });
+
+test('Repo-native strict RC audit gate (npm run audit:rc) passes JSON report and blocks synthetic MV3/iOS violations', () => {
+  const pkg = readJson('package.json');
+  assert.equal(pkg.scripts?.['audit:rc'], 'python3 -B compliance/scripts/audit_rc_strict.py');
+
+  const ciYaml = readText('.github/workflows/ci.yml');
+  assert.ok(ciYaml.includes('python3 -B compliance/scripts/audit_rc_strict.py'), 'ci.yml must invoke audit_rc_strict.py');
+  assert.ok(ciYaml.includes('audit_rc_strict.py --target android'), 'ci.yml Android job must run --target android');
+
+  const auditScript = path.join(ROOT, 'compliance', 'scripts', 'audit_rc_strict.py');
+  assert.ok(fs.existsSync(auditScript), 'compliance/scripts/audit_rc_strict.py must exist');
+
+  const rawJson = execFileSync('python3', ['-B', auditScript, '--json'], {
+    cwd: ROOT,
+    encoding: 'utf8'
+  });
+  const report = JSON.parse(rawJson);
+  assert.equal(report.status, 'pass', `Expected pass from audit_rc_strict.py, got: ${rawJson}`);
+  assert.equal(report.error_count, 0);
+  assert.equal(report.warning_count, 0);
+  assert.deepEqual(report.gates_checked, ['github', 'cws', 'android', 'ios']);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lexiweft-rc-neg-'));
+  try {
+    fs.writeFileSync(
+      path.join(tmpDir, 'manifest.json'),
+      JSON.stringify({
+        manifest_version: 3,
+        name: 'Bad Test Extension',
+        version: '0.1.0',
+        author: 'Deprecated Author',
+        description: 'x'.repeat(140)
+      }),
+      'utf8'
+    );
+
+    let cwsFailed = false;
+    try {
+      execFileSync('python3', ['-B', auditScript, '--path', tmpDir, '--target', 'cws', '--json'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      });
+    } catch (err) {
+      cwsFailed = true;
+      const cwsReport = JSON.parse(err.stdout.toString('utf8'));
+      assert.equal(cwsReport.status, 'fail');
+      assert.ok(cwsReport.error_count >= 2, `Expected >=2 MV3 errors, got ${cwsReport.error_count}`);
+    }
+    assert.equal(cwsFailed, true, 'audit_rc_strict.py --target cws must reject invalid MV3 manifest');
+
+    let iosFailed = false;
+    try {
+      execFileSync('python3', ['-B', auditScript, '--path', tmpDir, '--target', 'ios', '--json'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      });
+    } catch (err) {
+      iosFailed = true;
+      const iosReport = JSON.parse(err.stdout.toString('utf8'));
+      assert.equal(iosReport.status, 'fail');
+      assert.ok(iosReport.error_count >= 1, 'Expected missing PrivacyInfo.xcprivacy error');
+    }
+    assert.equal(iosFailed, true, 'audit_rc_strict.py --target ios must reject missing PrivacyInfo.xcprivacy');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

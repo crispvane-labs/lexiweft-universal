@@ -52,11 +52,12 @@ jobs:
       - name: Run full unit, MV3 E2E, and cross-platform parity test suite
         run: npm test
 
-      - name: Run multi-channel Zero-PII, XSS, manifest, and PNG metadata audit
+      - name: Run multi-channel Zero-PII, XSS, manifest, PNG metadata & strict RC audit
         run: |
           python3 -B compliance/scripts/audit_pii.py --channel all
           python3 -B compliance/scripts/audit_pii.py --channel cws
           python3 -B compliance/scripts/audit_pii.py --channel zero-pii
+          python3 -B compliance/scripts/audit_rc_strict.py
 
       - name: Verify full Git commit history has zero PII, path, secret, or email leaks
         run: |
@@ -138,3 +139,4 @@ jobs:
               print(f'Verified {artifact.as_posix()} ({size} B, 0 .so files)')
           PY
           python3 -B compliance/scripts/audit_pii.py --channel all
+          python3 -B compliance/scripts/audit_rc_strict.py --target android

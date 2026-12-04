@@ -86,11 +86,14 @@ if [ -n "$SECRET_SCAN_LINES" ]; then
   fi
 fi
 
-# 4. Run Lexiweft Universal's built-in SHA-256/XSS/PNG/manifest audit gate
+# 4. Run Lexiweft Universal's built-in SHA-256/XSS/PNG/manifest & strict RC audit gates
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 if [ -f "$REPO_ROOT/compliance/scripts/audit_pii.py" ]; then
   if [ -f "$REPO_ROOT/dist/lexiweft-chromium-0.1.0.zip" ]; then
     python3 -B "$REPO_ROOT/compliance/scripts/audit_pii.py" --channel all
+    if [ -f "$REPO_ROOT/compliance/scripts/audit_rc_strict.py" ]; then
+      python3 -B "$REPO_ROOT/compliance/scripts/audit_rc_strict.py" --skip-git-log --skip-audit-pii
+    fi
   else
     python3 -B "$REPO_ROOT/compliance/scripts/audit_pii.py" --channel zero-pii
   fi

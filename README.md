@@ -17,6 +17,7 @@ npm run icons     # Generate metadata-free PNG icons
 npm test          # Run core safety, rules, DOM, AI & vault unit tests
 npm run package   # Build Chromium, Firefox, Safari bundles & standalone PWA
 npm run audit     # Run XSS, PNG metadata & repository-wide Zero-PII audit
+npm run audit:rc  # Run full repo-native 5 Dec 2026 strict RC gate (GitHub, CWS, Android, iOS, SBOM)
 ```
 
 See [docs/ARCHITECTURE_PLAN.md](docs/ARCHITECTURE_PLAN.md) (Master Architecture, 5-Phase / 13-Step Workflow & Unified RC Audit Plan), [docs/PLATFORM_COMPATIBILITY_MATRIX.md](docs/PLATFORM_COMPATIBILITY_MATRIX.md), [docs/PRIVACY.md](docs/PRIVACY.md), [SECURITY.md](SECURITY.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [docs/TRADEMARK_AND_IP_NOTICE.md](docs/TRADEMARK_AND_IP_NOTICE.md), and [docs/TRADEMARK_CLEARANCE_REPORT.md](docs/TRADEMARK_CLEARANCE_REPORT.md) for deployment, supply-chain SBOM (`compliance/sbom.cdx.json`), trademark clearance, and legal compliance details.
