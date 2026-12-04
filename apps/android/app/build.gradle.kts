@@ -34,6 +34,11 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = true
+    }
 }
 
 dependencies {

@@ -91,6 +91,17 @@ BINARY_SUFFIXES = {
     ".pdf",
 }
 CODE_SINK_SUFFIXES = {".js", ".mjs", ".html", ".kt", ".swift", ".ets"}
+ANDROID_ARCHIVE_TEXT_SUFFIXES = {
+    ".js",
+    ".mjs",
+    ".html",
+    ".css",
+    ".json",
+    ".webmanifest",
+    ".txt",
+    ".md",
+    ".properties",
+}
 XCODE_SOURCE_SUFFIXES = {".swift", ".h", ".m", ".mm"}
 MAX_ZIP_BYTES = 50 * 1024 * 1024  # 50 MiB (strictly below GitHub 50 MiB & CWS 2 GB limits)
 
@@ -180,6 +191,50 @@ def scan_zip_archive(zip_path: Path, errors: list[str]) -> None:
                 scan_text(entry_label, entry_suffix, text, errors)
 
 
+def scan_android_binary_archive(archive_path: Path, errors: list[str]) -> None:
+    rel = archive_path.relative_to(ROOT).as_posix()
+    size_bytes = archive_path.stat().st_size
+    if size_bytes > MAX_ZIP_BYTES:
+        errors.append(f"{rel}: Android archive exceeds 50 MiB ceiling ({size_bytes} bytes)")
+
+    with zipfile.ZipFile(archive_path, "r") as zf:
+        for name in zf.namelist():
+            if name.endswith("/"):
+                continue
+            low_name = name.lower()
+            entry_label = f"{rel}:{name}"
+            if low_name.endswith(".so"):
+                errors.append(f"{entry_label}: unexpected native .so binary violates pure-Kotlin 16 KB invariant")
+                continue
+            entry_suffix = Path(name).suffix.lower()
+            if entry_suffix == ".png":
+                inspect_png_chunks(zf.read(name), entry_label, errors)
+                continue
+            if name.startswith("META-INF/") or entry_suffix not in ANDROID_ARCHIVE_TEXT_SUFFIXES:
+                continue
+            try:
+                text = zf.read(name).decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+            scan_text(
+                entry_label,
+                entry_suffix,
+                text,
+                errors,
+                check_sinks=entry_suffix in {".js", ".mjs", ".html"},
+            )
+
+
+def audit_android_outputs(errors: list[str]) -> None:
+    outputs_dir = ROOT / "apps" / "android" / "app" / "build" / "outputs"
+    if not outputs_dir.exists():
+        return
+    for ext in ("*.apk", "*.aab"):
+        for archive_path in sorted(outputs_dir.rglob(ext)):
+            if archive_path.is_file():
+                scan_android_binary_archive(archive_path, errors)
+
+
 def audit_store_packages(errors: list[str]) -> None:
     cws_dir = ROOT / "dist" / "chromium-unpacked"
     cws_zip = ROOT / "dist" / "plainpage-chromium-0.1.0.zip"
@@ -261,6 +316,7 @@ def main() -> None:
         audit_store_packages(errors)
     if args.channel in ("all", "zero-pii", "cws"):
         audit_repository_zero_pii(errors)
+        audit_android_outputs(errors)
 
     if errors:
         # Deduplicate while preserving order

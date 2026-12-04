@@ -29,6 +29,7 @@ __pycache__/
 
 # Native build outputs & generated workspaces
 apps/apple/generated-xcode/
+apps/android/local.properties
 apps/android/.gradle/
 apps/android/build/
 apps/android/app/build/
