@@ -148,7 +148,9 @@ def build_pwa_dist() -> None:
     shutil.copytree(PWA_DIR, pwa_out, ignore=shutil.ignore_patterns(".*"))
     shutil.copytree(CORE_DIR, pwa_out / "core", ignore=shutil.ignore_patterns(".*"))
     subprocess.run(["node", "--check", str(pwa_out / "app.js")], check=True)
-    print(f"Built PWA: {pwa_out.relative_to(ROOT)}")
+    pwa_zip = DIST_DIR / "plainpage-web-pwa-0.1.0.zip"
+    size = write_zip_from_dir(pwa_out, pwa_zip)
+    print(f"Built PWA: {pwa_out.relative_to(ROOT)} + {pwa_zip.relative_to(ROOT)} ({size} bytes)")
 
 
 def stage_native_pwa_assets() -> None:

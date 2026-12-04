@@ -206,7 +206,8 @@ test('Deterministic dist/SHA256SUMS.txt manifest matches all built ZIP archives 
   const expectedRequired = [
     'dist/plainpage-chromium-0.1.0.zip',
     'dist/plainpage-firefox-0.1.0.zip',
-    'dist/plainpage-safari-0.1.0.zip'
+    'dist/plainpage-safari-0.1.0.zip',
+    'dist/plainpage-web-pwa-0.1.0.zip'
   ];
   const storeAssetsDir = path.join(ROOT, 'store-assets');
   if (fs.existsSync(storeAssetsDir)) {
