@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <title>PlainPage — Universal Snippet Vault &amp; Adaptive Reader</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="pwa-shell">
+    <header class="pwa-header">
+      <div>
+        <h1>PlainPage Universal Snippet Vault</h1>
+        <p class="subtitle">Offline-First Adaptive Reader for Gemini™ · Runs Across Desktop, Mobile, E-Ink, Foldables, XR &amp; Handhelds</p>
+      </div>
+      <div class="header-controls">
+        <label class="inline-field" for="profileSelect">
+          <span>Display:</span>
+          <select id="profileSelect">
+            <option value="auto">Auto-Detect</option>
+            <option value="desktop">Desktop / GoogleBook / BSD</option>
+            <option value="touch">Touch / Tablet / HarmonyOS</option>
+            <option value="foldable">Foldable Dual-Pane</option>
+            <option value="eink">E-Ink Monochrome (Boox/Bigme)</option>
+            <option value="xr">Spatial Headset (visionOS/Android XR)</option>
+            <option value="xr-glasses">Smart Glasses Glance Mode</option>
+            <option value="handheld">Gaming Handheld (Steam Deck)</option>
+          </select>
+        </label>
+        <label class="power-pill" for="pwaPowerToggle">
+          <input id="pwaPowerToggle" type="checkbox" checked>
+          <span id="pwaPowerLabel">Reader ON</span>
+        </label>
+      </div>
+    </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="Workspace Sections">
+      <button id="tabReaderBtn" type="button" role="tab" aria-selected="true" class="tab-btn active">Adaptive Reader</button>
+      <button id="tabVaultBtn" type="button" role="tab" aria-selected="false" class="tab-btn">Snippet Vault</button>
+      <button id="tabSettingsBtn" type="button" role="tab" aria-selected="false" class="tab-btn">Profile &amp; Settings</button>
+    </nav>
+
+    <div id="statusToast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Reader Panel -->
+    <section id="panelReader" class="tab-panel" role="tabpanel">
+      <div class="foldable-split">
+        <div class="pane card">
+          <h2>Source Text &amp; Safety Check</h2>
+          <label class="field-label" for="sourceUrlInput">Optional Source URL (Blocked Automatically for Banking/Dark Web/High-Risk)</label>
+          <input id="sourceUrlInput" type="url" placeholder="https://arxiv.org/html/...">
+          <label class="field-label" for="sourceTitleInput">Title</label>
+          <input id="sourceTitleInput" type="text" placeholder="Article or section title">
+          <label class="field-label" for="sourceTextInput">Paste Dense or Technical Text</label>
+          <textarea id="sourceTextInput" rows="10" placeholder="Paste academic prose, policy documentation, or multi-language text here..."></textarea>
+          <div class="action-row">
+            <button id="adaptBtn" type="button" class="btn-primary">Adapt to My Profile</button>
+            <button id="clearSourceBtn" type="button" class="btn-ghost">Clear</button>
+          </div>
+        </div>
+
+        <div class="pane card">
+          <div class="pane-head">
+            <h2>Adapted Output</h2>
+            <span id="outputModelBadge" class="model-pill">Ready</span>
+          </div>
+          <ul id="summaryBulletsList" class="bullets-list"></ul>
+          <article id="adaptedOutputBox" class="output-box" aria-live="polite">Adapted text will appear here.</article>
+          <div class="action-row">
+            <button id="saveToVaultBtn" type="button" class="btn-secondary">Save to Snippet Vault</button>
+            <button id="copyOutputBtn" type="button" class="btn-ghost">Copy Adapted Text</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vault Panel -->
+    <section id="panelVault" class="tab-panel hidden" role="tabpanel">
+      <div class="card">
+        <div class="vault-toolbar">
+          <input id="pwaVaultSearch" type="search" placeholder="Search saved snippets or tags...">
+          <button id="pwaExportJsonBtn" type="button" class="btn-secondary">Export JSON</button>
+          <button id="pwaExportMdBtn" type="button" class="btn-secondary">Export Markdown</button>
+          <label class="btn-ghost file-btn" for="pwaImportInput">Import JSON
+            <input id="pwaImportInput" type="file" accept="application/json" hidden>
+          </label>
+        </div>
+        <ul id="pwaVaultList" class="vault-list"></ul>
+      </div>
+    </section>
+
+    <!-- Settings Panel -->
+    <section id="panelSettings" class="tab-panel hidden" role="tabpanel">
+      <div class="settings-grid">
+        <div class="card">
+          <h2>Reader Profile &amp; Custom Instructions</h2>
+          <label class="field-label" for="pwaProfileInput">Natural-Language Reader Profile</label>
+          <textarea id="pwaProfileInput" rows="4" maxlength="2000" placeholder="Reading level, preferred language, profession, qualifications, background..."></textarea>
+          <div id="pwaProfileChips" class="chip-row"></div>
+
+          <label class="field-label" for="pwaInstructionsInput">Custom Instructions (Gemini-Style Personalisation)</label>
+          <textarea id="pwaInstructionsInput" rows="4" maxlength="2000" placeholder="Formatting, citation preservation, tone, jargon definitions..."></textarea>
+          <div id="pwaInstructionChips" class="chip-row"></div>
+        </div>
+
+        <div class="card">
+          <h2>Free-First AI &amp; Privacy Disclosure</h2>
+          <p id="pwaNanoStatus" class="small">Checking on-device Gemini Nano...</p>
+          <label class="field-label" for="pwaEngineMode">Engine Mode</label>
+          <select id="pwaEngineMode">
+            <option value="auto">Auto (On-Device Nano First, Free Gemini API Fallback)</option>
+            <option value="local-only">On-Device Only (Zero Network)</option>
+            <option value="cloud-free">Free-Tier Gemini API Only</option>
+          </select>
+
+          <div class="disclosure-box">
+            <strong>Prominent Disclosure:</strong> Cloud mode sends pasted text &amp; profile directly from your browser to Google's Gemini API (no developer server). Google's free tier permits Google to use prompts/responses to improve products.
+            <label class="consent-row" for="pwaCloudConsent">
+              <input id="pwaCloudConsent" type="checkbox">
+              <span>I consent to direct Cloud Free-Tier Gemini API usage.</span>
+            </label>
+          </div>
+
+          <label class="field-label" for="pwaApiKey">Google AI Studio Free API Key (Stored Locally Only)</label>
+          <div class="action-row">
+            <input id="pwaApiKey" type="password" autocomplete="off" placeholder="AIza...">
+            <button id="pwaTestKeyBtn" type="button" class="btn-secondary">Test Free Key</button>
+          </div>
+          <label class="field-label" for="pwaPreferredModel">Preferred Free Model</label>
+          <select id="pwaPreferredModel"></select>
+          <div class="action-row">
+            <button id="pwaSaveSettingsBtn" type="button" class="btn-primary">Save Profile &amp; Settings</button>
+            <button id="pwaWipeBtn" type="button" class="btn-danger">Wipe All Local Data</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pwa-footer">
+      <p>PlainPage Universal Snippet Vault · Independent open-architecture reader &amp; local vault. Not affiliated with Google LLC, Alphabet Inc., Apple Inc., Mozilla, or Huawei.</p>
+    </footer>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

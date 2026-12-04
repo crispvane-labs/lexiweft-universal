@@ -1,0 +1,71 @@
+{
+  "manifest_version": 3,
+  "name": "PlainPage — Adaptive Reader for Gemini™",
+  "short_name": "PlainPage",
+  "version": "0.1.0",
+  "description": "Adapt webpage text to your reading level, language & background with Gemini AI. Local banking & high-risk site protection.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "PlainPage — Adaptive Reader for Gemini™",
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "scripts": [
+      "src/background.js"
+    ],
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "commands": {
+    "convert-or-restore": {
+      "suggested_key": {
+        "default": "Alt+Shift+R"
+      },
+      "description": "Convert or restore the current webpage"
+    },
+    "toggle-power": {
+      "suggested_key": {
+        "default": "Alt+Shift+O"
+      },
+      "description": "Turn extension on or off globally"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "plainpage-reader@plainpage.example",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "128.0"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  }
+}

@@ -1,0 +1,171 @@
+<!-- PlainPage — Adaptive Reader for Gemini™ (Zero-PII) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — PlainPage Adaptive Reader for Gemini™</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="page-header">
+      <div>
+        <h1>PlainPage — Settings &amp; Universal Snippet Vault</h1>
+        <p class="subtitle">Adaptive Reader for Gemini™ · Zero-Telemetry Local Settings</p>
+      </div>
+      <div class="header-actions">
+        <label class="switch-pill" for="enabledToggle">
+          <input id="enabledToggle" type="checkbox">
+          <span id="enabledLabel">Extension ON</span>
+        </label>
+        <button id="saveBtn" type="button" class="btn-primary">Save Settings</button>
+      </div>
+    </header>
+
+    <div id="saveBanner" class="banner hidden" role="status" aria-live="polite"></div>
+
+    <main class="grid-layout">
+      <!-- Natural-Language Profile -->
+      <section class="card">
+        <h2>1. Your Reader Profile (Natural Language)</h2>
+        <p class="help">Describe your preferred reading level, language, profession, academic qualifications, and background. PlainPage tailors technical jargon and explanations to match.</p>
+        <label class="field-label" for="readerProfileInput">Reader Profile</label>
+        <textarea id="readerProfileInput" rows="5" maxlength="2000" placeholder="Example: Reading level: Year 12 plain English. Target language: English. Background: high-school science teacher or curious general reader. Explain clinical or physics jargon with everyday examples."></textarea>
+        <div id="profileChips" class="chip-row" aria-label="Profile examples"></div>
+      </section>
+
+      <!-- Gemini-style Custom Instructions -->
+      <section class="card">
+        <h2>2. Custom Instructions (Personalisation)</h2>
+        <p class="help">Works like Custom Instructions in Gemini apps: tell PlainPage how to format, summarize, keep citations, or adapt tone across pages.</p>
+        <label class="field-label" for="customInstructionsInput">Custom Instructions</label>
+        <textarea id="customInstructionsInput" rows="5" maxlength="2000" placeholder="Example: Keep all dates, sample sizes, and inline citations intact. Define specialist acronyms in parentheses on first mention. Keep paragraphs short."></textarea>
+        <div id="instructionChips" class="chip-row" aria-label="Custom instruction examples"></div>
+      </section>
+
+      <!-- Whitelist, Blacklist & Auto-Run -->
+      <section class="card">
+        <h2>3. Website Whitelist, Blacklist &amp; Auto-Run</h2>
+        <p class="help">Hard Safety Guard permanently blocks global &amp; Australian banks, dark web, illegal, and high-risk portals regardless of lists. <strong>Blacklist always overrides Whitelist.</strong></p>
+
+        <label class="checkbox-card" for="autoRunToggle">
+          <input id="autoRunToggle" type="checkbox">
+          <div>
+            <strong>Auto-run automatically on all Whitelisted websites</strong>
+            <p class="small">When enabled, opening any non-blacklisted whitelisted site automatically adapts its text. Requests least-privilege permission per whitelisted origin only.</p>
+          </div>
+        </label>
+
+        <div class="lists-grid">
+          <div>
+            <h3>Whitelist (Allowed / Auto-Run Eligible)</h3>
+            <div class="input-row">
+              <input id="whitelistInput" type="text" placeholder="e.g. arxiv.org or *.edu.au">
+              <button id="addWhitelistBtn" type="button" class="btn-secondary">Add</button>
+            </div>
+            <ul id="whitelistList" class="rule-list"></ul>
+          </div>
+
+          <div>
+            <h3>Blacklist (Always Prevent Running)</h3>
+            <div class="input-row">
+              <input id="blacklistInput" type="text" placeholder="e.g. news.example.com">
+              <button id="addBlacklistBtn" type="button" class="btn-secondary">Add</button>
+            </div>
+            <ul id="blacklistList" class="rule-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Free-First AI Engine & Prominent Disclosure -->
+      <section class="card">
+        <h2>4. Free-First Gemini AI Engine &amp; Privacy Disclosure</h2>
+        <p id="nanoStatusText" class="nano-badge">Checking Chrome On-Device Gemini Nano...</p>
+
+        <label class="field-label" for="engineModeSelect">AI Execution Mode</label>
+        <select id="engineModeSelect">
+          <option value="auto">Auto (On-Device Gemini Nano First, Free Gemini API Fallback)</option>
+          <option value="local-only">On-Device Only (100% Local Gemini Nano — Zero Network)</option>
+          <option value="cloud-free">Free-Tier Gemini API Only (Best Academic &amp; Language Fidelity)</option>
+        </select>
+
+        <div class="disclosure-box">
+          <h3>Prominent In-App Privacy Disclosure (Required for Cloud Mode)</h3>
+          <ul>
+            <li><strong>Direct Client-to-Google Connection:</strong> PlainPage operates zero developer servers. When Cloud Mode runs, only the selected webpage prose, your Reader Profile, and Custom Instructions are sent directly from your browser to Google's Gemini API.</li>
+            <li><strong>Free-Tier API Data Policy:</strong> Google's free Gemini Developer API tier allows Google to use submitted prompts and responses to improve products. For sensitive reading, switch to <strong>On-Device Only</strong> mode.</li>
+            <li><strong>Banking &amp; High-Risk Exclusion:</strong> Do not paste sensitive PII or credentials into your profile; banking, dark-web, and password/payment pages are permanently blocked.</li>
+          </ul>
+          <label class="consent-row" for="cloudConsentCheck">
+            <input id="cloudConsentCheck" type="checkbox">
+            <span>I understand and consent to using Cloud Free-Tier Gemini API mode under these terms.</span>
+          </label>
+        </div>
+
+        <label class="field-label" for="apiKeyInput">Google AI Studio Free API Key (Stored Locally Only)</label>
+        <div class="input-row">
+          <input id="apiKeyInput" type="password" autocomplete="off" placeholder="AIza...">
+          <button id="toggleKeyVisBtn" type="button" class="btn-ghost">Show</button>
+          <button id="testKeyBtn" type="button" class="btn-secondary">Test Free Key</button>
+        </div>
+        <p id="testKeyResult" class="small"></p>
+
+        <label class="field-label" for="preferredModelSelect">Preferred Starting Free-Tier Model (Auto-Falls Back on 429/503)</label>
+        <select id="preferredModelSelect"></select>
+        <p class="small">Paid-only models are blocked by policy. Free daily RPD quotas reset at midnight Pacific Time.</p>
+      </section>
+
+      <!-- Display & Cross-Platform Profile -->
+      <section class="card">
+        <h2>5. Display, Accessibility &amp; Power Controls</h2>
+        <label class="field-label" for="uiProfileSelect">Device &amp; Ergonomics Profile</label>
+        <select id="uiProfileSelect">
+          <option value="auto">Auto-Detect (Desktop / Touch / E-Ink / XR / Handheld)</option>
+          <option value="desktop">Desktop (macOS / Windows / Linux / ChromeOS / GoogleBook / BSD)</option>
+          <option value="touch">Touch &amp; Tablet (iPadOS / Android / Fire OS / HarmonyOS)</option>
+          <option value="foldable">Foldable Dual-Pane</option>
+          <option value="eink">E-Ink High-Contrast Monochrome (Boox / Bigme — 0ms transitions)</option>
+          <option value="xr">Spatial Headset (Apple visionOS / Android XR Headsets)</option>
+          <option value="xr-glasses">Smart Glasses Glance Mode (Ultra-concise 12–25 word bullets)</option>
+          <option value="handheld">Gaming Handheld (SteamOS / Steam Deck — D-Pad focus rings)</option>
+        </select>
+
+        <label class="checkbox-row" for="restoreOnOffToggle">
+          <input id="restoreOnOffToggle" type="checkbox">
+          <span>Restore all open converted pages to original text when turning extension OFF</span>
+        </label>
+
+        <label class="checkbox-row" for="floatingPillToggle">
+          <input id="floatingPillToggle" type="checkbox">
+          <span>Show on-page floating Restore / Save Snippet / Turn Off bar</span>
+        </label>
+      </section>
+
+      <!-- Universal Snippet Vault -->
+      <section id="vaultSection" class="card">
+        <h2>6. Universal Snippet Vault (Offline Local Storage)</h2>
+        <p class="help">Save adapted academic excerpts locally, export portable JSON or Markdown backups (API keys are never exported), or wipe everything cleanly.</p>
+        <div class="input-row">
+          <input id="vaultSearchInput" type="search" placeholder="Search saved snippets...">
+          <button id="exportJsonBtn" type="button" class="btn-secondary">Export JSON</button>
+          <button id="exportMdBtn" type="button" class="btn-secondary">Export MD</button>
+          <label class="btn-ghost file-btn" for="importJsonInput">Import JSON
+            <input id="importJsonInput" type="file" accept="application/json" hidden>
+          </label>
+        </div>
+        <ul id="vaultList" class="vault-list"></ul>
+        <div class="danger-zone">
+          <button id="wipeAllBtn" type="button" class="btn-danger">Wipe All Local Data &amp; Revoke Site Permissions</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <p><strong>PlainPage — Adaptive Reader for Gemini™</strong> · Maintainer: PlainPage Universal Contributors</p>
+      <p>Independent utility. Not affiliated with, endorsed by, or sponsored by Alphabet Inc., Google LLC, Apple Inc., Mozilla Foundation, or Huawei. Statutory consumer guarantees under the Australian Consumer Law apply and are never excluded.</p>
+    </footer>
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

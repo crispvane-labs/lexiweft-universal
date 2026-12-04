@@ -1,0 +1,9 @@
+{
+  "app": {
+    "bundleName": "app.plainpage.universal",
+    "vendor": "plainpage",
+    "versionCode": 100000,
+    "versionName": "0.1.0",
+    "label": "$string:app_name"
+  }
+}

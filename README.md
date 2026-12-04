@@ -1,0 +1,22 @@
+# PlainPage Universal — Adaptive Reader & Universal Snippet Vault
+
+An independent, local-first cross-platform browser extension and offline-first Progressive Web App (**Universal Snippet Vault**) that adapts dense academic, technical, or multi-language webpage text to your natural-language **Reader Profile** (reading level, language, profession, academic qualifications, background) and **Custom Instructions** — while permanently blocking global & Australian banking, dark web, illegal, and high-risk websites locally on-device.
+
+## Core Capabilities
+- **1-Click Page Adaptation & Instant RAM Restore:** Converts readable article prose in place while preserving links, inline citations, math equations, code blocks, AdSense/Google Ads, and YouTube players untouched.
+- **Natural-Language Profile & Gemini-Style Custom Instructions:** Describe your background and formatting instructions in plain text.
+- **Whitelist, Blacklist & Auto-Run Toggle:** `Hard Safety Block > Master Off > User Blacklist > User Whitelist > Manual Click`. Toggle automatic execution on whitelisted origins using least-privilege per-origin permissions.
+- **Convenient Power Controls:** 1-click Master Switch in the popup, Shadow DOM floating bar (`Show Original`, `Save Snippet`, `Pause Site`, `Turn Off`), and `Alt+Shift+O` shortcut.
+- **Hybrid Free-First AI Engine:** Prefers **On-Device Gemini Nano** (`LanguageModel` / `Rewriter`) where available and falls back (with explicit Prominent Disclosure consent) to the user's free Google AI Studio key across the ordered free Gemini/Gemma fallback chain. Paid-only models are never silently called.
+- **Non-Overridable 4-Layer Hard Safety Guard:** Blocks Australian & global banking, `.onion`/`.i2p` dark web domains, offline SHA-256 threat matches, high-risk identity/health/password/cloud/creator/publisher portals (including YouTube Studio, AdSense, AdMob, Google Ads, Blogger dashboard, Google AI Studio, and Google Play), and active credential/card DOM forms with zero telemetry.
+- **Alphabet Ecosystem & Legal Compliance:** Strictly preserves AdSense, Google Ads/GPT, Google Funding Choices CMP, Blogger AdSense widgets, and YouTube players untouched. Complies with Australian law (*Privacy Act 1988 (Cth)* & APPs, non-excludable *Australian Consumer Law* guarantees, *Copyright Act 1968 (Cth)*, *Spam Act 2003 (Cth)*, *Online Safety Act 2021 (Cth)*) and international laws (GDPR/UK GDPR, EU AI Act Art. 50 transparency, EU DSA, CCPA/CPRA, Singapore PDPA, COPPA, WCAG 2.2 AA, PIPL). Independent utility—not affiliated with Alphabet Inc. or Google LLC.
+
+## Quick Build & Verify Commands
+```bash
+npm run icons     # Generate metadata-free PNG icons
+npm test          # Run core safety, rules, DOM, AI & vault unit tests
+npm run package   # Build Chromium, Firefox, Safari bundles & standalone PWA
+npm run audit     # Run XSS, PNG metadata & repository-wide Zero-PII audit
+```
+
+See [docs/PLATFORM_COMPATIBILITY_MATRIX.md](docs/PLATFORM_COMPATIBILITY_MATRIX.md), [docs/PRIVACY.md](docs/PRIVACY.md), and [docs/TRADEMARK_AND_IP_NOTICE.md](docs/TRADEMARK_AND_IP_NOTICE.md) for deployment and legal compliance details.

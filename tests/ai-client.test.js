@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  validateFreeModelId,
+  adaptBlocks,
+  adaptWithGeminiFreeApi
+} from '../core/ai-client.js';
+
+test('validateFreeModelId enforces Free-First policy and rejects paid-only models', () => {
+  assert.equal(validateFreeModelId('gemini-3.5-flash-lite'), 'gemini-3.5-flash-lite');
+  assert.throws(() => validateFreeModelId('gemini-4-neon'), /Paid model/);
+  assert.throws(() => validateFreeModelId('gemini-4-carbon'), /Paid model/);
+  assert.throws(() => validateFreeModelId('gemini-4-argon'), /Paid model/);
+});
+
+test('adaptWithGeminiFreeApi enforces Prominent Disclosure consent before any network call', async () => {
+  let fetched = false;
+  await assert.rejects(
+    () =>
+      adaptWithGeminiFreeApi({
+        blocks: [{ id: 'b0', text: 'Sample academic paragraph.' }],
+        settings: { cloudConsentAccepted: false, geminiApiKey: 'demo-key' },
+        fetchImpl: async () => {
+          fetched = true;
+          throw new Error('Should not fetch');
+        }
+      }),
+    /Prominent Disclosure consent/
+  );
+  assert.equal(fetched, false);
+});
+
+test('adaptWithGeminiFreeApi sends API key via header only and falls back across free chain on 429/503', async () => {
+  const calls = [];
+  const mockFetch = async (url, init) => {
+    calls.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+    if (calls.length === 1) {
+      return { status: 429, ok: false, json: async () => ({}) };
+    }
+    if (calls.length === 2) {
+      return { status: 503, ok: false, json: async () => ({}) };
+    }
+    return {
+      status: 200,
+      ok: true,
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: '{"blocks":[{"id":"b0","text":"Adapted text."}]}' }] } }]
+      })
+    };
+  };
+
+  const result = await adaptWithGeminiFreeApi({
+    blocks: [{ id: 'b0', text: 'Dense academic prose.' }],
+    settings: {
+      cloudConsentAccepted: true,
+      geminiApiKey: 'test-free-key',
+      preferredModel: 'gemini-3.5-flash-lite'
+    },
+    fetchImpl: mockFetch
+  });
+
+  assert.equal(calls.length, 3);
+  assert.equal(calls[0].url.includes('test-free-key'), false);
+  assert.equal(calls[0].headers['x-goog-api-key'], 'test-free-key');
+  assert.equal(result.model, 'gemini-4-hydrogen');
+  assert.equal(result.adaptedMap.get('b0'), 'Adapted text.');
+});
+
+test('adaptWithGeminiFreeApi strips thinkingConfig when falling back to gemma-4 models', async () => {
+  const payloads = [];
+  const mockFetch = async (url, init) => {
+    payloads.push({ url, body: JSON.parse(init.body) });
+    if (url.includes('gemma-4-26b-a4b-it')) {
+      return {
+        status: 200,
+        ok: true,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ text: '{"blocks":[{"id":"b0","text":"Gemma output."}]}' }] } }]
+        })
+      };
+    }
+    return { status: 429, ok: false, json: async () => ({}) };
+  };
+
+  const result = await adaptWithGeminiFreeApi({
+    blocks: [{ id: 'b0', text: 'Original.' }],
+    settings: { cloudConsentAccepted: true, geminiApiKey: 'k' },
+    fetchImpl: mockFetch
+  });
+
+  assert.equal(result.model, 'gemma-4-26b-a4b-it');
+  const gemmaCall = payloads[payloads.length - 1];
+  assert.equal(gemmaCall.body.generationConfig.thinkingConfig, undefined);
+  assert.equal(gemmaCall.body.systemInstruction, undefined);
+});
+
+test('adaptBlocks prefers on-device Gemini Nano in auto mode when available', async () => {
+  let destroyed = false;
+  const mockAi = {
+    LanguageModel: {
+      availability: async () => 'available',
+      create: async () => ({
+        prompt: async () => '{"blocks":[{"id":"b0","text":"Local Nano result."}]}',
+        destroy: () => { destroyed = true; }
+      })
+    }
+  };
+
+  const result = await adaptBlocks({
+    blocks: [{ id: 'b0', text: 'Dense sentence.' }],
+    settings: { engineMode: 'auto' },
+    aiApis: mockAi
+  });
+
+  assert.equal(result.engine, 'local-nano');
+  assert.equal(result.adaptedMap.get('b0'), 'Local Nano result.');
+  assert.equal(destroyed, true);
+});

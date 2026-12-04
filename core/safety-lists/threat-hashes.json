@@ -1,0 +1,13 @@
+{
+  "version": "2026-12-04",
+  "updatedAt": "2026-12-04",
+  "sourceLicense": "CC0-1.0 / MIT",
+  "description": "Compact 16-hex-char SHA-256 host prefixes for zero-telemetry offline phishing, malware, and illicit site detection.",
+  "prefixes": [
+    "6496757b4efe9a60",
+    "3a5b072bc8e1306f",
+    "9eee38beaa7b1b90",
+    "1e21f0832317d1e3",
+    "29c744a2d2efb7dc"
+  ]
+}

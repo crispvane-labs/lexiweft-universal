@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""
+Builds and validates self-contained unpacked directories and release ZIP packages
+for Chromium (Chrome/Edge/Brave/Arc/ChromeOS/GoogleBook), Firefox (Desktop/Android),
+Safari (macOS/iOS/iPadOS/visionOS), and the standalone Universal Snippet Vault PWA.
+"""
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+CORE_DIR = ROOT / "core"
+EXT_DIR = ROOT / "apps" / "browser-extension"
+PWA_DIR = ROOT / "apps" / "web-pwa"
+DIST_DIR = ROOT / "dist"
+
+CONTENT_BUNDLE_ORDER = [
+    CORE_DIR / "safety-lists" / "safety-data.js",
+    CORE_DIR / "defaults.js",
+    CORE_DIR / "safety-guard.js",
+    CORE_DIR / "site-rules.js",
+    CORE_DIR / "dom-extractor.js",
+    CORE_DIR / "platform-profiles.js",
+    EXT_DIR / "src" / "content-runtime.js",
+]
+
+FORBIDDEN_ZIP_PARTS = {".git", ".DS_Store", "tests", "package.json", "node_modules"}
+MAX_CWS_ZIP_BYTES = 2 * 1024 * 1024 * 1024  # 2 GB Chrome Web Store cap
+
+
+def sync_safety_data_js() -> None:
+    lists_dir = CORE_DIR / "safety-lists"
+    banks_au = json.loads((lists_dir / "banks-au.json").read_text(encoding="utf-8"))
+    banks_global = json.loads((lists_dir / "banks-global.json").read_text(encoding="utf-8"))
+    portals = json.loads((lists_dir / "high-risk-portals.json").read_text(encoding="utf-8"))
+    threats = json.loads((lists_dir / "threat-hashes.json").read_text(encoding="utf-8"))
+    out = (
+        "/**\n"
+        " * PlainPage Universal — Compiled Sync Safety Lists (Generated from JSON sources)\n"
+        " * Zero-PII shared core module. Compatible with Chrome, Firefox, Safari, Node, and PWA.\n"
+        " */\n"
+        f"export const BANKS_AU = {json.dumps(banks_au, indent=2)};\n\n"
+        f"export const BANKS_GLOBAL = {json.dumps(banks_global, indent=2)};\n\n"
+        f"export const HIGH_RISK_PORTALS = {json.dumps(portals, indent=2)};\n\n"
+        f"export const THREAT_HASHES = {json.dumps(threats, indent=2)};\n"
+    )
+    (lists_dir / "safety-data.js").write_text(out, encoding="utf-8")
+
+
+def strip_esm_syntax(source: str) -> str:
+    cleaned = re.sub(r"(?ms)^import\s+[\s\S]*?from\s+['\"][^'\"]+['\"];\s*", "", source)
+    cleaned = re.sub(r"(?m)^import\s+['\"][^'\"]+['\"];\s*", "", cleaned)
+    cleaned = re.sub(r"(?m)^export\s+(?=(?:async\s+)?(?:function|const|let|var|class)\b)", "", cleaned)
+    return cleaned.strip()
+
+
+def build_content_bundle(dest_path: Path) -> None:
+    parts = [
+        "/* PlainPage — Adaptive Reader for Gemini™ (Zero-PII Bundle) */",
+        "/* PlainPage Bundled Content Script (IIFE) */",
+        "(function () {",
+        "'use strict';",
+    ]
+    for src_file in CONTENT_BUNDLE_ORDER:
+        parts.append(f"// --- {src_file.name} ---")
+        parts.append(strip_esm_syntax(src_file.read_text(encoding="utf-8")))
+    parts.append("})();\n")
+    dest_path.write_text("\n\n".join(parts), encoding="utf-8")
+
+
+def validate_manifest(manifest_path: Path, channel: str) -> None:
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if data.get("manifest_version") != 3:
+        raise ValueError(f"{manifest_path}: manifest_version must be 3")
+    desc = data.get("description", "")
+    if len(desc) > 132:
+        raise ValueError(f"{manifest_path}: description exceeds 132 chars ({len(desc)})")
+    if channel == "chromium" and "author" in data:
+        raise ValueError(f"{manifest_path}: deprecated 'author' key must be omitted for Chrome Web Store")
+
+
+def write_zip_from_dir(source_dir: Path, zip_path: Path) -> int:
+    if zip_path.exists():
+        zip_path.unlink()
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for file_path in sorted(source_dir.rglob("*")):
+            if file_path.is_dir():
+                continue
+            rel = file_path.relative_to(source_dir)
+            if any(part in FORBIDDEN_ZIP_PARTS or part.startswith(".") for part in rel.parts):
+                continue
+            zf.write(file_path, arcname=rel.as_posix())
+    size = zip_path.stat().st_size
+    if size >= MAX_CWS_ZIP_BYTES:
+        raise ValueError(f"{zip_path} exceeds 2 GB cap ({size} bytes)")
+    return size
+
+
+def build_extension_target(target_name: str, manifest_filename: str, zip_filename: str) -> None:
+    unpacked_dir = DIST_DIR / f"{target_name}-unpacked"
+    if unpacked_dir.exists():
+        shutil.rmtree(unpacked_dir)
+    unpacked_dir.mkdir(parents=True, exist_ok=True)
+
+    shutil.copy2(EXT_DIR / "manifests" / manifest_filename, unpacked_dir / "manifest.json")
+    validate_manifest(unpacked_dir / "manifest.json", target_name)
+
+    shutil.copy2(EXT_DIR / "LICENSE", unpacked_dir / "LICENSE")
+    shutil.copytree(EXT_DIR / "icons", unpacked_dir / "icons")
+    shutil.copytree(CORE_DIR, unpacked_dir / "core", ignore=shutil.ignore_patterns(".*"))
+
+    src_dest = unpacked_dir / "src"
+    src_dest.mkdir(parents=True, exist_ok=True)
+    for item in (EXT_DIR / "src").iterdir():
+        if item.name.startswith(".") or item.name == "content-runtime.js":
+            continue
+        shutil.copy2(item, src_dest / item.name)
+
+    bundle_path = src_dest / "content.bundle.js"
+    build_content_bundle(bundle_path)
+
+    for js_file in [bundle_path, src_dest / "background.js", src_dest / "popup.js", src_dest / "options.js"]:
+        subprocess.run(["node", "--check", str(js_file)], check=True)
+
+    zip_path = DIST_DIR / zip_filename
+    size = write_zip_from_dir(unpacked_dir, zip_path)
+    print(f"Built {target_name}: {unpacked_dir.relative_to(ROOT)} + {zip_path.relative_to(ROOT)} ({size} bytes)")
+
+
+def build_pwa_dist() -> None:
+    pwa_out = DIST_DIR / "web-pwa"
+    if pwa_out.exists():
+        shutil.rmtree(pwa_out)
+    shutil.copytree(PWA_DIR, pwa_out, ignore=shutil.ignore_patterns(".*"))
+    shutil.copytree(CORE_DIR, pwa_out / "core", ignore=shutil.ignore_patterns(".*"))
+    subprocess.run(["node", "--check", str(pwa_out / "app.js")], check=True)
+    print(f"Built PWA: {pwa_out.relative_to(ROOT)}")
+
+
+def main() -> None:
+    sync_safety_data_js()
+    subprocess.run([sys.executable, str(ROOT / "compliance" / "scripts" / "generate_icons.py")], check=True)
+    core_tests = [
+        str(p)
+        for p in sorted((ROOT / "tests").glob("*.test.js"))
+        if p.name != "extension-runtime.test.js"
+    ]
+    subprocess.run(["node", "--test", *core_tests], check=True)
+
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    build_extension_target("chromium", "manifest.chromium.json", "plainpage-chromium-0.1.0.zip")
+    build_extension_target("firefox", "manifest.firefox.json", "plainpage-firefox-0.1.0.zip")
+    build_extension_target("safari", "manifest.safari.json", "plainpage-safari-0.1.0.zip")
+    build_pwa_dist()
+
+    runtime_test = ROOT / "tests" / "extension-runtime.test.js"
+    if runtime_test.exists():
+        subprocess.run(["node", "--test", str(runtime_test)], check=True)
+
+    print("All packages built and syntax-verified cleanly.")
+
+
+if __name__ == "__main__":
+    main()

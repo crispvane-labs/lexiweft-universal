@@ -1,0 +1,56 @@
+<!-- PlainPage — Adaptive Reader for Gemini™ (Zero-PII) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlainPage — Adaptive Reader for Gemini™</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup-root">
+    <header class="popup-header">
+      <div class="brand-col">
+        <h1 class="brand-title">PlainPage</h1>
+        <p class="brand-subtitle">Adaptive Reader for Gemini™</p>
+      </div>
+      <label class="power-toggle" for="powerSwitch">
+        <input id="powerSwitch" type="checkbox" aria-label="Turn extension on or off">
+        <span id="powerLabel" class="power-text">ON</span>
+      </label>
+    </header>
+
+    <section id="safetyCard" class="status-card" aria-live="polite">
+      <div class="status-row">
+        <span id="statusBadge" class="badge">Checking</span>
+        <span id="hostText" class="host-label">...</span>
+      </div>
+      <p id="statusDetail" class="status-detail">Evaluating site rules and safety policy...</p>
+    </section>
+
+    <section class="actions-stack">
+      <button id="convertBtn" type="button" class="btn-primary">Convert This Page</button>
+      <p id="actionFeedback" class="feedback-line" aria-live="polite"></p>
+      <div class="quick-grid">
+        <button id="whitelistBtn" type="button" class="btn-secondary">Whitelist Site</button>
+        <button id="blacklistBtn" type="button" class="btn-secondary">Blacklist Site</button>
+      </div>
+      <div class="quick-grid">
+        <button id="openOptionsBtn" type="button" class="btn-ghost">Settings &amp; Profile</button>
+        <button id="openVaultBtn" type="button" class="btn-ghost">Snippet Vault</button>
+      </div>
+    </section>
+
+    <section class="meta-bar">
+      <span id="autoRunState" class="meta-pill">Auto-Run: OFF</span>
+      <span id="engineState" class="meta-pill">Engine: Auto</span>
+    </section>
+
+    <footer class="popup-footer">
+      <p>Maintainer: PlainPage Universal Contributors</p>
+      <p class="disclaimer">Independent utility. Not affiliated with Alphabet Inc., Google LLC, Gemini™, YouTube™, Google AdSense™, Google Ads™, or Blogger™.</p>
+    </footer>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
