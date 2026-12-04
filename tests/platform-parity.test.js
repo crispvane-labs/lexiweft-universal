@@ -564,3 +564,39 @@ test('Apple WKWebView and HarmonyOS ArkWeb enforce force-cast-free bridge, popup
   assert.ok(harmonyIndex.includes("lower.startsWith('resource://rawfile/')"));
   assert.ok(harmonyIndex.includes("lower.startsWith('blob:')"));
 });
+
+test('Minimal release archive hygiene excludes build-time core/safety-lists/*.json from unpacked and staged bundles', () => {
+  const sourceListsDir = path.join(ROOT, 'core', 'safety-lists');
+  for (const jsonName of ['banks-au.json', 'banks-global.json', 'high-risk-portals.json', 'threat-hashes.json']) {
+    assert.ok(fs.existsSync(path.join(sourceListsDir, jsonName)), `Canonical source ${jsonName} missing`);
+  }
+
+  const runtimeTargets = [
+    path.join(ROOT, 'dist', 'chromium-unpacked'),
+    path.join(ROOT, 'dist', 'firefox-unpacked'),
+    path.join(ROOT, 'dist', 'safari-unpacked'),
+    path.join(ROOT, 'dist', 'web-pwa'),
+    path.join(ROOT, 'apps', 'android', 'app', 'src', 'main', 'assets', 'web-pwa'),
+    path.join(ROOT, 'apps', 'harmonyos', 'entry', 'src', 'main', 'resources', 'rawfile', 'web-pwa')
+  ];
+  const appleExtRes = path.join(
+    ROOT,
+    'apps',
+    'apple',
+    'generated-xcode',
+    'PlainPage Vault',
+    'Shared (Extension)',
+    'Resources'
+  );
+  if (fs.existsSync(appleExtRes)) {
+    runtimeTargets.push(appleExtRes);
+  }
+
+  for (const targetDir of runtimeTargets) {
+    const relTarget = path.relative(ROOT, targetDir).split(path.sep).join('/');
+    const safetyDir = path.join(targetDir, 'core', 'safety-lists');
+    assert.ok(fs.existsSync(path.join(safetyDir, 'safety-data.js')), `${relTarget} missing compiled safety-data.js`);
+    const leakedJson = walkFiles(safetyDir, (f) => f.endsWith('.json'));
+    assert.deepEqual(leakedJson, [], `${relTarget} must not ship build-time safety-lists JSON files`);
+  }
+});

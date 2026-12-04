@@ -174,6 +174,7 @@ def scan_zip_archive(zip_path: Path, errors: list[str]) -> None:
                 or "/tests/" in name
                 or name == "package.json"
                 or "__pycache__" in name
+                or (name.startswith("core/safety-lists/") and name.lower().endswith(".json"))
             ):
                 errors.append(f"{rel}: forbidden archive entry {name}")
             if name.endswith("/"):
@@ -205,6 +206,9 @@ def scan_android_binary_archive(archive_path: Path, errors: list[str]) -> None:
             entry_label = f"{rel}:{name}"
             if low_name.endswith(".so"):
                 errors.append(f"{entry_label}: unexpected native .so binary violates pure-Kotlin 16 KB invariant")
+                continue
+            if "/core/safety-lists/" in low_name and low_name.endswith(".json"):
+                errors.append(f"{entry_label}: build-time safety-lists JSON must not ship in Android archive")
                 continue
             entry_suffix = Path(name).suffix.lower()
             if entry_suffix == ".png":

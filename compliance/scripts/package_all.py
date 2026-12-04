@@ -99,6 +99,8 @@ def write_zip_from_dir(source_dir: Path, zip_path: Path) -> int:
             rel = file_path.relative_to(source_dir)
             if any(part in FORBIDDEN_ZIP_PARTS or part.startswith(".") for part in rel.parts):
                 continue
+            if rel.as_posix().startswith("core/safety-lists/") and rel.suffix.lower() == ".json":
+                continue
             info = zipfile.ZipInfo(filename=rel.as_posix(), date_time=DETERMINISTIC_ZIP_TIMESTAMP)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.create_system = 3
@@ -121,7 +123,7 @@ def build_extension_target(target_name: str, manifest_filename: str, zip_filenam
 
     shutil.copy2(EXT_DIR / "LICENSE", unpacked_dir / "LICENSE")
     shutil.copytree(EXT_DIR / "icons", unpacked_dir / "icons")
-    shutil.copytree(CORE_DIR, unpacked_dir / "core", ignore=shutil.ignore_patterns(".*"))
+    shutil.copytree(CORE_DIR, unpacked_dir / "core", ignore=shutil.ignore_patterns(".*", "*.json"))
 
     src_dest = unpacked_dir / "src"
     src_dest.mkdir(parents=True, exist_ok=True)
@@ -146,7 +148,7 @@ def build_pwa_dist() -> None:
     if pwa_out.exists():
         shutil.rmtree(pwa_out)
     shutil.copytree(PWA_DIR, pwa_out, ignore=shutil.ignore_patterns(".*"))
-    shutil.copytree(CORE_DIR, pwa_out / "core", ignore=shutil.ignore_patterns(".*"))
+    shutil.copytree(CORE_DIR, pwa_out / "core", ignore=shutil.ignore_patterns(".*", "*.json"))
     subprocess.run(["node", "--check", str(pwa_out / "app.js")], check=True)
     pwa_zip = DIST_DIR / "plainpage-web-pwa-0.1.0.zip"
     size = write_zip_from_dir(pwa_out, pwa_zip)
