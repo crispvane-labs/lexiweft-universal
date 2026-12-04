@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Configure your PlainPage reader profile, custom instructions, site rules, and offline Universal Snippet Vault.">
   <title>Settings — PlainPage Adaptive Reader for Gemini™</title>
   <link rel="stylesheet" href="options.css">
 </head>
@@ -61,7 +62,7 @@
           <div>
             <h3>Whitelist (Allowed / Auto-Run Eligible)</h3>
             <div class="input-row">
-              <input id="whitelistInput" type="text" placeholder="e.g. arxiv.org or *.edu.au">
+              <input id="whitelistInput" type="text" aria-label="Domain or wildcard pattern to whitelist" placeholder="e.g. arxiv.org or *.edu.au">
               <button id="addWhitelistBtn" type="button" class="btn-secondary">Add</button>
             </div>
             <ul id="whitelistList" class="rule-list"></ul>
@@ -70,7 +71,7 @@
           <div>
             <h3>Blacklist (Always Prevent Running)</h3>
             <div class="input-row">
-              <input id="blacklistInput" type="text" placeholder="e.g. news.example.com">
+              <input id="blacklistInput" type="text" aria-label="Domain or wildcard pattern to blacklist" placeholder="e.g. news.example.com">
               <button id="addBlacklistBtn" type="button" class="btn-secondary">Add</button>
             </div>
             <ul id="blacklistList" class="rule-list"></ul>
@@ -147,7 +148,7 @@
         <h2>6. Universal Snippet Vault (Offline Local Storage)</h2>
         <p class="help">Save adapted academic excerpts locally, export portable JSON or Markdown backups (API keys are never exported), or wipe everything cleanly.</p>
         <div class="input-row">
-          <input id="vaultSearchInput" type="search" placeholder="Search saved snippets...">
+          <input id="vaultSearchInput" type="search" aria-label="Search saved snippets" placeholder="Search saved snippets...">
           <button id="exportJsonBtn" type="button" class="btn-secondary">Export JSON</button>
           <button id="exportMdBtn" type="button" class="btn-secondary">Export MD</button>
           <label class="btn-ghost file-btn" for="importJsonInput">Import JSON

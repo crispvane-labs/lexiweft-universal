@@ -352,3 +352,34 @@ test('Opt-in Git pre-commit Zero-PII hook installer supports install, status, no
     fs.rmSync(tmpGitDir, { recursive: true, force: true });
   }
 });
+
+test('WCAG 2.2 AA landmarks, meta descriptions, and zero orphaned form controls across all HTML UIs', () => {
+  const htmlFiles = [
+    'apps/web-pwa/index.html',
+    'apps/browser-extension/src/options.html',
+    'apps/browser-extension/src/popup.html'
+  ];
+
+  for (const relPath of htmlFiles) {
+    const html = readText(relPath);
+    assert.match(html, /<html\s+lang="en">/i, `${relPath} must declare lang="en"`);
+    assert.match(html, /<meta\s+name="description"\s+content="[^"]+"/i, `${relPath} missing meta description`);
+    assert.match(html, /<main\b/i, `${relPath} missing <main> landmark`);
+
+    const labelForIds = new Set(Array.from(html.matchAll(/<label\b[^>]*\bfor="([^"]+)"/gi)).map((m) => m[1]));
+    const wrappedLabelBlocks = Array.from(html.matchAll(/<label\b[^>]*>[\s\S]*?<\/label>/gi)).map((m) => m[0]);
+    const wrappedIds = new Set(
+      wrappedLabelBlocks.flatMap((blk) => Array.from(blk.matchAll(/\bid="([^"]+)"/gi)).map((m) => m[1]))
+    );
+
+    const controlTags = Array.from(html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi));
+    for (const [, tagName, attrs] of controlTags) {
+      if (tagName.toLowerCase() === 'input' && /\btype="hidden"/i.test(attrs)) continue;
+      const idMatch = /\bid="([^"]+)"/i.exec(attrs);
+      const id = idMatch ? idMatch[1] : null;
+      const hasAria = /\baria-label(?:ledby)?="[^"]+"/i.test(attrs);
+      const hasLabel = Boolean(id && (labelForIds.has(id) || wrappedIds.has(id)));
+      assert.ok(hasAria || hasLabel, `${relPath}: orphaned <${tagName}> control (id=${id || 'none'})`);
+    }
+  }
+});

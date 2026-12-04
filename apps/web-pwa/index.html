@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Offline-first adaptive reader and Universal Snippet Vault with local banking and high-risk site protection.">
   <meta name="theme-color" content="#0f766e">
   <title>PlainPage — Universal Snippet Vault &amp; Adaptive Reader</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -38,15 +39,16 @@
     </header>
 
     <nav class="tab-bar" role="tablist" aria-label="Workspace Sections">
-      <button id="tabReaderBtn" type="button" role="tab" aria-selected="true" class="tab-btn active">Adaptive Reader</button>
-      <button id="tabVaultBtn" type="button" role="tab" aria-selected="false" class="tab-btn">Snippet Vault</button>
-      <button id="tabSettingsBtn" type="button" role="tab" aria-selected="false" class="tab-btn">Profile &amp; Settings</button>
+      <button id="tabReaderBtn" type="button" role="tab" aria-selected="true" aria-controls="panelReader" class="tab-btn active">Adaptive Reader</button>
+      <button id="tabVaultBtn" type="button" role="tab" aria-selected="false" aria-controls="panelVault" class="tab-btn">Snippet Vault</button>
+      <button id="tabSettingsBtn" type="button" role="tab" aria-selected="false" aria-controls="panelSettings" class="tab-btn">Profile &amp; Settings</button>
     </nav>
 
     <div id="statusToast" class="toast hidden" role="status" aria-live="polite"></div>
 
+    <main id="pwaMain">
     <!-- Reader Panel -->
-    <section id="panelReader" class="tab-panel" role="tabpanel">
+    <section id="panelReader" class="tab-panel" role="tabpanel" aria-labelledby="tabReaderBtn">
       <div class="foldable-split">
         <div class="pane card">
           <h2>Source Text &amp; Safety Check</h2>
@@ -78,10 +80,10 @@
     </section>
 
     <!-- Vault Panel -->
-    <section id="panelVault" class="tab-panel hidden" role="tabpanel">
+    <section id="panelVault" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabVaultBtn">
       <div class="card">
         <div class="vault-toolbar">
-          <input id="pwaVaultSearch" type="search" placeholder="Search saved snippets or tags...">
+          <input id="pwaVaultSearch" type="search" aria-label="Search saved snippets or tags" placeholder="Search saved snippets or tags...">
           <button id="pwaExportJsonBtn" type="button" class="btn-secondary">Export JSON</button>
           <button id="pwaExportMdBtn" type="button" class="btn-secondary">Export Markdown</button>
           <label class="btn-ghost file-btn" for="pwaImportInput">Import JSON
@@ -93,7 +95,7 @@
     </section>
 
     <!-- Settings Panel -->
-    <section id="panelSettings" class="tab-panel hidden" role="tabpanel">
+    <section id="panelSettings" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabSettingsBtn">
       <div class="settings-grid">
         <div class="card">
           <h2>Reader Profile &amp; Custom Instructions</h2>
@@ -138,6 +140,7 @@
         </div>
       </div>
     </section>
+    </main>
 
     <footer class="pwa-footer">
       <p>PlainPage Universal Snippet Vault · Independent open-architecture reader &amp; local vault. Not affiliated with Google LLC, Alphabet Inc., Apple Inc., Mozilla, or Huawei.</p>
