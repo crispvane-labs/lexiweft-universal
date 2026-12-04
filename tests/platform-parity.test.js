@@ -480,3 +480,26 @@ test('CI supply-chain security pins all GitHub Actions to 40-char SHAs and enfor
   assert.ok(ciYaml.includes(".endswith('.so')"), 'ci.yml must verify 0 native .so files for 16 KB page-size parity');
   assert.ok(ciYaml.includes('audit_pii.py --channel all'), 'ci.yml must run audit_pii.py binary Zero-PII scan');
 });
+
+test('Web App Manifest enforces explicit share_target enctype and separate any/maskable icon descriptors', () => {
+  const srcManifest = readJson('apps/web-pwa/manifest.webmanifest');
+  const distManifest = readJson('dist/web-pwa/manifest.webmanifest');
+  assert.deepEqual(distManifest, srcManifest, 'dist/web-pwa/manifest.webmanifest drifted from source');
+
+  assert.equal(srcManifest.share_target?.method, 'GET');
+  assert.equal(srcManifest.share_target?.enctype, 'application/x-www-form-urlencoded');
+
+  assert.ok(Array.isArray(srcManifest.icons) && srcManifest.icons.length === 4, 'Expected 4 dedicated icon entries');
+  const seenPairs = new Set();
+  for (const icon of srcManifest.icons) {
+    assert.equal(typeof icon.purpose, 'string');
+    assert.equal(icon.purpose.includes(' '), false, `Icon purpose must not combine tokens: ${icon.purpose}`);
+    seenPairs.add(`${icon.sizes}:${icon.purpose}`);
+    const relIcon = path.join('apps', 'web-pwa', icon.src.replace(/^\.\//, ''));
+    assert.ok(fs.existsSync(path.join(ROOT, relIcon)), `Manifest icon missing on disk: ${relIcon}`);
+  }
+
+  for (const required of ['192x192:any', '192x192:maskable', '512x512:any', '512x512:maskable']) {
+    assert.ok(seenPairs.has(required), `Web App Manifest missing required icon entry ${required}`);
+  }
+});
