@@ -1,5 +1,7 @@
 #!/bin/zsh
-# Generates an Xcode project wrapping the shared PlainPage Safari Web Extension (macOS, iOS, iPadOS, visionOS).
+# Generates an Xcode project wrapping the shared PlainPage Safari Web Extension (macOS, iOS, iPadOS, visionOS),
+# wires the standalone offline Universal Snippet Vault into the host app for App Store Guideline 4.2 readiness,
+# and scrubs Xcode template PII headers and PNG metadata chunks.
 # Zero-PII build helper.
 
 set -euo pipefail
@@ -11,7 +13,7 @@ OUT_DIR="$SCRIPT_DIR/generated-xcode"
 
 if [[ ! -d "$SAFARI_DIST" ]]; then
   echo "Building Safari extension bundle first..."
-  python3 "$ROOT_DIR/compliance/scripts/package_all.py"
+  python3 -B "$ROOT_DIR/compliance/scripts/package_all.py"
 fi
 
 xcrun safari-web-extension-converter "$SAFARI_DIST" \
@@ -24,16 +26,20 @@ xcrun safari-web-extension-converter "$SAFARI_DIST" \
   --no-prompt \
   --force
 
-python3 - "$OUT_DIR" <<'PY'
+python3 -B - "$OUT_DIR" "$ROOT_DIR" <<'PY'
 from pathlib import Path
 import re
 import struct
+import subprocess
 import sys
 
 out_dir = Path(sys.argv[1])
-png_sig = b"\x89PNG\r\n\x1a\n"
-forbidden_chunks = {b"tEXt", b"iTXt", b"zTXt", b"eXIf"}
+root_dir = Path(sys.argv[2])
+app_root = out_dir / "PlainPage Vault"
+shared_app = app_root / "Shared (App)"
+shared_res = shared_app / "Resources"
 
+# 1. Scrub Xcode template "Created by ..." headers in generated Swift files
 for swift_path in out_dir.rglob("*.swift"):
     if not swift_path.is_file():
         continue
@@ -42,6 +48,9 @@ for swift_path in out_dir.rglob("*.swift"):
     if cleaned != original:
         swift_path.write_text(cleaned, encoding="utf-8")
 
+# 2. Strip PNG metadata chunks (tEXt/iTXt/zTXt/eXIf) across generated assets
+png_sig = b"\x89PNG\r\n\x1a\n"
+forbidden_chunks = {b"tEXt", b"iTXt", b"zTXt", b"eXIf"}
 for png_path in out_dir.rglob("*.png"):
     if not png_path.is_file():
         continue
@@ -65,6 +74,201 @@ for png_path in out_dir.rglob("*.png"):
         pos = chunk_end
     if stripped:
         png_path.write_bytes(b"".join(kept))
+
+# 3. Enable scrolling on iOS/iPadOS and keep host Vault open when opening Safari Settings on macOS
+vc_path = shared_app / "ViewController.swift"
+if vc_path.exists():
+    vc = vc_path.read_text(encoding="utf-8")
+    vc = vc.replace(
+        "self.webView.scrollView.isScrollEnabled = false",
+        "self.webView.scrollView.isScrollEnabled = true",
+    )
+    vc = re.sub(r"\n\s*DispatchQueue\.main\.async\s*\{\s*NSApp\.terminate\(self\)\s*\}", "", vc)
+    vc_path.write_text(vc, encoding="utf-8")
+
+# 4. Upgrade macOS storyboard window from tiny 425x325 splash to resizable 980x700 workspace
+storyboard_path = app_root / "macOS (App)" / "Base.lproj" / "Main.storyboard"
+if storyboard_path.exists():
+    sb = storyboard_path.read_text(encoding="utf-8")
+    sb = sb.replace(
+        '<windowStyleMask key="styleMask" titled="YES" closable="YES"/>',
+        '<windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>',
+    )
+    sb = re.sub(r'\s*<windowCollectionBehavior key="collectionBehavior" fullScreenNone="YES"/>', "", sb)
+    sb = sb.replace('width="425" height="325"', 'width="980" height="700"')
+    storyboard_path.write_text(sb, encoding="utf-8")
+
+# 5. Build Shared (App)/Resources/Style.css (PWA styles + Safari Extension status banner)
+pwa_styles = (root_dir / "apps" / "web-pwa" / "styles.css").read_text(encoding="utf-8")
+safari_banner_css = """
+/* Apple Host App — Safari Web Extension Status Banner */
+.safari-ext-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  border-left: 4px solid var(--accent, #0f766e);
+}
+
+.safari-ext-banner-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 260px;
+}
+
+.safari-ext-banner img {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.safari-ext-banner p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+body:not(.platform-mac, .platform-ios) :is(.platform-mac, .platform-ios) {
+  display: none;
+}
+
+body.platform-ios .platform-mac {
+  display: none;
+}
+
+body.platform-mac .platform-ios {
+  display: none;
+}
+
+body:not(.state-on, .state-off) :is(.state-on, .state-off) {
+  display: none;
+}
+
+body.state-on :is(.state-off, .state-unknown) {
+  display: none;
+}
+
+body.state-off :is(.state-on, .state-unknown) {
+  display: none;
+}
+"""
+(shared_res / "Style.css").write_text(pwa_styles.rstrip() + "\n" + safari_banner_css, encoding="utf-8")
+
+# 6. Build Shared (App)/Resources/Script.js (Zero-PII IIFE bundle of shared core + PWA + Safari bridge)
+def strip_esm_syntax(source: str) -> str:
+    cleaned = re.sub(r"(?ms)^import\s+[\s\S]*?from\s+['\"][^'\"]+['\"];\s*", "", source)
+    cleaned = re.sub(r"(?m)^import\s+['\"][^'\"]+['\"];\s*", "", cleaned)
+    cleaned = re.sub(r"(?m)^export\s+(?=(?:async\s+)?(?:function|const|let|var|class)\b)", "", cleaned)
+    return cleaned.strip()
+
+bundle_files = [
+    root_dir / "core" / "safety-lists" / "safety-data.js",
+    root_dir / "core" / "defaults.js",
+    root_dir / "core" / "safety-guard.js",
+    root_dir / "core" / "prompt-builder.js",
+    root_dir / "core" / "ai-client.js",
+    root_dir / "core" / "snippet-vault.js",
+    root_dir / "core" / "platform-profiles.js",
+    root_dir / "apps" / "web-pwa" / "app.js",
+]
+
+safari_bridge_js = """
+// --- Apple Safari Extension Status Bridge ---
+globalThis.show = function show(platform, enabled, useSettingsInsteadOfPreferences) {
+  document.body.classList.add(`platform-${platform}`);
+
+  if (useSettingsInsteadOfPreferences) {
+    const onEl = document.querySelector('.platform-mac.state-on');
+    const offEl = document.querySelector('.platform-mac.state-off');
+    const unknownEl = document.querySelector('.platform-mac.state-unknown');
+    const prefBtn = document.querySelector('button.open-preferences');
+    if (onEl) onEl.textContent = 'PlainPage Safari extension is ON. Manage permissions anytime in Safari Settings > Extensions.';
+    if (offEl) offEl.textContent = 'PlainPage Safari extension is OFF. Turn it on in Safari Settings > Extensions to adapt webpages inline.';
+    if (unknownEl) unknownEl.textContent = 'Enable PlainPage in Safari Settings > Extensions to adapt webpages inline alongside this offline Vault.';
+    if (prefBtn) prefBtn.textContent = 'Open Safari Extensions Settings…';
+  }
+
+  if (typeof enabled === 'boolean') {
+    document.body.classList.toggle('state-on', enabled);
+    document.body.classList.toggle('state-off', !enabled);
+  } else {
+    document.body.classList.remove('state-on');
+    document.body.classList.remove('state-off');
+  }
+};
+
+const openPrefBtn = document.querySelector('button.open-preferences');
+if (openPrefBtn) {
+  openPrefBtn.addEventListener('click', () => {
+    if (globalThis.webkit && globalThis.webkit.messageHandlers && globalThis.webkit.messageHandlers.controller) {
+      globalThis.webkit.messageHandlers.controller.postMessage('open-preferences');
+    }
+  });
+}
+""".strip()
+
+script_parts = [
+    "/* PlainPage Vault — Apple Container App Bundle (Zero-PII Offline IIFE) */",
+    "(function () {",
+    "'use strict';",
+]
+for src_path in bundle_files:
+    script_parts.append(f"// --- {src_path.name} ---")
+    script_parts.append(strip_esm_syntax(src_path.read_text(encoding="utf-8")))
+script_parts.append(safari_bridge_js)
+script_parts.append("})();\n")
+
+script_js_path = shared_res / "Script.js"
+script_js_path.write_text("\n\n".join(script_parts), encoding="utf-8")
+subprocess.run(["node", "--check", str(script_js_path)], check=True)
+
+# 7. Build Shared (App)/Resources/Base.lproj/Main.html (Safari status banner + Universal Snippet Vault)
+pwa_html = (root_dir / "apps" / "web-pwa" / "index.html").read_text(encoding="utf-8")
+body_match = re.search(r"(?s)(<div class=\"pwa-shell\">.*</div>)\s*<script", pwa_html)
+if not body_match:
+    raise RuntimeError("Could not locate .pwa-shell container in apps/web-pwa/index.html")
+shell_markup = body_match.group(1)
+
+safari_banner_html = """
+    <section class="card safari-ext-banner" aria-label="Safari Extension Status">
+      <div class="safari-ext-banner-head">
+        <img src="../Icon.png" width="36" height="36" alt="PlainPage Vault Icon">
+        <div>
+          <p class="platform-ios">Enable PlainPage in Settings &gt; Safari &gt; Extensions to adapt webpages inline, or use this offline Universal Snippet Vault directly.</p>
+          <p class="platform-mac state-unknown">Enable PlainPage in Safari Extensions preferences to adapt webpages inline, or use this offline Universal Snippet Vault directly.</p>
+          <p class="platform-mac state-on">PlainPage Safari extension is ON. Your offline Universal Snippet Vault and Reader Profile stay local on this Mac.</p>
+          <p class="platform-mac state-off">PlainPage Safari extension is OFF. Turn it on in Safari Extensions preferences while keeping full offline Vault access here.</p>
+        </div>
+      </div>
+      <button type="button" class="btn-secondary platform-mac open-preferences">Open Safari Extensions Preferences…</button>
+    </section>
+"""
+
+if "</header>" not in shell_markup:
+    raise RuntimeError("Could not locate </header> inside .pwa-shell")
+wired_shell = shell_markup.replace("</header>", "</header>\n" + safari_banner_html, 1)
+
+main_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://generativelanguage.googleapis.com; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlainPage Vault — Safari Extension &amp; Universal Snippet Vault</title>
+  <link rel="stylesheet" href="../Style.css">
+  <script src="../Script.js" defer></script>
+</head>
+<body>
+  {wired_shell}
+</body>
+</html>
+"""
+(shared_res / "Base.lproj" / "Main.html").write_text(main_html, encoding="utf-8")
+print("Wired standalone Universal Snippet Vault into Apple Shared (App)/Resources cleanly.")
 PY
 
-echo "Xcode project generated and scrubbed at: $OUT_DIR"
+echo "Xcode project generated, wired, and scrubbed at: $OUT_DIR"

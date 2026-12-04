@@ -14,7 +14,41 @@ import { createVaultStore, createWebLocalAdapter } from './core/snippet-vault.js
 import { getProfileTokens } from './core/platform-profiles.js';
 
 const PWA_SETTINGS_KEY = 'plainpage_pwa_settings_v1';
-const vaultStore = createVaultStore(createWebLocalAdapter(globalThis.localStorage));
+
+function resolveSafeWebStorage() {
+  try {
+    const storage = globalThis.localStorage;
+    if (storage) {
+      const probeKey = '__plainpage_storage_probe__';
+      storage.setItem(probeKey, '1');
+      storage.removeItem(probeKey);
+      return storage;
+    }
+  } catch {
+    // Fallback for restricted file:// WebView origins
+  }
+  const memory = new Map();
+  return {
+    getItem(key) {
+      return memory.has(key) ? memory.get(key) : null;
+    },
+    setItem(key, value) {
+      memory.set(key, String(value));
+    },
+    removeItem(key) {
+      memory.delete(key);
+    },
+    clear() {
+      memory.clear();
+    },
+    get length() {
+      return memory.size;
+    }
+  };
+}
+
+const webStorage = resolveSafeWebStorage();
+const vaultStore = createVaultStore(createWebLocalAdapter(webStorage));
 
 const els = {
   profileSelect: document.getElementById('profileSelect'),
@@ -62,7 +96,7 @@ let lastModelUsed = '';
 
 function loadPwaSettings() {
   try {
-    const raw = globalThis.localStorage.getItem(PWA_SETTINGS_KEY);
+    const raw = webStorage.getItem(PWA_SETTINGS_KEY);
     return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -71,7 +105,7 @@ function loadPwaSettings() {
 
 function savePwaSettings(next) {
   settings = { ...DEFAULT_SETTINGS, ...next };
-  globalThis.localStorage.setItem(PWA_SETTINGS_KEY, JSON.stringify(settings));
+  webStorage.setItem(PWA_SETTINGS_KEY, JSON.stringify(settings));
   applyProfile(settings.uiProfile);
 }
 
@@ -386,7 +420,7 @@ els.pwaSaveSettingsBtn.addEventListener('click', () => {
 
 els.pwaWipeBtn.addEventListener('click', async () => {
   await vaultStore.wipeAll();
-  globalThis.localStorage.removeItem(PWA_SETTINGS_KEY);
+  webStorage.removeItem(PWA_SETTINGS_KEY);
   settings = { ...DEFAULT_SETTINGS };
   populateSettingsForm();
   await renderVaultList();

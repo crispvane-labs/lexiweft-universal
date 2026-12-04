@@ -81,7 +81,10 @@ private func makeHardenedWebView() -> WKWebView {
     let config = WKWebViewConfiguration()
     config.websiteDataStore = .default()
     let webView = WKWebView(frame: .zero, configuration: config)
-    if let pwaIndex = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web-pwa") {
+    if let mainHtml = Bundle.main.url(forResource: "Main", withExtension: "html") {
+        let accessRoot = Bundle.main.resourceURL ?? mainHtml.deletingLastPathComponent()
+        webView.loadFileURL(mainHtml, allowingReadAccessTo: accessRoot)
+    } else if let pwaIndex = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web-pwa") {
         webView.loadFileURL(pwaIndex, allowingReadAccessTo: pwaIndex.deletingLastPathComponent())
     }
     return webView

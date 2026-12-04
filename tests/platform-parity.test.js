@@ -218,3 +218,44 @@ test('Deterministic dist/SHA256SUMS.txt manifest matches all built ZIP archives 
     assert.ok(parsedEntries.includes(rel), `SHA256SUMS.txt missing required artifact: ${rel}`);
   }
 });
+
+test('Apple Safari host app wires standalone Universal Snippet Vault for App Store Guideline 4.2', () => {
+  const convertScript = readText('apps/apple/convert-safari-extension.sh');
+  assert.match(convertScript, /Shared \(App\)/);
+  assert.match(convertScript, /isScrollEnabled = true/);
+  assert.match(convertScript, /resizable="YES"/);
+  assert.match(convertScript, /safari-ext-banner/);
+  assert.match(convertScript, /globalThis\.show\s*=/);
+
+  const generatedAppDir = path.join(ROOT, 'apps', 'apple', 'generated-xcode', 'PlainPage Vault');
+  if (!fs.existsSync(generatedAppDir)) return;
+
+  const mainHtml = fs.readFileSync(
+    path.join(generatedAppDir, 'Shared (App)', 'Resources', 'Base.lproj', 'Main.html'),
+    'utf8'
+  );
+  assert.ok(mainHtml.includes('id="panelReader"'), 'Apple Main.html missing #panelReader');
+  assert.ok(mainHtml.includes('id="panelVault"'), 'Apple Main.html missing #panelVault');
+  assert.ok(mainHtml.includes('id="panelSettings"'), 'Apple Main.html missing #panelSettings');
+  assert.ok(mainHtml.includes('safari-ext-banner'), 'Apple Main.html missing Safari extension status banner');
+  assert.ok(mainHtml.includes('Content-Security-Policy'), 'Apple Main.html missing strict CSP');
+
+  const styleCss = fs.readFileSync(path.join(generatedAppDir, 'Shared (App)', 'Resources', 'Style.css'), 'utf8');
+  assert.ok(styleCss.includes('.safari-ext-banner'), 'Apple Style.css missing .safari-ext-banner rules');
+  assert.ok(styleCss.includes('.pwa-shell'), 'Apple Style.css missing PWA layout styles');
+
+  const scriptJs = fs.readFileSync(path.join(generatedAppDir, 'Shared (App)', 'Resources', 'Script.js'), 'utf8');
+  assert.ok(scriptJs.includes('globalThis.show = function show'), 'Apple Script.js missing Safari show() bridge');
+  assert.ok(scriptJs.includes('resolveSafeWebStorage'), 'Apple Script.js missing file://-safe storage helper');
+
+  const viewController = fs.readFileSync(path.join(generatedAppDir, 'Shared (App)', 'ViewController.swift'), 'utf8');
+  assert.ok(viewController.includes('isScrollEnabled = true'), 'ViewController.swift must allow iOS scrolling');
+  assert.equal(viewController.includes('NSApp.terminate'), false, 'ViewController.swift must not quit host Vault on open-preferences');
+
+  const storyboard = fs.readFileSync(
+    path.join(generatedAppDir, 'macOS (App)', 'Base.lproj', 'Main.storyboard'),
+    'utf8'
+  );
+  assert.ok(storyboard.includes('resizable="YES"'), 'macOS storyboard window must be resizable');
+  assert.ok(storyboard.includes('width="980" height="700"'), 'macOS storyboard window must use workspace dimensions');
+});
