@@ -36,6 +36,10 @@ export const BLOCKED_PAID_MODELS = Object.freeze([
   'gemini-ultra',
   'gemini-omni-1.2-flash',
   'gemini-nano-banana-2.1',
+  'gemini-3-pro-image',
+  'gemini-3.1-flash-image',
+  'gemini-3.1-flash-lite-image',
+  'gemini-2.5-pro-preview-tts',
   'lyria-3.5',
   'models/genie-4'
 ]);

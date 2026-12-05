@@ -1212,3 +1212,27 @@ test('CI git-log PII scan scopes to HEAD and multi-store submission kit stager (
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('CI SLSA build provenance job is public-tag gated, SHA-pinned, and scopes id-token/attestations write to that job only', () => {
+  const ciYaml = readText('.github/workflows/ci.yml');
+  const jobStart = ciYaml.indexOf('  attest-slsa-provenance:');
+  assert.ok(jobStart > 0, 'ci.yml must define the attest-slsa-provenance job');
+
+  const header = ciYaml.slice(0, ciYaml.indexOf('jobs:'));
+  assert.match(header, /permissions:\s*\n\s*contents:\s*read\s*\n/, 'Workflow-level permissions must stay contents: read');
+  assert.equal(header.includes('id-token'), false, 'id-token: write must never be granted workflow-wide');
+
+  const jobBlock = ciYaml.slice(jobStart);
+  assert.ok(
+    jobBlock.includes("startsWith(github.ref, 'refs/tags/v')") && jobBlock.includes('github.event.repository.private == false'),
+    'Attestation job must run only on public v* tag pushes'
+  );
+  assert.match(jobBlock, /id-token:\s*write/);
+  assert.match(jobBlock, /attestations:\s*write/);
+  assert.match(
+    jobBlock,
+    /uses:\s*actions\/attest-build-provenance@[0-9a-f]{40}\s+#\s*v\d+\.\d+\.\d+/,
+    'attest-build-provenance must be pinned to a 40-char commit SHA'
+  );
+  assert.ok(jobBlock.includes('subject-checksums: dist/SHA256SUMS.txt'), 'Attestation subjects must come from dist/SHA256SUMS.txt');
+});

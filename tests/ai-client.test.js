@@ -11,6 +11,9 @@ test('validateFreeModelId enforces Free-First policy and rejects paid-only model
   assert.throws(() => validateFreeModelId('gemini-4-neon'), /Paid model/);
   assert.throws(() => validateFreeModelId('gemini-4-carbon'), /Paid model/);
   assert.throws(() => validateFreeModelId('gemini-4-argon'), /Paid model/);
+  for (const paidMedia of ['gemini-3-pro-image', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-2.5-pro-preview-tts']) {
+    assert.throws(() => validateFreeModelId(paidMedia), /Paid model/);
+  }
 });
 
 test('adaptWithGeminiFreeApi enforces Prominent Disclosure consent before any network call', async () => {

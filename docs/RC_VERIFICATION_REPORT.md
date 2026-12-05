@@ -11,13 +11,13 @@
 
 | Compliance / Verification Gate | Command / Tool | Status (`5 December 2026`) | Verified Evidence |
 | :--- | :--- | :---: | :--- |
-| **Automated Unit, MV3 E2E & Cross-Platform Parity Suite** | `npm test` | **PASS** | `53/53` passing tests (`0` failures, `0` skipped) |
+| **Automated Unit, MV3 E2E & Cross-Platform Parity Suite** | `npm test` | **PASS** | `55/55` passing tests (`0` failures, `0` skipped) |
 | **Repository Zero-PII, XSS & PNG Metadata Gate** | `npm run audit` | **PASS** | `0` dangerous sinks, `0` PNG metadata chunks, `0` PII/path/secret leaks |
 | **Repo-Native Strict RC Gate (GitHub, CWS, Android, iOS)** | `npm run audit:rc` | **PASS** | `0 error(s), 0 warning(s)` across `github`, `cws`, `android`, `ios` |
 | **External Lifecycle Auditor (GitHub & iOS Strict)** | `audit_project.py --strict` | **PASS** | `0 error(s), 0 warning(s)` on staged GitHub tree & `apps/apple` |
 | **CI Double-Build Determinism (`package_all.py` × 2)** | `npm run package` (2 runs) | **PASS** | `12/12` `dist/SHA256SUMS.txt` entries & `8/8` generated outputs byte-for-byte identical |
 | **Dual-Target Chrome Web Store Attribution Isolation** | `npm run package:cws-attributed` & `npm run audit:store` | **PASS** | Isolated dry-run verified (`0` errors / `0` warnings under `--target cws --allow-contact`; blocked under `--target github`; `0` leaks into Git/GitHub) |
-| **Android 16 (`API 36`) `bundletool` Size, Splits & 16 KB Gate** | `npm run audit:android-size` | **PASS** | `bundletool 1.18.1`: AAB `1,007,538` B (`0.96 MiB`), Play OTA `419,449–435,500` B (`409.6–425.3 KiB`), `83` ABI-independent splits, `0` `.so` files, `vcsInfo.include = false` |
+| **Android 16 (`API 36`) `bundletool` Size, Splits & 16 KB Gate** | `npm run audit:android-size` | **PASS** | `bundletool 1.18.1`: AAB `1,007,562` B (`0.96 MiB`), Play OTA `419,468–435,527` B (`409.6–425.3 KiB`), `83` ABI-independent splits, `0` `.so` files, `vcsInfo.include = false` |
 | **Apple Xcode macOS Release & `PrivacyInfo.xcprivacy` Parity** | `convert-safari-extension.sh`, `swiftc`, `xcodebuild` | **PASS** | `Lexiweft Studio.app` & `Lexiweft Studio Extension.appex` both bundle `PrivacyInfo.xcprivacy` byte-for-byte with `CFBundleShortVersionString = 0.1.0` |
 | **Live Browser CSP, WCAG 2.2 AA & Print QA** | Inbuilt browser + Chrome for Testing | **PASS** | `0` horizontal overflow (`1280x800` Light / `390x844` Dark / `@media print`), live strict CSP verified |
 | **Step 7 Multi-Jurisdiction Trademark & Store Delta Check** | [TRADEMARK_CLEARANCE_REPORT.md](TRADEMARK_CLEARANCE_REPORT.md) | **CLEAR (Delta)** | `0` Class 9/42 or store/domain/GitHub hits for `Lexiweft`, `Lexiweft Studio`, or `app.lexiweft.universal` |
@@ -49,9 +49,9 @@ All runtime ZIP archives (`2026-01-01 00:00:00` / `0o100644` deterministic metad
 ### Android 16 (`API 36` — Google Play, F-Droid, GrapheneOS, Fire OS)
 - **Gradle & SDK Posture:** `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`, AGP `8.9.1`, Kotlin `2.0.21`, R8 `isMinifyEnabled = true`, `isShrinkResources = true`, `vcsInfo.include = false` (prevents AGP from embedding Git remote URLs into `META-INF/version-control-info.textproto`), Zero-GMS, Zero-Firebase.
 - **Verified `bundletool 1.18.1` Measurements (`app-release.aab`):**
-  - Release AAB size: **`1,007,538` bytes (`0.96 MiB`)** (`0` VCS metadata entries, `0` PII in `META-INF/` and `BUNDLE-METADATA/`).
-  - Compressed Play Store OTA download size: **`419,449–435,500` bytes (`409.6–425.3 KiB` / `0.40–0.42 MiB`)** — `< 0.22%` of Google Play's `200 MB` mobile-data warning threshold and `< 0.09%` of the `500 MB` base-module cap.
-  - Split & Universal APKs: **`83` split APKs** across `14` ABI-independent SDK/screen-density tiers; **`universal.apk`** `709,905` bytes (`693.3 KiB`); **`0` native `.so` libraries** (16 KB ELF memory page-size compliant).
+  - Release AAB size: **`1,007,562` bytes (`0.96 MiB`)** (`0` VCS metadata entries, `0` PII in `META-INF/` and `BUNDLE-METADATA/`).
+  - Compressed Play Store OTA download size: **`419,468–435,527` bytes (`409.6–425.3 KiB` / `0.40–0.42 MiB`)** — `< 0.22%` of Google Play's `200 MB` mobile-data warning threshold and `< 0.09%` of the `500 MB` base-module cap.
+  - Split & Universal APKs: **`83` split APKs** across `14` ABI-independent SDK/screen-density tiers; **`universal.apk`** `709,929` bytes (`693.3 KiB`); **`0` native `.so` libraries** (16 KB ELF memory page-size compliant).
   - Staged `base/assets/web-pwa/*` (`16/16` files): byte-for-byte SHA-256 parity with `dist/web-pwa/*`.
 
 ### Apple Platforms (`macOS 14+`, `iOS 17+`, `iPadOS 17+`, `visionOS 2+`)
@@ -63,7 +63,8 @@ All runtime ZIP archives (`2026-01-01 00:00:00` / `0o100644` deterministic metad
 ## 4. Supply-Chain, Privacy, Accessibility & Legal Compliance Evidence
 
 - **SBOM & License Notices:** Deterministic CycloneDX `1.5` SBOM at `compliance/sbom.cdx.json` (`4` pure-Kotlin AndroidX runtime components, `0` npm runtime dependencies) synchronized with `THIRD_PARTY_NOTICES.md`.
-- **CI Supply-Chain Hardening:** Every `uses:` entry across `.github/workflows/ci.yml` and `.github/workflows/zero-pii-audit.yml` is pinned to a 40-character official `actions/*` commit SHA with `persist-credentials: false` and `permissions: contents: read`.
+- **CI Supply-Chain Hardening:** Every `uses:` entry across `.github/workflows/ci.yml` and `.github/workflows/zero-pii-audit.yml` is pinned to a 40-character official `actions/*` commit SHA with `persist-credentials: false` and workflow-level `permissions: contents: read`. The `attest-slsa-provenance` job alone receives `id-token: write` + `attestations: write` and runs only on public `v*` tag pushes (GitHub artifact attestations are unavailable for private personal-plan repositories).
+- **Android R8 Mapping Metadata:** `BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map` (`4,085,841` B) is Play Console deobfuscation metadata that is never installed on devices; scanned with `0` local-path, username, or email hits.
 - **Regulatory & Policy Coverage (`5 December 2026` Baseline):**
   - *Australian Law:* Privacy Act 1988 & APPs (including **10 December 2026** APP 1.7–1.9 Automated Decision-Making disclosure in `docs/PRIVACY.md`), non-excludable *Australian Consumer Law* statutory guarantees, *Copyright Act 1968*, *Spam Act 2003*, and *Online Safety Act 2021*.
   - *International & EU Law:* GDPR / UK GDPR, EU DSA trader separation reminder (`docs/RELEASE_KIT.md`), EU AI Act Art. 50 transparency, EU CRA Art. 14 (`SECURITY.md` 24h/72h ENISA timelines), EAA / WCAG 2.2 AA (`dist/public-pages/`), CCPA/CPRA, COPPA, PIPL, and US state OS age-signal API review (`SB 2420` / `AB 1043`).
