@@ -925,3 +925,149 @@ test('Deterministic store-reviewer source archive (lexiweft-source-0.1.0.zip) in
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('Dual-target Chrome Web Store attribution builder (--only-store-attribution) and audit_pii.py --channel store enforce strict isolation', () => {
+  const pkg = readJson('package.json');
+  assert.equal(
+    pkg.scripts?.['package:cws-attributed'],
+    'python3 -B compliance/scripts/package_all.py --only-store-attribution --store-attribution store-attribution.local.json'
+  );
+  assert.equal(
+    pkg.scripts?.['audit:store'],
+    'python3 -B compliance/scripts/audit_pii.py --channel store --store-attribution store-attribution.local.json'
+  );
+
+  const synthName = 'Example Store Publisher';
+  const synthEmail = ['cws-publisher', 'lexiweft-store.invalid'].join('@');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lexiweft-cws-attr-'));
+
+  try {
+    const cfgPath = path.join(tmpDir, 'store-attribution.local.json');
+    fs.writeFileSync(
+      cfgPath,
+      JSON.stringify({ publisherName: synthName, publisherEmail: synthEmail }, null, 2),
+      'utf8'
+    );
+
+    execFileSync(
+      'python3',
+      [
+        '-B',
+        path.join(ROOT, 'compliance', 'scripts', 'package_all.py'),
+        '--only-store-attribution',
+        '--store-attribution',
+        cfgPath,
+        '--store-out-dir',
+        tmpDir
+      ],
+      { cwd: ROOT, encoding: 'utf8' }
+    );
+
+    const attrZip = path.join(tmpDir, 'lexiweft-chromium-cws-attributed-0.1.0.zip');
+    assert.ok(fs.existsSync(attrZip), 'Expected opt-in attributed CWS ZIP in isolated output dir');
+
+    const inspectedJson = execFileSync(
+      'python3',
+      [
+        '-B',
+        '-c',
+        [
+          'import json, sys, zipfile',
+          'zf = zipfile.ZipFile(sys.argv[1])',
+          'out = {"manifest": json.loads(zf.read("manifest.json")), "files": {}, "stale_zero_pii": []}',
+          'for n in ["LICENSE", "src/popup.js", "src/content.bundle.js", "core/safety-guard.js", "src/popup.css", "src/popup.html", "src/options.html"]:',
+          '    out["files"][n] = zf.read(n).decode("utf-8")',
+          'for n in zf.namelist():',
+          '    if n.endswith((".js", ".css", ".html")) and "(Zero-PII" in zf.read(n).decode("utf-8", "ignore"):',
+          '        out["stale_zero_pii"].append(n)',
+          'print(json.dumps(out))'
+        ].join('\n'),
+        attrZip
+      ],
+      { encoding: 'utf8' }
+    );
+    const inspected = JSON.parse(inspectedJson);
+    assert.equal(inspected.manifest.manifest_version, 3);
+    assert.equal('author' in inspected.manifest, false, 'Attributed manifest.json must still omit deprecated author key');
+    assert.ok(inspected.manifest.description.length <= 132);
+    assert.deepEqual(inspected.stale_zero_pii, [], 'Attributed CWS ZIP must not retain stale (Zero-PII markers');
+
+    const expectedCodeHeader = `/* Developer: ${synthName} <${synthEmail}> */`;
+    const expectedHtmlHeader = `<!-- Lexiweft — Adaptive Reader for Gemini™ | Developer: ${synthName} <${synthEmail}> -->`;
+    assert.ok(inspected.files['LICENSE'].includes(`${synthName} <${synthEmail}>`), 'LICENSE missing publisher copyright');
+    for (const codeRel of ['src/popup.js', 'src/content.bundle.js', 'core/safety-guard.js', 'src/popup.css']) {
+      assert.ok(inspected.files[codeRel].startsWith(expectedCodeHeader), `${codeRel} missing Developer header comment`);
+    }
+    for (const htmlRel of ['src/popup.html', 'src/options.html']) {
+      assert.ok(inspected.files[htmlRel].startsWith(expectedHtmlHeader), `${htmlRel} missing HTML Developer header comment`);
+      assert.ok(inspected.files[htmlRel].includes(`mailto:${synthEmail}`), `${htmlRel} missing clickable mailto footer link`);
+    }
+
+    const storeAuditOut = execFileSync(
+      'python3',
+      [
+        '-B',
+        path.join(ROOT, 'compliance', 'scripts', 'audit_pii.py'),
+        '--channel',
+        'store',
+        '--store-attribution',
+        cfgPath,
+        '--attributed-dir',
+        tmpDir
+      ],
+      { cwd: ROOT, encoding: 'utf8' }
+    );
+    assert.ok(storeAuditOut.includes('PASS (store):'), `Unexpected store audit output: ${storeAuditOut}`);
+
+    // Guard: --store-attribution must never be accepted on Zero-PII channels
+    let rejectedWeakening = false;
+    try {
+      execFileSync(
+        'python3',
+        [
+          '-B',
+          path.join(ROOT, 'compliance', 'scripts', 'audit_pii.py'),
+          '--channel',
+          'all',
+          '--store-attribution',
+          cfgPath
+        ],
+        { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+      );
+    } catch {
+      rejectedWeakening = true;
+    }
+    assert.equal(rejectedWeakening, true, 'audit_pii.py must reject --store-attribution on --channel all');
+
+    // Guard: audit_rc_strict.py blocks unallowed email without --allow-contact and passes with it
+    const rcScript = path.join(ROOT, 'compliance', 'scripts', 'audit_rc_strict.py');
+    let blockedWithoutAllow = false;
+    try {
+      execFileSync('python3', ['-B', rcScript, '--path', attrZip, '--target', 'cws', '--json'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      });
+    } catch (err) {
+      blockedWithoutAllow = true;
+      const failReport = JSON.parse(err.stdout.toString('utf8'));
+      assert.equal(failReport.status, 'fail');
+      assert.ok(
+        failReport.findings.some((f) => f.category === 'pii-email'),
+        'Expected pii-email error when --allow-contact is omitted'
+      );
+    }
+    assert.equal(blockedWithoutAllow, true, 'audit_rc_strict.py must fail attributed ZIP without --allow-contact');
+
+    const passJson = execFileSync(
+      'python3',
+      ['-B', rcScript, '--path', attrZip, '--target', 'cws', '--allow-contact', synthEmail, '--json'],
+      { encoding: 'utf8' }
+    );
+    const passReport = JSON.parse(passJson);
+    assert.equal(passReport.status, 'pass');
+    assert.equal(passReport.error_count, 0);
+    assert.equal(passReport.warning_count, 0);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

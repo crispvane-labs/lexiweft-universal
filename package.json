@@ -10,7 +10,9 @@
     "pages": "python3 -B compliance/scripts/build_public_pages.py",
     "package": "python3 -B compliance/scripts/package_all.py",
     "package:amo-source": "python3 -B compliance/scripts/build_source_archive.py",
+    "package:cws-attributed": "python3 -B compliance/scripts/package_all.py --only-store-attribution --store-attribution store-attribution.local.json",
     "audit": "python3 -B compliance/scripts/audit_pii.py",
+    "audit:store": "python3 -B compliance/scripts/audit_pii.py --channel store --store-attribution store-attribution.local.json",
     "audit:rc": "python3 -B compliance/scripts/audit_rc_strict.py",
     "hooks:install": "python3 -B compliance/scripts/install_git_hooks.py --install",
     "hooks:uninstall": "python3 -B compliance/scripts/install_git_hooks.py --uninstall"

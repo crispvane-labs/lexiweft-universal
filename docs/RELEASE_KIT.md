@@ -3,7 +3,7 @@
 **Extension Name:** `Lexiweft — Adaptive Reader for Gemini™`  
 **Short Name:** `Lexiweft`  
 **Version:** `0.1.0`  
-**Maintainer:** `Lexiweft Universal Contributors` *(For untracked local Chrome Web Store builds that require verified publisher contact attribution, use the opt-in dual-target flag `python3 -B compliance/scripts/package_all.py --store-attribution store-attribution.local.json` with an untracked local config ignored by `.gitignore`; enter statutory EU DSA trader details directly inside each store's developer dashboard only — never embed personal PII inside Git-tracked repository files.)*
+**Maintainer:** `Lexiweft Universal Contributors` *(For untracked local Chrome Web Store builds that require verified publisher contact attribution, use `npm run package:cws-attributed` — or `python3 -B compliance/scripts/package_all.py --store-attribution store-attribution.local.json` — and verify with `npm run audit:store` using an untracked local config ignored by `.gitignore`; enter statutory EU DSA trader details directly inside each store's developer dashboard only — never embed personal PII inside Git-tracked repository files.)*
 
 ---
 
@@ -12,6 +12,7 @@
 | Asset Role | Relative File | Verified Specification |
 | :--- | :--- | :--- |
 | **Chrome Web Store Package** | `dist/lexiweft-chromium-0.1.0.zip` | MV3, `~66 KB` (cap: `2 GB`), no deprecated `"author"` key, `description` `122/132` chars |
+| **Opt-In CWS Attributed Package (Untracked)** | `dist/lexiweft-chromium-cws-attributed-0.1.0.zip` | Generated locally via `npm run package:cws-attributed` & verified via `npm run audit:store` (excluded from `SHA256SUMS.txt` & Git) |
 | **Public Privacy & Support Site** | `dist/public-pages/` + `dist/lexiweft-public-pages-0.1.0.zip` | Zero-JS, zero-tracker WCAG 2.2 AA `index.html`, `privacy.html`, `support.html`, `legal.html`, `style.css`, `_headers`, `icon-128.png` (`default-src 'none'; style-src 'self'`) |
 | **Store Listing Icon** | `dist/chromium-unpacked/icons/icon-128.png` | `128x128` RGBA PNG, 0 metadata chunks |
 | **Screenshot 1** | `store-assets/screenshot-1-academic-adaptation.png` | `1280x800`, 24-bit RGB (no alpha), 0 metadata chunks |

@@ -234,11 +234,11 @@ def write_cyclonedx_sbom() -> Path:
     return SBOM_PATH
 
 
-def build_cws_attributed_target(attribution_json: Path) -> Path:
+def build_cws_attributed_target(attribution_json: Path, store_out_dir: Path = DIST_DIR) -> Path:
     """
     Opt-in dual-target store packager: injects verified Chrome Web Store publisher
-    attribution strictly into untracked dist/cws-attributed-unpacked and
-    dist/lexiweft-chromium-cws-attributed-0.1.0.zip without touching Git-tracked
+    attribution strictly into untracked cws-attributed-unpacked and
+    lexiweft-chromium-cws-attributed-0.1.0.zip without touching Git-tracked
     files, dist/SHA256SUMS.txt, or manifest.json (deprecated 'author' stays omitted).
     """
     raw_cfg = json.loads(attribution_json.read_text(encoding="utf-8"))
@@ -251,7 +251,8 @@ def build_cws_attributed_target(attribution_json: Path) -> Path:
     if not base_dir.exists():
         raise FileNotFoundError("dist/chromium-unpacked missing; build chromium target first")
 
-    attr_dir = DIST_DIR / "cws-attributed-unpacked"
+    store_out_dir.mkdir(parents=True, exist_ok=True)
+    attr_dir = store_out_dir / "cws-attributed-unpacked"
     if attr_dir.exists():
         shutil.rmtree(attr_dir)
     shutil.copytree(base_dir, attr_dir)
@@ -265,47 +266,82 @@ def build_cws_attributed_target(attribution_json: Path) -> Path:
         )
 
     header_comment = f"/* Developer: {publisher_name} <{publisher_email}> */\n"
-    src_dir = attr_dir / "src"
-    for code_file in sorted(src_dir.iterdir()):
-        if code_file.suffix in {".js", ".css"}:
-            code_file.write_text(header_comment + code_file.read_text(encoding="utf-8"), encoding="utf-8")
+    for code_file in sorted(attr_dir.rglob("*")):
+        if not code_file.is_file() or code_file.suffix not in {".js", ".css"}:
+            continue
+        code_text = code_file.read_text(encoding="utf-8")
+        code_text = (
+            code_text.replace("(Zero-PII Bundle)", "(Chrome Web Store Attributed Bundle)")
+            .replace("(Zero-PII)", "(Chrome Web Store Attributed)")
+            .replace("Zero-PII shared core module.", "Shared core module.")
+        )
+        code_file.write_text(header_comment + code_text, encoding="utf-8")
 
+    src_dir = attr_dir / "src"
     safe_name = html.escape(publisher_name)
     safe_email = html.escape(publisher_email)
+    html_header = f"<!-- Lexiweft — Adaptive Reader for Gemini™ | Developer: {safe_name} <{safe_email}> -->"
     popup_html = src_dir / "popup.html"
     if popup_html.exists():
         txt = popup_html.read_text(encoding="utf-8")
-        popup_html.write_text(
-            txt.replace(
-                "<p>Maintainer: Lexiweft Universal Contributors</p>",
-                f'<p>Developer: {safe_name} · <a href="mailto:{safe_email}">{safe_email}</a></p>',
-            ),
-            encoding="utf-8",
+        txt = txt.replace("<!-- Lexiweft — Adaptive Reader for Gemini™ (Zero-PII) -->", html_header, 1)
+        txt = txt.replace(
+            "<p>Maintainer: Lexiweft Universal Contributors</p>",
+            f'<p>Developer: {safe_name} · <a href="mailto:{safe_email}">{safe_email}</a></p>',
         )
+        popup_html.write_text(txt, encoding="utf-8")
 
     options_html = src_dir / "options.html"
     if options_html.exists():
         txt = options_html.read_text(encoding="utf-8")
-        options_html.write_text(
-            txt.replace(
-                "Maintainer: Lexiweft Universal Contributors",
-                f'Developer: {safe_name} · <a href="mailto:{safe_email}">{safe_email}</a>',
-            ),
-            encoding="utf-8",
+        txt = txt.replace("<!-- Lexiweft — Adaptive Reader for Gemini™ (Zero-PII) -->", html_header, 1)
+        txt = txt.replace(
+            "Maintainer: Lexiweft Universal Contributors",
+            f'Developer: {safe_name} · <a href="mailto:{safe_email}">{safe_email}</a>',
         )
+        options_html.write_text(txt, encoding="utf-8")
 
     validate_manifest(attr_dir / "manifest.json", "chromium")
-    for js_file in [
-        src_dir / "content.bundle.js",
-        src_dir / "background.js",
-        src_dir / "popup.js",
-        src_dir / "options.js",
-    ]:
+    for js_file in sorted(attr_dir.rglob("*.js")):
         subprocess.run(["node", "--check", str(js_file)], check=True)
 
-    attr_zip = DIST_DIR / "lexiweft-chromium-cws-attributed-0.1.0.zip"
+    attr_zip = store_out_dir / "lexiweft-chromium-cws-attributed-0.1.0.zip"
     size = write_zip_from_dir(attr_dir, attr_zip)
-    print(f"Built opt-in CWS attributed store package: {attr_zip.relative_to(ROOT)} ({size} bytes)")
+
+    subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            str(ROOT / "compliance" / "scripts" / "audit_pii.py"),
+            "--channel",
+            "store",
+            "--store-attribution",
+            str(attribution_json),
+            "--attributed-dir",
+            str(store_out_dir),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            str(ROOT / "compliance" / "scripts" / "audit_rc_strict.py"),
+            "--path",
+            str(attr_zip),
+            "--target",
+            "cws",
+            "--allow-contact",
+            publisher_email,
+        ],
+        check=True,
+    )
+
+    try:
+        rel_zip = attr_zip.relative_to(ROOT).as_posix()
+    except ValueError:
+        rel_zip = attr_zip.name
+    print(f"Built opt-in CWS attributed store package: {rel_zip} ({size} bytes)")
     return attr_zip
 
 
@@ -337,7 +373,24 @@ def main() -> None:
         default=None,
         help="Optional untracked JSON file ({publisherName, publisherEmail}) to build an untracked CWS attributed ZIP.",
     )
+    parser.add_argument(
+        "--store-out-dir",
+        type=Path,
+        default=DIST_DIR,
+        help="Output directory for opt-in CWS attributed unpacked dir and ZIP (default: dist/).",
+    )
+    parser.add_argument(
+        "--only-store-attribution",
+        action="store_true",
+        help="Build and audit only the opt-in CWS attributed ZIP from existing dist/chromium-unpacked.",
+    )
     args = parser.parse_args()
+
+    if args.only_store_attribution:
+        if args.store_attribution is None:
+            parser.error("--only-store-attribution requires --store-attribution <path>")
+        build_cws_attributed_target(args.store_attribution, args.store_out_dir)
+        return
 
     sync_safety_data_js()
     subprocess.run([sys.executable, "-B", str(ROOT / "compliance" / "scripts" / "generate_icons.py")], check=True)
@@ -363,7 +416,7 @@ def main() -> None:
     write_sha256_manifest()
 
     if args.store_attribution is not None:
-        build_cws_attributed_target(args.store_attribution)
+        build_cws_attributed_target(args.store_attribution, args.store_out_dir)
 
     post_build_tests = [
         str(ROOT / "tests" / name)
