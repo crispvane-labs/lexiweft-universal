@@ -2,7 +2,7 @@
 
 - **Plan & Compliance Baseline Date:** 5 December 2026
 - **Project / Release Candidate:** `Lexiweft Universal` (`v0.1.0`, Bundle / Application ID: `app.lexiweft.universal`)
-- **Repository Identity:** `Lexiweft Universal Contributors <contributors@users.noreply.github.com>` (100% Zero-PII Git source tree, tags, and commit history)
+- **Repository Identity:** `Lexiweft Universal Contributors <contributors@users.noreply.github.com>` · Target GitHub Organization: `https://github.com/crispvane-labs` (100% Zero-PII Git source tree, tags, and commit history)
 
 ---
 
@@ -125,7 +125,7 @@ All core business logic lives in `core/` as pure, dependency-free ECMAScript mod
 | **Step 5** | Modular Tests & WCAG 2.2 AA Parity | **PASS** | `55/55` automated Node tests (`npm test`), `100/100/100/100` Lighthouse on PWA/Options/Popup, Safari WebKit Desktop/Mobile/Print verified |
 | **Step 6** | OWASP Hardening, CycloneDX SBOM & Size Hygiene | **PASS** | Strict CSP across all manifests/HTMLs, SHA-pinned CI actions, `compliance/sbom.cdx.json` (`1.5`), `THIRD_PARTY_NOTICES.md`, ZIPs `~40–67 KB`, `.aab` `1,007,562` B (`0.96 MiB`), Play OTA `419,468–435,527` B |
 | **Step 7** | Unified Strict RC Audit (`audit_pii.py` + `audit_project.py --strict`) | **PASS** | `0` errors / `0` warnings across Git tree, CWS/Firefox/Safari ZIPs, Android API 36, and Apple iOS/macOS targets; `12/12` `SHA256SUMS.txt` match; `0` PII in the `.aab` R8 `proguard.map` (Play deobfuscation metadata, never installed on devices) |
-| **Step 8** | Private GitHub Backup & CI Attestation | **PARTIAL** | Private repo live with `v0.1.0` pushed; CI `Zero-PII Build & Compliance Gate` + `Zero-PII & Secret Audit` green on the RC commit. SLSA attestation job added (gated to public tags); Secret Scanning, Push Protection & Private Vulnerability Reporting unavailable on the private personal-plan repo → activate at Step 12 |
+| **Step 8** | Private GitHub Backup & CI Attestation | **PARTIAL** | Target org: `https://github.com/crispvane-labs` (`Crispvane Labs` Enterprise). Private repo migration, Enterprise Secret Scanning, Push Protection & Private Vulnerability Reporting tracked in Part IV; SLSA attestation job added (public `v*` tag gated) |
 | **Step 9** | Store Readiness Kit & Staged Track Submission | **PARTIAL `[Touch ID required]`** | Live Privacy/Support/Legal URLs on `lexiweft.pages.dev`; `docs/RELEASE_KIT.md`, 6 metadata-free PNGs & `dist/store-submission-kit/` ready. Remaining: off-repo signing, attributed CWS build, staged submissions (Play Closed Testing `16–20` testers / `14` days, TestFlight, CWS Unlisted) |
 | **Steps 10–13** | Reviewer Loop, Phased Rollout, Public GitHub Flip & Day-2 CRA Ops | **PLANNED `[Touch ID required]`** | Governed by `SECURITY.md`, `docs/TRADEMARK_AND_IP_NOTICE.md`, and automated Step 7 re-audit before every resubmission or release |
 

@@ -1,7 +1,7 @@
 # Lexiweft Universal — Compliance & Release Audit Checklist (Verified 5 December 2026)
 
 - **Audit Baseline Date:** 5 December 2026
-- **Maintainer:** `Lexiweft Universal Contributors <contributors@users.noreply.github.com>` (100% Zero-PII Git Repository & Default Build Archives)
+- **Maintainer:** `Lexiweft Universal Contributors <contributors@users.noreply.github.com>` · Target GitHub Organization: `https://github.com/crispvane-labs` (100% Zero-PII Git Repository & Default Build Archives)
 - **Authoritative Workflow Reference:** `docs/ARCHITECTURE_PLAN.md` (5-Phase / 13-Step End-to-End Lifecycle)
 
 ## 1. Chrome Web Store & Manifest V3 Gate
