@@ -29,6 +29,7 @@ xcrun safari-web-extension-converter "$SAFARI_DIST" \
   --force
 
 python3 -B - "$OUT_DIR" "$ROOT_DIR" <<'PY'
+import json
 from pathlib import Path
 import re
 import struct
@@ -301,7 +302,9 @@ main_html = f"""<!DOCTYPE html>
 """
 (shared_res / "Base.lproj" / "Main.html").write_text(main_html, encoding="utf-8")
 
-# 8. Copy mandatory Apple App Store Privacy Manifest (PrivacyInfo.xcprivacy) into App & Extension resources
+# 8. Copy mandatory Apple App Store Privacy Manifest (PrivacyInfo.xcprivacy) into App & Extension resources,
+#    register both in project.xcproj target membership, and sync MARKETING_VERSION with package.json
+pkg_version = json.loads((root_dir / "package.json").read_text(encoding="utf-8"))["version"]
 privacy_manifest_src = root_dir / "apps" / "apple" / "PrivacyInfo.xcprivacy"
 if privacy_manifest_src.exists():
     privacy_manifest_bytes = privacy_manifest_src.read_bytes()
@@ -310,7 +313,69 @@ if privacy_manifest_src.exists():
     if ext_res.exists():
         (ext_res / "PrivacyInfo.xcprivacy").write_bytes(privacy_manifest_bytes)
 
-print("Wired standalone Lexiweft Studio and PrivacyInfo.xcprivacy into Apple Shared Resources cleanly.")
+xcproj_path = app_root / "Lexiweft Studio.xcodeproj" / "project.xcproj"
+if xcproj_path.is_file():
+    xcproj_txt = xcproj_path.read_text(encoding="utf-8")
+
+    app_script_block = (
+        '            }, {\n'
+        '              "path": "Script.js",\n'
+        '              "target-membership": [\n'
+        '                "Lexiweft Studio (iOS)/resources",\n'
+        '                "Lexiweft Studio (macOS)/resources",\n'
+        '              ],\n'
+        '            },'
+    )
+    app_privacy_block = (
+        app_script_block
+        + ' {\n'
+        + '              "path": "PrivacyInfo.xcprivacy",\n'
+        + '              "target-membership": [\n'
+        + '                "Lexiweft Studio (iOS)/resources",\n'
+        + '                "Lexiweft Studio (macOS)/resources",\n'
+        + '              ],\n'
+        + '            },'
+    )
+    if '"path": "PrivacyInfo.xcprivacy"' not in xcproj_txt:
+        if app_script_block not in xcproj_txt:
+            raise RuntimeError("Could not locate Shared (App)/Resources Script.js entry in project.xcproj")
+        xcproj_txt = xcproj_txt.replace(app_script_block, app_privacy_block, 1)
+
+    ext_src_block = (
+        '            }, {\n'
+        '              "path": "Resources/src",\n'
+        '              "target-membership": [\n'
+        '                "Lexiweft Studio Extension (iOS)/resources",\n'
+        '                "Lexiweft Studio Extension (macOS)/resources",\n'
+        '              ],\n'
+        '            },'
+    )
+    ext_privacy_block = (
+        ext_src_block
+        + ' {\n'
+        + '              "path": "Resources/PrivacyInfo.xcprivacy",\n'
+        + '              "target-membership": [\n'
+        + '                "Lexiweft Studio Extension (iOS)/resources",\n'
+        + '                "Lexiweft Studio Extension (macOS)/resources",\n'
+        + '              ],\n'
+        + '            },'
+    )
+    if '"path": "Resources/PrivacyInfo.xcprivacy"' not in xcproj_txt:
+        if ext_src_block not in xcproj_txt:
+            raise RuntimeError("Could not locate Shared (Extension)/Resources/src entry in project.xcproj")
+        xcproj_txt = xcproj_txt.replace(ext_src_block, ext_privacy_block, 1)
+
+    xcproj_txt = xcproj_txt.replace(
+        '        "MARKETING_VERSION": "1.0",',
+        f'        "MARKETING_VERSION": "{pkg_version}",',
+    )
+
+    assert '"path": "PrivacyInfo.xcprivacy"' in xcproj_txt, "Failed to register App PrivacyInfo.xcprivacy in project.xcproj"
+    assert '"path": "Resources/PrivacyInfo.xcprivacy"' in xcproj_txt, "Failed to register Extension PrivacyInfo.xcprivacy in project.xcproj"
+    assert f'"MARKETING_VERSION": "{pkg_version}"' in xcproj_txt, f"Failed to sync MARKETING_VERSION to {pkg_version} in project.xcproj"
+    xcproj_path.write_text(xcproj_txt, encoding="utf-8")
+
+print("Wired standalone Lexiweft Studio, PrivacyInfo.xcprivacy target membership, and MARKETING_VERSION cleanly.")
 PY
 
 echo "Xcode project generated, wired, and scrubbed at: $OUT_DIR"

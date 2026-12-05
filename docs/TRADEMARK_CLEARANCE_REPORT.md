@@ -85,3 +85,19 @@ Immediately prior to Step 9 external store submission (and after deciding whethe
 2. **ASIC / ABN & Domain Registrar:** Confirm `.com.au`, `.au`, and `.com` availability at an auDA-accredited registrar and check `https://abr.business.gov.au/` if trading commercially.
 3. **WIPO Global Brand Database & USPTO TSDR:** Confirm zero newly filed Class 9/42 Madrid Protocol or US word marks.
 4. **Live Store Search:** Verify exact title and reverse-DNS bundle ID availability across Chrome Web Store, Mozilla AMO, Edge Partner Center, Google Play Console, and App Store Connect before clicking Submit.
+
+---
+
+## 7. Pre-Submission Release-Candidate (RC) Delta Check (`5 December 2026` — Step 7 Verified)
+
+A fresh pre-submission delta screening was executed on **5 December 2026** immediately prior to Step 8 (Private GitHub RC backup) and Step 9 (Staged Store submission) for the adopted brand **`Lexiweft`**, **`Lexiweft Studio`**, reverse-DNS bundle ID **`app.lexiweft.universal`**, and phonetic/hyphenated variants (`Lexi-weft`, `Lexyweft`, `lexiweft.com`, `lexiweft.com.au`, `lexiweft.au`):
+
+| Delta Register / Namespace | Delta Screening Result (`5 December 2026`) | Disposition |
+| :--- | :--- | :---: |
+| **IP Australia ATMS (`ipaustralia.gov.au`, Nice Class 9 & Class 42)** | `0` indexed active or pending trade mark hits for `Lexiweft` or `Lexiweft Studio`. | **CLEAR (Delta)** |
+| **ASIC (`connectonline.asic.gov.au`) & Domains (`.com.au` / `.au` / `.com`)** | `0` active business-name or registered website matches for `lexiweft.com`, `lexiweft.com.au`, or `lexiweft.au`. | **CLEAR (Delta)** |
+| **WIPO Global Brand Database (`wipo.int`) & USPTO (`uspto.gov`)** | `0` exact or phonetic software-class matches for `Lexiweft`, `Lexi-weft`, or `Lexyweft`. | **CLEAR (Delta)** |
+| **Extension & App Stores (CWS, Firefox AMO, Edge Add-ons, Google Play, Apple App Store) & GitHub** | `0` live listings, packages, or repositories matching `Lexiweft`, `Lexiweft Studio`, or `app.lexiweft.universal`. | **CLEAR (Delta)** |
+| **Unrelated Dictionary / Non-Software Nuance** | Unrelated hair-extension supplies in **Nice Class 26** (e.g., generic *"genius wefts"* or shade names such as *"Lexi"*) appear in consumer beauty retail; completely distinct goods/services from **Nice Class 9** & **Nice Class 42** software. | **NO SOFTWARE OVERLAP** |
+
+*Candid Verification Boundary:* Automated public web delta screening reduces pre-submission collision risk but does not replace direct manual searches inside IP Australia ATMS/TM Checker, USPTO TSDR, WIPO Global Brand Database, or formal Australian trademark attorney review / confidential IP Australia **TM Headstart** prior to any commercial filing.

@@ -772,6 +772,16 @@ class StrictRcAuditor:
                 vc_txt = vc.read_text(encoding="utf-8", errors="ignore")
                 if "as!" in vc_txt:
                     self.add("error", "ios-security", "generated-xcode/Shared (App)/ViewController.swift", "Generated ViewController.swift contains as! force-cast.")
+            xcproj = generated_app / "Lexiweft Studio.xcodeproj" / "project.xcproj"
+            if xcproj.is_file():
+                xc_txt = xcproj.read_text(encoding="utf-8", errors="ignore")
+                for marker, label in (
+                    ('"path": "PrivacyInfo.xcprivacy"', "App PrivacyInfo.xcprivacy resource membership"),
+                    ('"path": "Resources/PrivacyInfo.xcprivacy"', "Extension PrivacyInfo.xcprivacy resource membership"),
+                    ('"MARKETING_VERSION": "0.1.0"', 'MARKETING_VERSION "0.1.0" parity'),
+                ):
+                    if marker not in xc_txt:
+                        self.add("error", "ios-2026", "generated-xcode/Lexiweft Studio.xcodeproj/project.xcproj", f"Missing {label} in project.xcproj.")
 
     def _run_audit_pii_subgate(self, repo_dir: Path) -> None:
         audit_pii_script = repo_dir / "compliance" / "scripts" / "audit_pii.py"

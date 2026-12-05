@@ -702,7 +702,9 @@ test('Pre-submission multi-jurisdiction trademark clearance report documents Cla
     '165 571 942',
     'Lexiweft',
     'Tomeweft',
-    'Syllavex'
+    'Syllavex',
+    '## 7. Pre-Submission Release-Candidate (RC) Delta Check',
+    'Nice Class 26'
   ]) {
     assert.ok(report.includes(marker), `docs/TRADEMARK_CLEARANCE_REPORT.md missing required marker "${marker}"`);
   }
@@ -1118,4 +1120,38 @@ test('Offline Android 16 bundletool AAB compressed download size, split APK, and
     `Universal APK size (${liveReport.universal_apk_bytes} B) out of bounds`
   );
   assert.ok(liveReport.split_apk_count >= 10, `Expected split APKs from bundletool, got ${liveReport.split_apk_count}`);
+});
+
+test('Apple Xcode project registers PrivacyInfo.xcprivacy in App & Extension resource phases and syncs MARKETING_VERSION 0.1.0', () => {
+  const pkg = readJson('package.json');
+  const convertScript = readText('apps/apple/convert-safari-extension.sh');
+  assert.ok(convertScript.includes('"path": "PrivacyInfo.xcprivacy"'), 'convert-safari-extension.sh must wire App PrivacyInfo.xcprivacy into project.xcproj');
+  assert.ok(
+    convertScript.includes('"path": "Resources/PrivacyInfo.xcprivacy"'),
+    'convert-safari-extension.sh must wire Extension PrivacyInfo.xcprivacy into project.xcproj'
+  );
+  assert.ok(convertScript.includes('MARKETING_VERSION'), 'convert-safari-extension.sh must sync MARKETING_VERSION from package.json');
+
+  const xcprojPath = path.join(
+    ROOT,
+    'apps',
+    'apple',
+    'generated-xcode',
+    'Lexiweft Studio',
+    'Lexiweft Studio.xcodeproj',
+    'project.xcproj'
+  );
+  if (!fs.existsSync(xcprojPath)) return;
+
+  const xcproj = fs.readFileSync(xcprojPath, 'utf8');
+  assert.ok(xcproj.includes('"path": "PrivacyInfo.xcprivacy"'), 'project.xcproj missing App PrivacyInfo.xcprivacy membership');
+  assert.ok(
+    xcproj.includes('"path": "Resources/PrivacyInfo.xcprivacy"'),
+    'project.xcproj missing Extension PrivacyInfo.xcprivacy membership'
+  );
+  assert.ok(
+    xcproj.includes(`"MARKETING_VERSION": "${pkg.version}"`),
+    `project.xcproj missing synced MARKETING_VERSION "${pkg.version}"`
+  );
+  assert.equal(xcproj.includes('"MARKETING_VERSION": "1.0"'), false, 'project.xcproj retained stale MARKETING_VERSION 1.0');
 });
