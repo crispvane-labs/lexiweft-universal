@@ -213,6 +213,7 @@ test('Deterministic dist/SHA256SUMS.txt manifest matches all built ZIP archives 
   const expectedRequired = [
     'dist/lexiweft-chromium-0.1.0.zip',
     'dist/lexiweft-firefox-0.1.0.zip',
+    'dist/lexiweft-public-pages-0.1.0.zip',
     'dist/lexiweft-safari-0.1.0.zip',
     'dist/lexiweft-web-pwa-0.1.0.zip'
   ];
@@ -816,5 +817,61 @@ test('Repo-native strict RC audit gate (npm run audit:rc) passes JSON report and
     assert.equal(iosFailed, true, 'audit_rc_strict.py --target ios must reject missing PrivacyInfo.xcprivacy');
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('Static zero-tracker public Privacy Policy & Support HTML bundle compiles deterministically with strict zero-JS CSP and zero drift', () => {
+  const pkg = readJson('package.json');
+  assert.equal(pkg.scripts?.pages, 'python3 -B compliance/scripts/build_public_pages.py');
+
+  const publicDir = path.join(ROOT, 'dist', 'public-pages');
+  const expectedFiles = ['index.html', 'privacy.html', 'support.html', 'legal.html', 'style.css', '_headers', 'icon-128.png'];
+  for (const fname of expectedFiles) {
+    assert.ok(fs.existsSync(path.join(publicDir, fname)), `Missing dist/public-pages/${fname}`);
+  }
+  assert.ok(fs.existsSync(path.join(ROOT, 'dist', 'lexiweft-public-pages-0.1.0.zip')), 'Missing public-pages ZIP');
+
+  const expectedCsp = "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
+  for (const page of ['index.html', 'privacy.html', 'support.html', 'legal.html']) {
+    const html = fs.readFileSync(path.join(publicDir, page), 'utf8');
+    assert.match(html, /<html\s+lang="en">/i, `${page}: missing lang="en"`);
+    assert.match(html, /<meta\s+name="description"\s+content="[^"]+"/i, `${page}: missing meta description`);
+    assert.ok(html.includes(`content="${expectedCsp}"`), `${page}: missing strict zero-JS CSP`);
+    assert.ok(html.includes('<main id="main-content"'), `${page}: missing <main id="main-content">`);
+    assert.ok(html.includes('<nav class="site-nav" aria-label='), `${page}: missing semantic <nav>`);
+    assert.ok(html.includes('aria-current="page"'), `${page}: missing active aria-current="page"`);
+    assert.equal((html.match(/<h1\b/gi) || []).length, 1, `${page}: expected exactly one <h1>`);
+    assert.equal(html.toLowerCase().includes('<script'), false, `${page}: must contain zero <script> tags`);
+    assert.equal(/\sstyle="/i.test(html), false, `${page}: must avoid inline style attributes`);
+    assert.equal(html.toLowerCase().includes('http://'), false, `${page}: must not contain insecure http:// URLs`);
+    assert.equal(html.toLowerCase().includes('javascript:'), false, `${page}: must not contain javascript: URLs`);
+  }
+
+  const privacyHtml = fs.readFileSync(path.join(publicDir, 'privacy.html'), 'utf8');
+  for (const marker of ['5 December 2026', 'APP 1.7', '10 December 2026', 'Limited Use', 'PrivacyInfo.xcprivacy', 'SB 2420', 'AB 1043']) {
+    assert.ok(privacyHtml.includes(marker), `privacy.html drifted: missing "${marker}"`);
+  }
+
+  const supportHtml = fs.readFileSync(path.join(publicDir, 'support.html'), 'utf8');
+  for (const marker of ['Private Vulnerability Reporting', 'Cyber Resilience Act', '24 hours', '72 hours', '<table>']) {
+    assert.ok(supportHtml.includes(marker), `support.html drifted: missing "${marker}"`);
+  }
+
+  const legalHtml = fs.readFileSync(path.join(publicDir, 'legal.html'), 'utf8');
+  for (const marker of ['MIT License', 'Australian Consumer Law', 'app.lexiweft.universal']) {
+    assert.ok(legalHtml.includes(marker), `legal.html drifted: missing "${marker}"`);
+  }
+
+  // Determinism check: rebuild into a temp dir and compare byte-for-byte SHA-256
+  const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), 'lexiweft-pages-det-'));
+  try {
+    execFileSync(
+      'python3',
+      ['-B', path.join(ROOT, 'compliance', 'scripts', 'build_public_pages.py'), '--out-dir', tmpOut, '--no-zip'],
+      { cwd: ROOT, encoding: 'utf8' }
+    );
+    assert.deepEqual(hashDirectoryTree(tmpOut), hashDirectoryTree(publicDir), 'Public pages generator must be byte-for-byte deterministic');
+  } finally {
+    fs.rmSync(tmpOut, { recursive: true, force: true });
   }
 });

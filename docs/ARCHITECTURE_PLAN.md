@@ -87,7 +87,7 @@ All core business logic lives in `core/` as pure, dependency-free ECMAScript mod
    - Require native macOS Touch ID authorisation prior to creating/pushing to a **Private** GitHub repository.
    - Enable GitHub Secret Scanning, Push Protection, and Private Vulnerability Reporting, and verify `.github/workflows/ci.yml` passes cleanly (with optional SLSA Artifact Attestation on tagged builds) before external store upload.
 9. **Store Readiness Kit & Staged Track Submission `[Touch ID required]`:**
-   - Publish and verify the live public Privacy Policy (`docs/PRIVACY.md`) and Support URL (confirming zero-account Data Deletion N/A disclosure).
+   - Publish and verify the live public Privacy Policy (`dist/public-pages/privacy.html` compiled from `docs/PRIVACY.md`), Support/Security URL (`dist/public-pages/support.html` compiled from `SECURITY.md`), and Trademark & Legal Notice (`dist/public-pages/legal.html`) via `npm run pages` / `dist/lexiweft-public-pages-0.1.0.zip` (confirming zero-account Data Deletion N/A disclosure).
    - Validate all store assets (`store-assets/*.png` exact dimensions, 24-bit no-alpha RGB, `0` metadata chunks), Data Safety / Apple App Privacy / CWS Limited Use forms, dashboard-only EU DSA Trader/Non-Trader declaration, `13+` Age Ratings, permission justifications, and reviewer walkthrough scripts in `docs/RELEASE_KIT.md`.
    - Sign release binaries strictly with isolated off-repo signing keys (never inside the repository), obtain Touch ID authorisation, and submit to each store's staged track:
      - **Google Play (Personal Account):** Submit to **Closed Testing**, onboard `16–20` opted-in active testers (buffer above the mandatory `12`-tester floor) for `14` continuous days, then apply for Production Access.

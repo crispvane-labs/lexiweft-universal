@@ -14,6 +14,7 @@ An independent, local-first cross-platform browser extension and offline-first P
 ## Quick Build & Verify Commands
 ```bash
 npm run icons     # Generate metadata-free PNG icons
+npm run pages     # Build zero-JS WCAG 2.2 AA Privacy, Support & Legal HTML bundle
 npm test          # Run core safety, rules, DOM, AI & vault unit tests
 npm run package   # Build Chromium, Firefox, Safari bundles & standalone PWA
 npm run audit     # Run XSS, PNG metadata & repository-wide Zero-PII audit

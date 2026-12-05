@@ -610,6 +610,21 @@ class StrictRcAuditor:
         ):
             self._audit_extension_zip(dist_dir / ext_zip, require_manifest=True)
         self._audit_extension_zip(dist_dir / "lexiweft-web-pwa-0.1.0.zip", require_manifest=False)
+        self._audit_extension_zip(dist_dir / "lexiweft-public-pages-0.1.0.zip", require_manifest=False)
+
+        public_dir = dist_dir / "public-pages"
+        for req_page in ("index.html", "privacy.html", "support.html", "legal.html"):
+            page_path = public_dir / req_page
+            if not page_path.is_file():
+                self.add("error", "public-pages", f"dist/public-pages/{req_page}", "Missing generated static legal/support page.")
+                continue
+            html_txt = page_path.read_text(encoding="utf-8", errors="ignore")
+            if "default-src 'none'; style-src 'self'" not in html_txt:
+                self.add("error", "public-pages", f"dist/public-pages/{req_page}", "Missing strict zero-JS CSP on static page.")
+            if "<script" in html_txt.lower():
+                self.add("error", "public-pages", f"dist/public-pages/{req_page}", "Static legal/support page must contain zero <script> tags.")
+            if re.search(r'\sstyle="', html_txt, re.IGNORECASE):
+                self.add("error", "public-pages", f"dist/public-pages/{req_page}", "Static legal/support page must avoid inline style attributes.")
 
     def _audit_android_dir(self, android_dir: Path) -> None:
         self.gates_checked.append("android")

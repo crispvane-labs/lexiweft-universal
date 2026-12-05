@@ -357,6 +357,7 @@ def main() -> None:
     build_extension_target("safari", "manifest.safari.json", "lexiweft-safari-0.1.0.zip")
     build_pwa_dist()
     stage_native_pwa_assets()
+    subprocess.run([sys.executable, "-B", str(ROOT / "compliance" / "scripts" / "build_public_pages.py")], check=True)
     write_cyclonedx_sbom()
     write_sha256_manifest()
 

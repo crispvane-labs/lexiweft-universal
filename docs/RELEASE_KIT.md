@@ -11,7 +11,8 @@
 
 | Asset Role | Relative File | Verified Specification |
 | :--- | :--- | :--- |
-| **Chrome Web Store Package** | `dist/lexiweft-chromium-0.1.0.zip` | MV3, `~70 KB` (cap: `2 GB`), no deprecated `"author"` key, `description` `122/132` chars |
+| **Chrome Web Store Package** | `dist/lexiweft-chromium-0.1.0.zip` | MV3, `~66 KB` (cap: `2 GB`), no deprecated `"author"` key, `description` `122/132` chars |
+| **Public Privacy & Support Site** | `dist/public-pages/` + `dist/lexiweft-public-pages-0.1.0.zip` | Zero-JS, zero-tracker WCAG 2.2 AA `index.html`, `privacy.html`, `support.html`, `legal.html`, `style.css`, `_headers`, `icon-128.png` (`default-src 'none'; style-src 'self'`) |
 | **Store Listing Icon** | `dist/chromium-unpacked/icons/icon-128.png` | `128x128` RGBA PNG, 0 metadata chunks |
 | **Screenshot 1** | `store-assets/screenshot-1-academic-adaptation.png` | `1280x800`, 24-bit RGB (no alpha), 0 metadata chunks |
 | **Screenshot 2** | `store-assets/screenshot-2-popup-and-power-controls.png` | `1280x800`, 24-bit RGB (no alpha), 0 metadata chunks |

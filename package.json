@@ -7,6 +7,7 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "icons": "python3 -B compliance/scripts/generate_icons.py",
+    "pages": "python3 -B compliance/scripts/build_public_pages.py",
     "package": "python3 -B compliance/scripts/package_all.py",
     "audit": "python3 -B compliance/scripts/audit_pii.py",
     "audit:rc": "python3 -B compliance/scripts/audit_rc_strict.py",
