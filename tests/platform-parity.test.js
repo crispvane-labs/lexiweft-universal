@@ -370,6 +370,10 @@ test('WCAG 2.2 AA landmarks, meta descriptions, and zero orphaned form controls 
     const html = readText(relPath);
     assert.match(html, /<html\s+lang="en">/i, `${relPath} must declare lang="en"`);
     assert.match(html, /<meta\s+name="description"\s+content="[^"]+"/i, `${relPath} missing meta description`);
+    const iconMatch = /<link\s+rel="icon"\s+type="image\/png"\s+href="([^"]+\.png)"/i.exec(html);
+    assert.ok(iconMatch, `${relPath} missing explicit PNG <link rel="icon">`);
+    const iconAbs = path.resolve(path.dirname(path.join(ROOT, relPath)), iconMatch[1]);
+    assert.ok(fs.existsSync(iconAbs), `${relPath} icon href "${iconMatch[1]}" missing on disk`);
     assert.match(html, /<main\b/i, `${relPath} missing <main> landmark`);
 
     const labelForIds = new Set(Array.from(html.matchAll(/<label\b[^>]*\bfor="([^"]+)"/gi)).map((m) => m[1]));
