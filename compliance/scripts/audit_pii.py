@@ -168,17 +168,26 @@ def scan_zip_archive(zip_path: Path, errors: list[str]) -> None:
     if size_bytes > MAX_ZIP_BYTES:
         errors.append(f"{rel}: archive exceeds 50 MiB limit ({size_bytes} bytes)")
 
+    is_source_archive = "-source-" in zip_path.name
     with zipfile.ZipFile(zip_path, "r") as zf:
         for name in zf.namelist():
-            if (
+            forbidden_common = (
                 name.startswith(".")
                 or "/." in name
-                or name.startswith("tests/")
-                or "/tests/" in name
-                or name == "package.json"
                 or "__pycache__" in name
-                or (name.startswith("core/safety-lists/") and name.lower().endswith(".json"))
-            ):
+                or name.startswith(("dist/", "store-assets/", "build/"))
+                or "/generated-xcode/" in f"/{name}"
+            )
+            forbidden_runtime = (
+                not is_source_archive
+                and (
+                    name.startswith("tests/")
+                    or "/tests/" in name
+                    or name == "package.json"
+                    or (name.startswith("core/safety-lists/") and name.lower().endswith(".json"))
+                )
+            )
+            if forbidden_common or forbidden_runtime:
                 errors.append(f"{rel}: forbidden archive entry {name}")
             if name.endswith("/"):
                 continue

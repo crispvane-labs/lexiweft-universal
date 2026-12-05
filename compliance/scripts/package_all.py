@@ -359,6 +359,7 @@ def main() -> None:
     stage_native_pwa_assets()
     subprocess.run([sys.executable, "-B", str(ROOT / "compliance" / "scripts" / "build_public_pages.py")], check=True)
     write_cyclonedx_sbom()
+    subprocess.run([sys.executable, "-B", str(ROOT / "compliance" / "scripts" / "build_source_archive.py")], check=True)
     write_sha256_manifest()
 
     if args.store_attribution is not None:

@@ -16,7 +16,8 @@ An independent, local-first cross-platform browser extension and offline-first P
 npm run icons     # Generate metadata-free PNG icons
 npm run pages     # Build zero-JS WCAG 2.2 AA Privacy, Support & Legal HTML bundle
 npm test          # Run core safety, rules, DOM, AI & vault unit tests
-npm run package   # Build Chromium, Firefox, Safari bundles & standalone PWA
+npm run package             # Build Chromium, Firefox, Safari, PWA, public pages & source archives
+npm run package:amo-source  # Build deterministic reviewer source archive (dist/lexiweft-source-0.1.0.zip)
 npm run audit     # Run XSS, PNG metadata & repository-wide Zero-PII audit
 npm run audit:rc  # Run full repo-native 5 Dec 2026 strict RC gate (GitHub, CWS, Android, iOS, SBOM)
 ```

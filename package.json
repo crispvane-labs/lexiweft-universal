@@ -9,6 +9,7 @@
     "icons": "python3 -B compliance/scripts/generate_icons.py",
     "pages": "python3 -B compliance/scripts/build_public_pages.py",
     "package": "python3 -B compliance/scripts/package_all.py",
+    "package:amo-source": "python3 -B compliance/scripts/build_source_archive.py",
     "audit": "python3 -B compliance/scripts/audit_pii.py",
     "audit:rc": "python3 -B compliance/scripts/audit_rc_strict.py",
     "hooks:install": "python3 -B compliance/scripts/install_git_hooks.py --install",

@@ -215,6 +215,7 @@ test('Deterministic dist/SHA256SUMS.txt manifest matches all built ZIP archives 
     'dist/lexiweft-firefox-0.1.0.zip',
     'dist/lexiweft-public-pages-0.1.0.zip',
     'dist/lexiweft-safari-0.1.0.zip',
+    'dist/lexiweft-source-0.1.0.zip',
     'dist/lexiweft-web-pwa-0.1.0.zip'
   ];
   const storeAssetsDir = path.join(ROOT, 'store-assets');
@@ -877,5 +878,50 @@ test('Static zero-tracker public Privacy Policy & Support HTML bundle compiles d
     assert.deepEqual(hashDirectoryTree(tmpOut), hashDirectoryTree(publicDir), 'Public pages generator must be byte-for-byte deterministic');
   } finally {
     fs.rmSync(tmpOut, { recursive: true, force: true });
+  }
+});
+
+test('Deterministic store-reviewer source archive (lexiweft-source-0.1.0.zip) includes REVIEWER_BUILD_INSTRUCTIONS.md and excludes caches/dotfiles', () => {
+  const pkg = readJson('package.json');
+  assert.equal(pkg.scripts?.['package:amo-source'], 'python3 -B compliance/scripts/build_source_archive.py');
+
+  const sourceZip = path.join(ROOT, 'dist', 'lexiweft-source-0.1.0.zip');
+  assert.ok(fs.existsSync(sourceZip), 'Missing dist/lexiweft-source-0.1.0.zip; run npm run package');
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lexiweft-src-det-'));
+  try {
+    const tmpZip = path.join(tmpDir, 'lexiweft-source-0.1.0.zip');
+    execFileSync(
+      'python3',
+      ['-B', path.join(ROOT, 'compliance', 'scripts', 'build_source_archive.py'), '--out', tmpZip],
+      { cwd: ROOT, encoding: 'utf8' }
+    );
+    const hashBuilt = crypto.createHash('sha256').update(fs.readFileSync(sourceZip)).digest('hex');
+    const hashTmp = crypto.createHash('sha256').update(fs.readFileSync(tmpZip)).digest('hex');
+    assert.equal(hashTmp, hashBuilt, 'Reviewer source archive must be byte-for-byte deterministic');
+
+    const namesJson = execFileSync(
+      'python3',
+      ['-B', '-c', 'import json, sys, zipfile; zf = zipfile.ZipFile(sys.argv[1]); print(json.dumps(zf.namelist()))', sourceZip],
+      { encoding: 'utf8' }
+    );
+    const entries = JSON.parse(namesJson);
+    for (const required of [
+      'REVIEWER_BUILD_INSTRUCTIONS.md',
+      'package.json',
+      'core/safety-lists/banks-au.json',
+      'apps/browser-extension/src/content-runtime.js',
+      'compliance/scripts/package_all.py',
+      'compliance/sbom.cdx.json'
+    ]) {
+      assert.ok(entries.includes(required), `Reviewer source archive missing required entry: ${required}`);
+    }
+    for (const entry of entries) {
+      assert.equal(entry.startsWith('.') || entry.includes('/.'), false, `Dotfile leaked into source archive: ${entry}`);
+      assert.equal(entry.startsWith('dist/') || entry.startsWith('store-assets/'), false, `Build artifact leaked: ${entry}`);
+      assert.equal(entry.includes('generated-xcode') || entry.endsWith('.jar'), false, `Native cache/jar leaked: ${entry}`);
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

@@ -162,7 +162,7 @@ class StrictRcAuditor:
         return p.suffix.lower() in TEXT_EXTENSIONS or p.name in TEXT_FILENAMES
 
     @staticmethod
-    def _is_forbidden_artifact(rel_path: str, is_archive: bool = False) -> str | None:
+    def _is_forbidden_artifact(rel_path: str, is_archive: bool = False, is_source_archive: bool = False) -> str | None:
         parts = Path(rel_path).parts
         name = Path(rel_path).name
         lower = name.lower()
@@ -183,7 +183,7 @@ class StrictRcAuditor:
             return "Local store-attribution override JSON must remain untracked."
         if is_archive and lower.endswith(".map"):
             return "Source map (.map) must be excluded from release archives."
-        if is_archive and (
+        if is_archive and not is_source_archive and (
             rel_path.startswith("tests/")
             or "/tests/" in rel_path
             or rel_path == "package.json"
@@ -355,7 +355,13 @@ class StrictRcAuditor:
                 if joined not in existing_rel_paths:
                     self.add("error", "cws-mv3", manifest_ref, f'Icon "{icon_rel}" missing at {joined}.')
 
-    def _audit_extension_zip(self, zip_path: Path, *, require_manifest: bool = True) -> None:
+    def _audit_extension_zip(
+        self,
+        zip_path: Path,
+        *,
+        require_manifest: bool = True,
+        is_source_archive: bool = False,
+    ) -> None:
         rel_root = zip_path.name
         if not zip_path.is_file():
             self.add("error", "cws-mv3", rel_root, f"Missing expected release archive: {zip_path}")
@@ -378,13 +384,17 @@ class StrictRcAuditor:
             names = {info.filename.lstrip("./") for info in infos if not info.is_dir()}
             if require_manifest and "manifest.json" not in names:
                 self.add("error", "cws-mv3", rel_root, "Extension ZIP must place manifest.json at archive root.")
+            if is_source_archive:
+                for req_src in ("REVIEWER_BUILD_INSTRUCTIONS.md", "package.json"):
+                    if req_src not in names:
+                        self.add("error", "source-archive", rel_root, f"Reviewer source archive missing required file: {req_src}")
 
             for info in infos:
                 if info.is_dir():
                     continue
                 entry_name = info.filename.lstrip("./")
                 entry_ref = f"{rel_root}:{entry_name}"
-                forb = self._is_forbidden_artifact(entry_name, is_archive=True)
+                forb = self._is_forbidden_artifact(entry_name, is_archive=True, is_source_archive=is_source_archive)
                 if forb:
                     self.add("error", "hygiene", entry_ref, forb)
                 if entry_name.lower().endswith(".js") and info.file_size > 5 * MIB:
@@ -393,7 +403,12 @@ class StrictRcAuditor:
                 raw = zf.read(info.filename)
                 if self._is_text_name(entry_name):
                     text = raw.decode("utf-8", errors="ignore")
-                    self._scan_text(entry_ref, text, allow_contacts=allow_contacts, check_mv3_code=True)
+                    self._scan_text(
+                        entry_ref,
+                        text,
+                        allow_contacts=allow_contacts,
+                        check_mv3_code=not is_source_archive,
+                    )
                     if require_manifest and entry_name == "manifest.json":
                         self._validate_manifest(entry_ref, text, names, "")
                 elif Path(entry_name).suffix.lower() in {".png", ".jpg", ".jpeg"}:
@@ -611,6 +626,7 @@ class StrictRcAuditor:
             self._audit_extension_zip(dist_dir / ext_zip, require_manifest=True)
         self._audit_extension_zip(dist_dir / "lexiweft-web-pwa-0.1.0.zip", require_manifest=False)
         self._audit_extension_zip(dist_dir / "lexiweft-public-pages-0.1.0.zip", require_manifest=False)
+        self._audit_extension_zip(dist_dir / "lexiweft-source-0.1.0.zip", require_manifest=False, is_source_archive=True)
 
         public_dir = dist_dir / "public-pages"
         for req_page in ("index.html", "privacy.html", "support.html", "legal.html"):
