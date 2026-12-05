@@ -22,6 +22,7 @@ npm run package:cws-attributed  # Build & audit untracked opt-in CWS attributed 
 npm run audit                   # Run XSS, PNG metadata & repository-wide Zero-PII audit
 npm run audit:store             # Audit untracked opt-in CWS attributed ZIP against store-attribution.local.json
 npm run audit:rc                # Run full repo-native 5 Dec 2026 strict RC gate (GitHub, CWS, Android, iOS, SBOM)
+npm run audit:android-size      # Verify Android 16 AAB compressed OTA download size & split APKs via bundletool
 ```
 
 See [docs/ARCHITECTURE_PLAN.md](docs/ARCHITECTURE_PLAN.md) (Master Architecture, 5-Phase / 13-Step Workflow & Unified RC Audit Plan), [docs/PLATFORM_COMPATIBILITY_MATRIX.md](docs/PLATFORM_COMPATIBILITY_MATRIX.md), [docs/PRIVACY.md](docs/PRIVACY.md), [SECURITY.md](SECURITY.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [docs/TRADEMARK_AND_IP_NOTICE.md](docs/TRADEMARK_AND_IP_NOTICE.md), and [docs/TRADEMARK_CLEARANCE_REPORT.md](docs/TRADEMARK_CLEARANCE_REPORT.md) for deployment, supply-chain SBOM (`compliance/sbom.cdx.json`), trademark clearance, and legal compliance details.

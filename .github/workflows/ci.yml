@@ -140,3 +140,4 @@ jobs:
           PY
           python3 -B compliance/scripts/audit_pii.py --channel all
           python3 -B compliance/scripts/audit_rc_strict.py --target android
+          python3 -B compliance/scripts/verify_android_aab_size.py

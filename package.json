@@ -14,6 +14,7 @@
     "audit": "python3 -B compliance/scripts/audit_pii.py",
     "audit:store": "python3 -B compliance/scripts/audit_pii.py --channel store --store-attribution store-attribution.local.json",
     "audit:rc": "python3 -B compliance/scripts/audit_rc_strict.py",
+    "audit:android-size": "python3 -B compliance/scripts/verify_android_aab_size.py",
     "hooks:install": "python3 -B compliance/scripts/install_git_hooks.py --install",
     "hooks:uninstall": "python3 -B compliance/scripts/install_git_hooks.py --uninstall"
   },

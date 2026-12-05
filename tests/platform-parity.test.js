@@ -1071,3 +1071,51 @@ test('Dual-target Chrome Web Store attribution builder (--only-store-attribution
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('Offline Android 16 bundletool AAB compressed download size, split APK, and 16 KB gate (npm run audit:android-size)', () => {
+  const pkg = readJson('package.json');
+  assert.equal(pkg.scripts?.['audit:android-size'], 'python3 -B compliance/scripts/verify_android_aab_size.py');
+
+  const ciYaml = readText('.github/workflows/ci.yml');
+  assert.ok(
+    ciYaml.includes('python3 -B compliance/scripts/verify_android_aab_size.py'),
+    'ci.yml Android job must invoke verify_android_aab_size.py'
+  );
+
+  const scriptPath = path.join(ROOT, 'compliance', 'scripts', 'verify_android_aab_size.py');
+  assert.ok(fs.existsSync(scriptPath), 'compliance/scripts/verify_android_aab_size.py must exist');
+
+  // Verify --skip-if-missing cleanly exits 0 when no AAB exists (CI Job 1 safety)
+  const skipOut = execFileSync(
+    'python3',
+    ['-B', scriptPath, '--aab', path.join(os.tmpdir(), 'nonexistent-lexiweft-0.1.0.aab'), '--skip-if-missing', '--json'],
+    { cwd: ROOT, encoding: 'utf8' }
+  );
+  const skipReport = JSON.parse(skipOut);
+  assert.equal(skipReport.status, 'skipped');
+  assert.equal(skipReport.reason, 'aab-not-built');
+
+  // Run full bundletool check whenever local app-release.aab is present
+  const liveOut = execFileSync('python3', ['-B', scriptPath, '--skip-if-missing', '--json'], {
+    cwd: ROOT,
+    encoding: 'utf8'
+  });
+  const liveReport = JSON.parse(liveOut);
+  if (liveReport.status === 'skipped') return;
+
+  assert.equal(liveReport.status, 'pass', `Expected bundletool pass, got: ${liveOut}`);
+  assert.equal(liveReport.native_so_count, 0, 'Android AAB and split APKs must contain 0 native .so libraries');
+  assert.equal(liveReport.abi_independent, true, 'All bundletool SDK/density split tiers must be ABI-independent');
+  assert.equal(liveReport.pwa_asset_parity, true, 'AAB base/assets/web-pwa must match dist/web-pwa byte-for-byte');
+  assert.equal(liveReport.manifest_verified, true, 'Compiled AndroidManifest.xml must pass API-36 & security checks');
+  assert.ok(liveReport.compressed_download_min_bytes > 0, 'Expected positive compressed download MIN size');
+  assert.ok(
+    liveReport.compressed_download_max_bytes < 10 * 1024 * 1024,
+    `Compressed Play OTA download MAX (${liveReport.compressed_download_max_bytes} B) exceeded 10 MiB budget`
+  );
+  assert.ok(
+    liveReport.universal_apk_bytes > 0 && liveReport.universal_apk_bytes < 10 * 1024 * 1024,
+    `Universal APK size (${liveReport.universal_apk_bytes} B) out of bounds`
+  );
+  assert.ok(liveReport.split_apk_count >= 10, `Expected split APKs from bundletool, got ${liveReport.split_apk_count}`);
+});
