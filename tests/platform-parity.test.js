@@ -1176,3 +1176,39 @@ test('Consolidated RC verification dossier (docs/RC_VERIFICATION_REPORT.md) and 
 
   assert.ok(readText('README.md').includes('docs/RC_VERIFICATION_REPORT.md'), 'README.md must link docs/RC_VERIFICATION_REPORT.md');
 });
+
+test('CI git-log PII scan scopes to HEAD and multi-store submission kit stager (npm run package:store-kit) produces checksummed kit', () => {
+  const ciYaml = readText('.github/workflows/ci.yml');
+  assert.ok(
+    ciYaml.includes("['git', 'log', '-p', 'HEAD']"),
+    'ci.yml must scan git log -p HEAD so unrelated remote bot branches do not trigger false positives'
+  );
+
+  const pkg = readJson('package.json');
+  assert.equal(pkg.scripts?.['package:store-kit'], 'python3 -B compliance/scripts/stage_store_kit.py');
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lexiweft-store-kit-'));
+  try {
+    execFileSync(
+      'python3',
+      ['-B', path.join(ROOT, 'compliance', 'scripts', 'stage_store_kit.py'), '--out-dir', tmpDir],
+      { cwd: ROOT, encoding: 'utf8' }
+    );
+    for (const reqRel of [
+      'chromium/lexiweft-chromium-0.1.0.zip',
+      'firefox/lexiweft-firefox-0.1.0.zip',
+      'firefox/lexiweft-source-0.1.0.zip',
+      'safari/lexiweft-safari-0.1.0.zip',
+      'web-pwa/lexiweft-web-pwa-0.1.0.zip',
+      'public-pages/privacy.html',
+      'public-pages/support.html',
+      'SUBMISSION_GUIDE.md',
+      'KIT_SHA256SUMS.txt'
+    ]) {
+      assert.ok(fs.existsSync(path.join(tmpDir, reqRel)), `Store submission kit missing ${reqRel}`);
+    }
+    execFileSync('shasum', ['-a', '256', '-c', 'KIT_SHA256SUMS.txt'], { cwd: tmpDir, encoding: 'utf8' });
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

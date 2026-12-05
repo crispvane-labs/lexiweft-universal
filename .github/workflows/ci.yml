@@ -66,11 +66,11 @@ jobs:
           import sys
           sys.path.insert(0, 'compliance/scripts')
           import audit_pii
-          log = subprocess.check_output(['git', 'log', '-p', '--all'], text=True)
+          log = subprocess.check_output(['git', 'log', '-p', 'HEAD'], text=True)
           errs = []
-          audit_pii.scan_text('git-log-all', '.txt', log, errs, check_sinks=False)
+          audit_pii.scan_text('git-log-head', '.txt', log, errs, check_sinks=False)
           assert not errs, errs
-          print('PASS git-log-all: 0 leaks across', len(log.splitlines()), 'diff lines')
+          print('PASS git-log-head: 0 leaks across', len(log.splitlines()), 'diff lines')
           PY
 
   verify-android-api36-zero-pii:

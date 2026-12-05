@@ -19,6 +19,7 @@ npm test          # Run core safety, rules, DOM, AI & vault unit tests
 npm run package                 # Build Chromium, Firefox, Safari, PWA, public pages & source archives
 npm run package:amo-source      # Build deterministic reviewer source archive (dist/lexiweft-source-0.1.0.zip)
 npm run package:cws-attributed  # Build & audit untracked opt-in CWS attributed ZIP from store-attribution.local.json
+npm run package:store-kit       # Stage untracked local multi-store submission kit (dist/store-submission-kit/)
 npm run audit                   # Run XSS, PNG metadata & repository-wide Zero-PII audit
 npm run audit:store             # Audit untracked opt-in CWS attributed ZIP against store-attribution.local.json
 npm run audit:rc                # Run full repo-native 5 Dec 2026 strict RC gate (GitHub, CWS, Android, iOS, SBOM)
