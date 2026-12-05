@@ -1155,3 +1155,24 @@ test('Apple Xcode project registers PrivacyInfo.xcprivacy in App & Extension res
   );
   assert.equal(xcproj.includes('"MARKETING_VERSION": "1.0"'), false, 'project.xcproj retained stale MARKETING_VERSION 1.0');
 });
+
+test('Consolidated RC verification dossier (docs/RC_VERIFICATION_REPORT.md) and Android vcsInfo Zero-PII exclusion are in place', () => {
+  const androidGradle = readText('apps/android/app/build.gradle.kts');
+  assert.match(androidGradle, /vcsInfo\.include\s*=\s*false/, 'Android release build must set vcsInfo.include = false to avoid embedding Git remotes in AAB');
+
+  const dossier = readText('docs/RC_VERIFICATION_REPORT.md');
+  for (const marker of [
+    '5 December 2026',
+    'app.lexiweft.universal',
+    'dist/SHA256SUMS.txt',
+    'bundletool 1.18.1',
+    'vcsInfo.include = false',
+    'PrivacyInfo.xcprivacy',
+    'CycloneDX',
+    'TRADEMARK_CLEARANCE_REPORT.md'
+  ]) {
+    assert.ok(dossier.includes(marker), `docs/RC_VERIFICATION_REPORT.md missing required verification marker "${marker}"`);
+  }
+
+  assert.ok(readText('README.md').includes('docs/RC_VERIFICATION_REPORT.md'), 'README.md must link docs/RC_VERIFICATION_REPORT.md');
+});
