@@ -19,8 +19,7 @@ import {
   clearSavedStudioDirHandle,
   describeStudioFolder,
   loadSavedStudioDirHandle,
-  pickStudioSaveFolder,
-  supportsDirectoryPicker
+  pickStudioSaveFolder
 } from './studio-fs.js';
 
 const els = {
@@ -52,7 +51,6 @@ const els = {
   floatingPillToggle: document.getElementById('floatingPillToggle'),
   vaultSearchInput: document.getElementById('vaultSearchInput'),
   chooseStudioFolderBtn: document.getElementById('chooseStudioFolderBtn'),
-  openStudioFolderBtn: document.getElementById('openStudioFolderBtn'),
   studioFolderStatus: document.getElementById('studioFolderStatus'),
   exportJsonBtn: document.getElementById('exportJsonBtn'),
   exportMdBtn: document.getElementById('exportMdBtn'),
@@ -408,45 +406,6 @@ els.chooseStudioFolderBtn.addEventListener('click', async () => {
     showBanner(`Lexiweft Studio save location set to ${picked.label}`);
   } else if (!picked.cancelled) {
     showBanner(picked.error || 'Could not switch save location.', true);
-  }
-});
-
-els.openStudioFolderBtn.addEventListener('click', async () => {
-  const existing = await loadSavedStudioDirHandle().catch(() => null);
-  if (existing && supportsDirectoryPicker()) {
-    const studioSub = await existing.getDirectoryHandle('Lexiweft Studio', { create: true }).catch(() => existing);
-    try {
-      await globalThis.showDirectoryPicker({
-        id: 'lexiweft-studio-browse',
-        mode: 'read',
-        startIn: studioSub || existing
-      });
-    } catch {
-      // User dismissed the Finder folder sheet after viewing files
-    }
-    showBanner(`Viewing ${describeStudioFolder(existing)} in Finder sheet.`);
-    return;
-  }
-
-  if (ext.raw?.permissions?.request) {
-    try {
-      const granted = await ext.permissions.request({ permissions: ['downloads'] });
-      if (!granted) {
-        showBanner('Downloads permission is required to open the Lexiweft Studio Finder folder.', true);
-        return;
-      }
-    } catch {
-      // Proceed if browser manages downloads permission automatically
-    }
-  }
-  const res = await ext.runtime.sendMessage({ type: 'OPEN_STUDIO_FOLDER' });
-  if (res?.ok) {
-    const msg = res.mode === 'default-folder'
-      ? 'Opened your Downloads folder in Finder. Click "Switch Save Location" to save inside Documents / Lexiweft Studio.'
-      : 'Opened the Lexiweft Studio folder in Finder.';
-    showBanner(msg);
-  } else {
-    showBanner(res?.error || 'Could not open the Lexiweft Studio folder.', true);
   }
 });
 

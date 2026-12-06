@@ -41,18 +41,7 @@ export const ext = {
     onChanged: rawApi?.storage?.onChanged
   },
   downloads: {
-    download: (opts) => promisify(rawApi?.downloads?.download, rawApi?.downloads)(opts),
-    search: (q) => promisify(rawApi?.downloads?.search, rawApi?.downloads)(q),
-    show: (id) => {
-      if (rawApi?.downloads?.show) {
-        rawApi.downloads.show(id);
-      }
-    },
-    showDefaultFolder: () => {
-      if (rawApi?.downloads?.showDefaultFolder) {
-        rawApi.downloads.showDefaultFolder();
-      }
-    }
+    download: (opts) => promisify(rawApi?.downloads?.download, rawApi?.downloads)(opts)
   },
   tabs: {
     query: (q) => promisify(rawApi?.tabs?.query, rawApi?.tabs)(q),

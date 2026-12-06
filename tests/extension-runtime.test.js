@@ -741,10 +741,10 @@ test('E2E 5: 1-Click WIPE_ALL_DATA clears storage, unregisters scripts, and revo
   assert.equal(harness.state.grantedOrigins.size, 0);
 });
 
-test('E2E 6: SAVE_SNIPPET writes Markdown to Lexiweft Studio folder and OPEN_STUDIO_FOLDER reveals it in Finder', async () => {
+test('E2E 6: SAVE_SNIPPET writes Markdown to Lexiweft Studio folder and Open Folder / Finder reveal feature is removed', async () => {
   harness.reset();
   const optionsHtml = fs.readFileSync(path.join(chromiumDist, 'src', 'options.html'), 'utf8');
-  assert.ok(optionsHtml.includes('id="openStudioFolderBtn"'), 'options.html must include Open Lexiweft Studio Folder button');
+  assert.equal(optionsHtml.includes('id="openStudioFolderBtn"'), false, 'options.html must not contain Open Lexiweft Studio Folder button');
 
   const saveRes = await harness.bgSendMessage({
     type: 'SAVE_SNIPPET',
@@ -765,10 +765,8 @@ test('E2E 6: SAVE_SNIPPET writes Markdown to Lexiweft Studio folder and OPEN_STU
   assert.equal(harness.state.downloads.length, 1);
   assert.equal(harness.state.downloads[0].saveAs, false);
 
-  const openRes = await harness.bgSendMessage({ type: 'OPEN_STUDIO_FOLDER' });
-  assert.equal(openRes.ok, true);
-  assert.equal(openRes.mode, 'show-file');
-  assert.deepEqual(harness.state.shownDownloadIds, [saveRes.fileExport.downloadId]);
+  const removedRes = await harness.bgSendMessage({ type: 'OPEN_STUDIO_FOLDER' });
+  assert.equal(removedRes.ok, false);
 });
 
 test('E2E 7: studio-fs defaults to Documents/Lexiweft Studio and supports switching save location in Settings', async () => {
@@ -777,9 +775,7 @@ test('E2E 7: studio-fs defaults to Documents/Lexiweft Studio and supports switch
   assert.ok(optionsHtml.includes('id="studioFolderStatus"'), 'options.html missing studioFolderStatus display');
 
   const readerHtml = fs.readFileSync(path.join(chromiumDist, 'src', 'reader.html'), 'utf8');
-  const saveIdx = readerHtml.indexOf('id="saveSnippetBtn"');
-  const openIdx = readerHtml.indexOf('id="openStudioFolderBtn"');
-  assert.ok(saveIdx > 0 && openIdx > saveIdx, 'reader.html must place Open Lexiweft Studio Folder button next to Save to Lexiweft Studio');
+  assert.equal(readerHtml.includes('id="openStudioFolderBtn"'), false, 'reader.html must not contain Open Lexiweft Studio Folder button');
 
   const studioFs = await import(path.join(chromiumDist, 'src', 'studio-fs.js'));
   const writtenFiles = new Map();
