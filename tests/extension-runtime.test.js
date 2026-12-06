@@ -776,6 +776,11 @@ test('E2E 7: studio-fs defaults to Documents/Lexiweft Studio and supports switch
   assert.ok(optionsHtml.includes('id="chooseStudioFolderBtn"'), 'options.html missing Switch Save Location button');
   assert.ok(optionsHtml.includes('id="studioFolderStatus"'), 'options.html missing studioFolderStatus display');
 
+  const readerHtml = fs.readFileSync(path.join(chromiumDist, 'src', 'reader.html'), 'utf8');
+  const saveIdx = readerHtml.indexOf('id="saveSnippetBtn"');
+  const openIdx = readerHtml.indexOf('id="openStudioFolderBtn"');
+  assert.ok(saveIdx > 0 && openIdx > saveIdx, 'reader.html must place Open Lexiweft Studio Folder button next to Save to Lexiweft Studio');
+
   const studioFs = await import(path.join(chromiumDist, 'src', 'studio-fs.js'));
   const writtenFiles = new Map();
   let pickerOptionsSeen = null;

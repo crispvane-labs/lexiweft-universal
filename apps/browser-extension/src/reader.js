@@ -9,9 +9,11 @@ import { adaptBlocks } from '../core/ai-client.js';
 import { buildSafeNodesFromTokens, sanitizeHref } from '../core/dom-extractor.js';
 import { getProfileTokens } from '../core/platform-profiles.js';
 import {
+  describeStudioFolder,
   ensureDirWritePermission,
   loadSavedStudioDirHandle,
   pickStudioSaveFolder,
+  STUDIO_SUBFOLDER_NAME,
   supportsDirectoryPicker,
   writeSnippetToDirectoryHandle
 } from './studio-fs.js';
@@ -23,6 +25,7 @@ const els = {
   copyUrlBtn: document.getElementById('copyUrlBtn'),
   cancelRetryBtn: document.getElementById('cancelRetryBtn'),
   saveSnippetBtn: document.getElementById('saveSnippetBtn'),
+  openStudioFolderBtn: document.getElementById('openStudioFolderBtn'),
   copyTextBtn: document.getElementById('copyTextBtn'),
   printBtn: document.getElementById('printBtn'),
   openSettingsBtn: document.getElementById('openSettingsBtn'),
@@ -245,6 +248,50 @@ els.saveSnippetBtn.addEventListener('click', async () => {
     els.saveSnippetBtn.textContent = res?.ok ? 'Saved' : 'Save Error';
   }
   setTimeout(() => { els.saveSnippetBtn.textContent = 'Save to Lexiweft Studio'; }, 2000);
+});
+
+els.openStudioFolderBtn.addEventListener('click', async () => {
+  const existing = await loadSavedStudioDirHandle().catch(() => null);
+  if (existing && supportsDirectoryPicker()) {
+    const studioSub = existing.name === STUDIO_SUBFOLDER_NAME
+      ? existing
+      : await existing.getDirectoryHandle(STUDIO_SUBFOLDER_NAME, { create: true }).catch(() => existing);
+    try {
+      await globalThis.showDirectoryPicker({
+        id: 'lexiweft-studio-browse',
+        mode: 'read',
+        startIn: studioSub || existing
+      });
+    } catch {
+      // User dismissed the Finder folder sheet after viewing files
+    }
+    setStatus(`Viewing ${describeStudioFolder(existing)} in Finder sheet.`, { isError: false });
+    return;
+  }
+
+  if (ext.raw?.permissions?.request) {
+    try {
+      const granted = await ext.permissions.request({ permissions: ['downloads'] });
+      if (!granted) {
+        setStatus('Downloads permission is required to open the Lexiweft Studio Finder folder.', { isError: true });
+        return;
+      }
+    } catch {
+      // Proceed if browser manages downloads permission automatically
+    }
+  }
+
+  const res = await ext.runtime.sendMessage({ type: 'OPEN_STUDIO_FOLDER' });
+  if (res?.ok) {
+    setStatus(
+      res.mode === 'default-folder'
+        ? 'Opened Downloads in Finder. Save a converted article first to create the "Lexiweft Studio" subfolder.'
+        : 'Opened the Lexiweft Studio folder in Finder.',
+      { isError: false }
+    );
+  } else {
+    setStatus(res?.error || 'Could not open the Lexiweft Studio folder.', { isError: true });
+  }
 });
 
 els.copyTextBtn.addEventListener('click', async () => {
