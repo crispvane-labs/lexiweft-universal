@@ -31,6 +31,9 @@
     "scripting",
     "storage"
   ],
+  "optional_permissions": [
+    "downloads"
+  ],
   "optional_host_permissions": [
     "https://*/*",
     "http://*/*"

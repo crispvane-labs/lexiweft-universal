@@ -11,11 +11,113 @@ import { detectBuiltInAiAvailability, testGeminiFreeConnection } from '../core/a
 import { createExtensionStorageAdapter, createVaultStore } from '../core/snippet-vault.js';
 
 const SETTINGS_KEY = 'lexiweft_settings_v1';
+const LAST_STUDIO_DOWNLOAD_KEY = 'lexiweft_last_studio_download_id';
+const STUDIO_FOLDER_NAME = 'Lexiweft Studio';
 const AUTORUN_SCRIPT_ID = 'lexiweft-autorun';
 const READER_JOB_TTL_MS = 10 * 60 * 1000;
 const pendingReaderJobs = new Map();
 
 const vaultStore = createVaultStore(createExtensionStorageAdapter(ext.storageLocal));
+
+function buildStudioMarkdownFilename(title) {
+  const datePart = new Date().toISOString().slice(0, 10);
+  const slug = String(title || 'adapted-article')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64) || 'adapted-article';
+  return `${STUDIO_FOLDER_NAME}/${datePart}-${slug}.md`;
+}
+
+function formatStudioSnippetMarkdown(snippet) {
+  const title = String(snippet?.title || 'Adapted Article').trim();
+  const sourceUrl = String(snippet?.sourceUrl || '').trim();
+  const model = String(snippet?.model || 'cloud-free').trim();
+  const savedAt = snippet?.createdAt || new Date().toISOString();
+  const adapted = String(snippet?.adaptedText || '').trim();
+  return [
+    `# ${title}`,
+    '',
+    `- **Source URL:** ${sourceUrl || 'Offline text'}`,
+    `- **Model:** ${model}`,
+    `- **Saved At:** ${savedAt}`,
+    '',
+    '---',
+    '',
+    adapted,
+    ''
+  ].join('\n');
+}
+
+async function saveSnippetToStudioFolder(snippet) {
+  if (!ext.raw?.downloads?.download) {
+    return { ok: false, skipped: true, reason: 'Downloads permission not granted.' };
+  }
+  const filename = buildStudioMarkdownFilename(snippet?.title);
+  const markdown = formatStudioSnippetMarkdown(snippet);
+  const dataUrl = `data:text/markdown;charset=utf-8,${encodeURIComponent(markdown)}`;
+  const downloadId = await ext.downloads.download({
+    url: dataUrl,
+    filename,
+    saveAs: false,
+    conflictAction: 'uniquify'
+  });
+  if (typeof downloadId === 'number') {
+    await ext.storageLocal.set({ [LAST_STUDIO_DOWNLOAD_KEY]: downloadId });
+  }
+  return { ok: true, downloadId, filename };
+}
+
+async function openStudioFolderInFinder() {
+  if (!ext.raw?.downloads) {
+    return { ok: false, error: 'Grant Downloads permission to open the Lexiweft Studio Finder folder.' };
+  }
+
+  const stored = await ext.storageLocal.get(LAST_STUDIO_DOWNLOAD_KEY);
+  const lastId = stored?.[LAST_STUDIO_DOWNLOAD_KEY];
+
+  if (typeof lastId === 'number' && ext.raw?.downloads?.search) {
+    try {
+      const found = await ext.downloads.search({ id: lastId });
+      if (Array.isArray(found) && found.length > 0 && found[0].exists !== false) {
+        ext.downloads.show(lastId);
+        return { ok: true, mode: 'show-file', downloadId: lastId };
+      }
+    } catch {
+      // Fall through to filename search
+    }
+  }
+
+  if (ext.raw?.downloads?.search) {
+    try {
+      const matches = await ext.downloads.search({
+        filenameRegex: 'Lexiweft Studio',
+        exists: true,
+        orderBy: ['-startTime'],
+        limit: 1
+      });
+      if (Array.isArray(matches) && matches.length > 0 && typeof matches[0].id === 'number') {
+        await ext.storageLocal.set({ [LAST_STUDIO_DOWNLOAD_KEY]: matches[0].id });
+        ext.downloads.show(matches[0].id);
+        return { ok: true, mode: 'show-file', downloadId: matches[0].id };
+      }
+    } catch {
+      // Fall through to exporting latest snippet or default folder
+    }
+  }
+
+  const snippets = await vaultStore.listSnippets('');
+  if (Array.isArray(snippets) && snippets.length > 0) {
+    const saved = await saveSnippetToStudioFolder(snippets[0]);
+    if (saved.ok && typeof saved.downloadId === 'number') {
+      ext.downloads.show(saved.downloadId);
+      return { ok: true, mode: 'exported-and-shown', downloadId: saved.downloadId, filename: saved.filename };
+    }
+  }
+
+  ext.downloads.showDefaultFolder();
+  return { ok: true, mode: 'default-folder' };
+}
 
 function pruneExpiredReaderJobs() {
   const now = Date.now();
@@ -432,7 +534,19 @@ if (ext.runtime.onMessage) {
 
         case 'SAVE_SNIPPET': {
           const saved = await vaultStore.saveSnippet(msg.payload || {});
-          return { ok: true, snippet: saved };
+          let fileExport = null;
+          if (msg.saveFile !== false && ext.raw?.downloads?.download) {
+            try {
+              fileExport = await saveSnippetToStudioFolder(saved);
+            } catch {
+              fileExport = { ok: false };
+            }
+          }
+          return { ok: true, snippet: saved, fileExport };
+        }
+
+        case 'OPEN_STUDIO_FOLDER': {
+          return openStudioFolderInFinder();
         }
 
         case 'LIST_SNIPPETS': {

@@ -176,12 +176,20 @@ els.cancelRetryBtn.addEventListener('click', () => {
 els.saveSnippetBtn.addEventListener('click', async () => {
   if (!currentJob || adaptedSectionsText.length === 0) return;
   els.saveSnippetBtn.textContent = 'Saving...';
+  if (ext.raw?.permissions?.request) {
+    try {
+      await ext.permissions.request({ permissions: ['downloads'] });
+    } catch {
+      // Optional permission; vault storage still succeeds without downloads access
+    }
+  }
   const originalText = (currentJob.blocks || [])
     .slice(0, 6)
     .map((b) => b.plainOriginalText || b.text)
     .join('\n\n');
   const res = await ext.runtime.sendMessage({
     type: 'SAVE_SNIPPET',
+    saveFile: true,
     payload: {
       title: currentJob.pageMeta?.title || 'Adapted Article',
       sourceUrl: currentJob.pageMeta?.url || '',
@@ -191,8 +199,12 @@ els.saveSnippetBtn.addEventListener('click', async () => {
       tags: ['web', 'new-tab']
     }
   });
-  els.saveSnippetBtn.textContent = res?.ok ? 'Saved' : 'Save Error';
-  setTimeout(() => { els.saveSnippetBtn.textContent = 'Save to Lexiweft Studio'; }, 1600);
+  if (res?.ok && res?.fileExport?.ok) {
+    els.saveSnippetBtn.textContent = 'Saved to Studio & Folder';
+  } else {
+    els.saveSnippetBtn.textContent = res?.ok ? 'Saved' : 'Save Error';
+  }
+  setTimeout(() => { els.saveSnippetBtn.textContent = 'Save to Lexiweft Studio'; }, 1800);
 });
 
 els.copyTextBtn.addEventListener('click', async () => {

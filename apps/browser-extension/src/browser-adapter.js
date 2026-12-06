@@ -37,7 +37,22 @@ export const ext = {
     get: (keys) => promisify(rawApi?.storage?.local?.get, rawApi?.storage?.local)(keys),
     set: (items) => promisify(rawApi?.storage?.local?.set, rawApi?.storage?.local)(items),
     remove: (keys) => promisify(rawApi?.storage?.local?.remove, rawApi?.storage?.local)(keys),
-    clear: () => promisify(rawApi?.storage?.local?.clear, rawApi?.storage?.local)()
+    clear: () => promisify(rawApi?.storage?.local?.clear, rawApi?.storage?.local)(),
+    onChanged: rawApi?.storage?.onChanged
+  },
+  downloads: {
+    download: (opts) => promisify(rawApi?.downloads?.download, rawApi?.downloads)(opts),
+    search: (q) => promisify(rawApi?.downloads?.search, rawApi?.downloads)(q),
+    show: (id) => {
+      if (rawApi?.downloads?.show) {
+        rawApi.downloads.show(id);
+      }
+    },
+    showDefaultFolder: () => {
+      if (rawApi?.downloads?.showDefaultFolder) {
+        rawApi.downloads.showDefaultFolder();
+      }
+    }
   },
   tabs: {
     query: (q) => promisify(rawApi?.tabs?.query, rawApi?.tabs)(q),

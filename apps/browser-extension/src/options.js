@@ -44,6 +44,7 @@ const els = {
   restoreOnOffToggle: document.getElementById('restoreOnOffToggle'),
   floatingPillToggle: document.getElementById('floatingPillToggle'),
   vaultSearchInput: document.getElementById('vaultSearchInput'),
+  openStudioFolderBtn: document.getElementById('openStudioFolderBtn'),
   exportJsonBtn: document.getElementById('exportJsonBtn'),
   exportMdBtn: document.getElementById('exportMdBtn'),
   importJsonInput: document.getElementById('importJsonInput'),
@@ -204,7 +205,7 @@ async function renderVault() {
   if (snippets.length === 0) {
     const empty = document.createElement('li');
     empty.className = 'small';
-    empty.textContent = 'No snippets saved yet. Use "Save Snippet" from any converted webpage or the PWA.';
+    empty.textContent = 'No snippets saved yet. Click "Save to Lexiweft Studio" in any converted reader tab or the PWA.';
     els.vaultList.appendChild(empty);
     return;
   }
@@ -378,6 +379,35 @@ els.uiProfileSelect.addEventListener('change', () => {
 els.vaultSearchInput.addEventListener('input', () => {
   renderVault();
 });
+
+els.openStudioFolderBtn.addEventListener('click', async () => {
+  if (ext.raw?.permissions?.request) {
+    try {
+      const granted = await ext.permissions.request({ permissions: ['downloads'] });
+      if (!granted) {
+        showBanner('Downloads permission is required to open the Lexiweft Studio Finder folder.', true);
+        return;
+      }
+    } catch {
+      // Proceed if browser manages downloads permission automatically
+    }
+  }
+  const res = await ext.runtime.sendMessage({ type: 'OPEN_STUDIO_FOLDER' });
+  if (res?.ok) {
+    const msg = res.mode === 'default-folder'
+      ? 'Opened your Downloads folder in Finder. Save a converted article first to create the "Lexiweft Studio" subfolder.'
+      : 'Opened the Lexiweft Studio folder in Finder.';
+    showBanner(msg);
+  } else {
+    showBanner(res?.error || 'Could not open the Lexiweft Studio folder.', true);
+  }
+});
+
+if (ext.storageLocal.onChanged) {
+  ext.storageLocal.onChanged.addListener(() => {
+    renderVault().catch(() => {});
+  });
+}
 
 function triggerDownload(filename, content, mime) {
   const blob = new Blob([content], { type: mime });

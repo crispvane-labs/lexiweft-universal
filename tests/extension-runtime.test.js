@@ -220,7 +220,10 @@ function createMv3Harness() {
     bgConnectListeners: [],
     commandListeners: [],
     tabUpdatedListeners: [],
-    tabActivatedListeners: []
+    tabActivatedListeners: [],
+    downloads: [],
+    shownDownloadIds: [],
+    defaultFolderShownCount: 0
   };
 
   const mockChrome = {
@@ -362,6 +365,30 @@ function createMv3Harness() {
     },
     commands: {
       onCommand: { addListener: (fn) => state.commandListeners.push(fn) }
+    },
+    downloads: {
+      download: (opts, cb) => {
+        const id = state.downloads.length + 101;
+        state.downloads.push({ id, ...opts, exists: true });
+        if (cb) cb(id);
+      },
+      search: (q, cb) => {
+        let res = state.downloads;
+        if (typeof q?.id === 'number') {
+          res = res.filter((d) => d.id === q.id);
+        }
+        if (q?.filenameRegex) {
+          const re = new RegExp(q.filenameRegex);
+          res = res.filter((d) => re.test(d.filename || ''));
+        }
+        if (cb) cb(res);
+      },
+      show: (id) => {
+        state.shownDownloadIds.push(id);
+      },
+      showDefaultFolder: () => {
+        state.defaultFolderShownCount += 1;
+      }
     }
   };
 
@@ -489,6 +516,9 @@ function createMv3Harness() {
     state.fetchCalls = [];
     state.fetchHandler = null;
     state.contentMessageListeners.clear();
+    state.downloads = [];
+    state.shownDownloadIds = [];
+    state.defaultFolderShownCount = 0;
   }
 
   return {
@@ -709,4 +739,34 @@ test('E2E 5: 1-Click WIPE_ALL_DATA clears storage, unregisters scripts, and revo
   assert.deepEqual(harness.state.storage, {});
   assert.equal(harness.state.registeredScripts.length, 0);
   assert.equal(harness.state.grantedOrigins.size, 0);
+});
+
+test('E2E 6: SAVE_SNIPPET writes Markdown to Lexiweft Studio folder and OPEN_STUDIO_FOLDER reveals it in Finder', async () => {
+  harness.reset();
+  const optionsHtml = fs.readFileSync(path.join(chromiumDist, 'src', 'options.html'), 'utf8');
+  assert.ok(optionsHtml.includes('id="openStudioFolderBtn"'), 'options.html must include Open Lexiweft Studio Folder button');
+
+  const saveRes = await harness.bgSendMessage({
+    type: 'SAVE_SNIPPET',
+    saveFile: true,
+    payload: {
+      title: 'Emergent odd response in active chiral films',
+      sourceUrl: 'https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/example',
+      originalText: 'Original abstract.',
+      adaptedText: 'Plain English summary of odd viscosity in chiral films.',
+      model: 'gemini-4-hydrogen',
+      tags: ['web', 'new-tab']
+    }
+  });
+
+  assert.equal(saveRes.ok, true);
+  assert.equal(saveRes.fileExport?.ok, true);
+  assert.match(saveRes.fileExport.filename, /^Lexiweft Studio\/\d{4}-\d{2}-\d{2}-emergent-odd-response-in-active-chiral-films\.md$/);
+  assert.equal(harness.state.downloads.length, 1);
+  assert.equal(harness.state.downloads[0].saveAs, false);
+
+  const openRes = await harness.bgSendMessage({ type: 'OPEN_STUDIO_FOLDER' });
+  assert.equal(openRes.ok, true);
+  assert.equal(openRes.mode, 'show-file');
+  assert.deepEqual(harness.state.shownDownloadIds, [saveRes.fileExport.downloadId]);
 });
