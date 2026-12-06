@@ -13,6 +13,7 @@ import { createExtensionStorageAdapter, createVaultStore } from '../core/snippet
 const SETTINGS_KEY = 'lexiweft_settings_v1';
 const LAST_STUDIO_DOWNLOAD_KEY = 'lexiweft_last_studio_download_id';
 const STUDIO_FOLDER_NAME = 'Lexiweft Studio';
+const FINDER_NATIVE_HOST = 'app.lexiweft.studio_finder';
 const AUTORUN_SCRIPT_ID = 'lexiweft-autorun';
 const READER_JOB_TTL_MS = 10 * 60 * 1000;
 const pendingReaderJobs = new Map();
@@ -68,9 +69,26 @@ async function saveSnippetToStudioFolder(snippet) {
   return { ok: true, downloadId, filename };
 }
 
-async function openStudioFolderInFinder() {
+async function openStudioFolderInFinder(folderName = 'Documents') {
+  if (ext.raw?.runtime?.sendNativeMessage) {
+    try {
+      const nativeRes = await ext.runtime.sendNativeMessage(FINDER_NATIVE_HOST, {
+        action: 'open_studio_folder',
+        folderName: String(folderName || 'Documents')
+      });
+      if (nativeRes?.ok) {
+        return { ok: true, mode: 'native-finder', opened: nativeRes.opened || STUDIO_FOLDER_NAME };
+      }
+    } catch {
+      // Optional native Finder bridge not installed; fall back to chrome.downloads Finder reveal
+    }
+  }
+
   if (!ext.raw?.downloads) {
-    return { ok: false, error: 'Grant Downloads permission to open the Lexiweft Studio Finder folder.' };
+    return {
+      ok: false,
+      error: 'Grant Downloads (or install the optional macOS Finder bridge) to open Lexiweft Studio directly in Finder.'
+    };
   }
 
   const stored = await ext.storageLocal.get(LAST_STUDIO_DOWNLOAD_KEY);
@@ -546,7 +564,7 @@ if (ext.runtime.onMessage) {
         }
 
         case 'OPEN_STUDIO_FOLDER': {
-          return openStudioFolderInFinder();
+          return openStudioFolderInFinder(msg.folderName);
         }
 
         case 'LIST_SNIPPETS': {

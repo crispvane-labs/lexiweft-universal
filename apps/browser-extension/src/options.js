@@ -413,40 +413,31 @@ els.chooseStudioFolderBtn.addEventListener('click', async () => {
 
 els.openStudioFolderBtn.addEventListener('click', async () => {
   const existing = await loadSavedStudioDirHandle().catch(() => null);
-  if (existing && supportsDirectoryPicker()) {
-    const studioSub = await existing.getDirectoryHandle('Lexiweft Studio', { create: true }).catch(() => existing);
-    try {
-      await globalThis.showDirectoryPicker({
-        id: 'lexiweft-studio-browse',
-        mode: 'read',
-        startIn: studioSub || existing
-      });
-    } catch {
-      // User dismissed the Finder folder sheet after viewing files
-    }
-    showBanner(`Viewing ${describeStudioFolder(existing)} in Finder sheet.`);
-    return;
-  }
+  const folderName = existing?.name || 'Documents';
 
   if (ext.raw?.permissions?.request) {
     try {
-      const granted = await ext.permissions.request({ permissions: ['downloads'] });
-      if (!granted) {
-        showBanner('Downloads permission is required to open the Lexiweft Studio Finder folder.', true);
-        return;
-      }
+      await ext.permissions.request({ permissions: ['nativeMessaging'] });
     } catch {
-      // Proceed if browser manages downloads permission automatically
+      // Optional nativeMessaging not supported on all browsers
+    }
+    try {
+      await ext.permissions.request({ permissions: ['downloads'] });
+    } catch {
+      // Optional downloads permission
     }
   }
-  const res = await ext.runtime.sendMessage({ type: 'OPEN_STUDIO_FOLDER' });
+
+  const res = await ext.runtime.sendMessage({ type: 'OPEN_STUDIO_FOLDER', folderName });
   if (res?.ok) {
-    const msg = res.mode === 'default-folder'
-      ? 'Opened your Downloads folder in Finder. Click "Switch Save Location" to save inside Documents / Lexiweft Studio.'
-      : 'Opened the Lexiweft Studio folder in Finder.';
+    const msg = res.mode === 'native-finder'
+      ? `Opened ${describeStudioFolder(existing)} directly in Finder.`
+      : res.mode === 'default-folder'
+        ? 'Opened Downloads in Finder. Save a converted article or install the macOS Finder bridge to open Documents / Lexiweft Studio directly.'
+        : 'Opened the Lexiweft Studio folder directly in Finder.';
     showBanner(msg);
   } else {
-    showBanner(res?.error || 'Could not open the Lexiweft Studio folder.', true);
+    showBanner(res?.error || 'Could not open the Lexiweft Studio folder in Finder.', true);
   }
 });
 

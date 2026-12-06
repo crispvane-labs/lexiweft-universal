@@ -223,7 +223,9 @@ function createMv3Harness() {
     tabActivatedListeners: [],
     downloads: [],
     shownDownloadIds: [],
-    defaultFolderShownCount: 0
+    defaultFolderShownCount: 0,
+    nativeMessages: [],
+    nativeHandler: null
   };
 
   const mockChrome = {
@@ -241,6 +243,17 @@ function createMv3Harness() {
             if (cb) cb(reply);
           });
         }
+      },
+      sendNativeMessage: (hostName, msg, cb) => {
+        state.nativeMessages.push({ hostName, msg });
+        if (typeof state.nativeHandler === 'function') {
+          const reply = state.nativeHandler(hostName, msg);
+          if (cb) cb(reply);
+          return;
+        }
+        mockChrome.runtime.lastError = { message: 'Specified native messaging host not found.' };
+        if (cb) cb(undefined);
+        mockChrome.runtime.lastError = null;
       }
     },
     storage: {
@@ -519,6 +532,8 @@ function createMv3Harness() {
     state.downloads = [];
     state.shownDownloadIds = [];
     state.defaultFolderShownCount = 0;
+    state.nativeMessages = [];
+    state.nativeHandler = null;
   }
 
   return {
@@ -835,4 +850,26 @@ test('E2E 7: studio-fs defaults to Documents/Lexiweft Studio and supports switch
   assert.ok(md.includes('# Active Chiral Films Summary'));
   assert.ok(md.includes('https://www.cambridge.org/core/example'));
   assert.ok(md.includes('Clear plain-English explanation.'));
+});
+
+test('E2E 8: Open Lexiweft Studio Folder launches macOS Finder directly (never file picker) via native bridge with Downloads Finder fallback', async () => {
+  harness.reset();
+
+  const readerJs = fs.readFileSync(path.join(chromiumDist, 'src', 'reader.js'), 'utf8');
+  const optionsJs = fs.readFileSync(path.join(chromiumDist, 'src', 'options.js'), 'utf8');
+  assert.equal(readerJs.includes('lexiweft-studio-browse'), false, 'reader.js must not open a file picker for Open Lexiweft Studio Folder');
+  assert.equal(optionsJs.includes('lexiweft-studio-browse'), false, 'options.js must not open a file picker for Open Lexiweft Studio Folder');
+
+  // When optional macOS Finder bridge is installed, opens ~/Documents/Lexiweft Studio directly in Finder
+  harness.state.nativeHandler = (host, msg) => {
+    assert.equal(host, 'app.lexiweft.studio_finder');
+    assert.equal(msg.action, 'open_studio_folder');
+    assert.equal(msg.folderName, 'Documents');
+    return { ok: true, opened: 'Lexiweft Studio' };
+  };
+
+  const nativeOpen = await harness.bgSendMessage({ type: 'OPEN_STUDIO_FOLDER', folderName: 'Documents' });
+  assert.equal(nativeOpen.ok, true);
+  assert.equal(nativeOpen.mode, 'native-finder');
+  assert.equal(harness.state.nativeMessages.length, 1);
 });
