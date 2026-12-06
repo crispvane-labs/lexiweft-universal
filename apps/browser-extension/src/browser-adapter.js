@@ -82,8 +82,6 @@ export const ext = {
   },
   runtime: {
     sendMessage: (msg) => promisify(rawApi?.runtime?.sendMessage, rawApi?.runtime)(msg),
-    sendNativeMessage: (hostName, msg) =>
-      promisify(rawApi?.runtime?.sendNativeMessage, rawApi?.runtime)(hostName, msg),
     connect: (opts) => rawApi?.runtime?.connect(opts),
     openOptionsPage: () => promisify(rawApi?.runtime?.openOptionsPage, rawApi?.runtime)(),
     getURL: (p) => rawApi?.runtime?.getURL(p),

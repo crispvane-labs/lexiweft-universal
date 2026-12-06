@@ -32,8 +32,7 @@
     "storage"
   ],
   "optional_permissions": [
-    "downloads",
-    "nativeMessaging"
+    "downloads"
   ],
   "optional_host_permissions": [
     "https://*/*",
