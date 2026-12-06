@@ -1,18 +1,30 @@
 /**
  * Lexiweft — Adaptive Reader for Gemini™ (Zero-PII)
  * Lexiweft MV3 Background Service Worker / Event Page
+ * Non-destructive flow: copies active webpage URL + read-only prose snapshot,
+ * never mutates the source page, and opens the cloud-converted reader as the last tab.
  */
 import { ext } from './browser-adapter.js';
 import { DEFAULT_SETTINGS, FREE_GEMINI_MODEL_CHAIN } from '../core/defaults.js';
 import { evaluateSiteAccess, normalizeRulePattern, patternToOriginPermissions, validateWhitelistCandidate } from '../core/site-rules.js';
-import { adaptBlocks, detectBuiltInAiAvailability, testGeminiFreeConnection } from '../core/ai-client.js';
+import { detectBuiltInAiAvailability, testGeminiFreeConnection } from '../core/ai-client.js';
 import { createExtensionStorageAdapter, createVaultStore } from '../core/snippet-vault.js';
 
 const SETTINGS_KEY = 'lexiweft_settings_v1';
 const AUTORUN_SCRIPT_ID = 'lexiweft-autorun';
-const activeTabAbortControllers = new Map();
+const READER_JOB_TTL_MS = 10 * 60 * 1000;
+const pendingReaderJobs = new Map();
 
 const vaultStore = createVaultStore(createExtensionStorageAdapter(ext.storageLocal));
+
+function pruneExpiredReaderJobs() {
+  const now = Date.now();
+  for (const [id, entry] of pendingReaderJobs.entries()) {
+    if (!entry || now - entry.createdAt > READER_JOB_TTL_MS) {
+      pendingReaderJobs.delete(id);
+    }
+  }
+}
 
 async function loadSettings() {
   const res = await ext.storageLocal.get(SETTINGS_KEY);
@@ -146,29 +158,63 @@ async function ensureContentScript(tabId) {
   return ext.tabs.sendMessage(tabId, { type: 'PING' });
 }
 
-async function broadcastRestoreAll() {
-  try {
-    const tabs = await ext.tabs.query({});
-    for (const tab of tabs) {
-      if (tab.id) {
-        ext.tabs.sendMessage(tab.id, { type: 'RESTORE_ORIGINAL' }).catch(() => {});
-      }
-    }
-  } catch {
-    // Ignore if tabs cannot be queried
-  }
-}
-
 async function toggleGlobalPower() {
   const current = await loadSettings();
-  const next = await saveSettings({ enabled: !current.enabled });
-  if (!next.enabled && next.restoreAllOnPowerOff) {
-    await broadcastRestoreAll();
-  }
-  return next;
+  return saveSettings({ enabled: !current.enabled });
 }
 
-async function triggerConvertOrRestore(tab) {
+async function openConvertedReaderTab(snapshot, settings) {
+  const sourceUrl = snapshot?.pageMeta?.url || '';
+  const access = evaluateSiteAccess(sourceUrl, settings);
+  if (!access.allowed) {
+    return {
+      ok: false,
+      blocked: access.decision === 'HARD_BLOCK',
+      decision: access.decision,
+      error: access.safety?.reason || 'Extension is turned off or this site is blocked.'
+    };
+  }
+
+  pruneExpiredReaderJobs();
+  const jobId = `job-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  pendingReaderJobs.set(jobId, {
+    createdAt: Date.now(),
+    job: {
+      pageMeta: snapshot.pageMeta,
+      blocks: snapshot.blocks,
+      chunks: snapshot.chunks
+    }
+  });
+
+  let lastIndex;
+  try {
+    const windowTabs = await ext.tabs.query({ currentWindow: true });
+    if (Array.isArray(windowTabs)) {
+      lastIndex = windowTabs.length;
+    }
+  } catch {
+    lastIndex = undefined;
+  }
+
+  const readerUrl = ext.runtime.getURL(`src/reader.html?job=${encodeURIComponent(jobId)}`);
+  const createOpts = { url: readerUrl, active: true };
+  if (typeof lastIndex === 'number') {
+    createOpts.index = lastIndex;
+  }
+  const createdTab = await ext.tabs.create(createOpts);
+
+  return {
+    ok: true,
+    action: 'opened-reader-tab',
+    jobId,
+    sourceUrl,
+    tabId: createdTab?.id || null,
+    tabIndex: typeof lastIndex === 'number' ? lastIndex : null,
+    blockCount: Array.isArray(snapshot.blocks) ? snapshot.blocks.length : 0
+  };
+}
+
+async function triggerConvertToNewTab(tab) {
   if (!tab?.id || !tab?.url) {
     return { ok: false, error: 'No active webpage tab found.' };
   }
@@ -188,7 +234,7 @@ async function triggerConvertOrRestore(tab) {
   try {
     status = await ensureContentScript(tab.id);
   } catch (err) {
-    return { ok: false, error: `Cannot access this page: ${err?.message || 'Restricted tab'}` };
+    return { ok: false, error: `Cannot read this page: ${err?.message || 'Restricted tab'}` };
   }
 
   if (status?.domSafety?.blocked) {
@@ -200,17 +246,21 @@ async function triggerConvertOrRestore(tab) {
     };
   }
 
-  if (status?.converted) {
-    await ext.tabs.sendMessage(tab.id, { type: 'RESTORE_ORIGINAL' });
-    return { ok: true, action: 'restored' };
-  }
-
-  const res = await ext.tabs.sendMessage(tab.id, {
-    type: 'START_CONVERT',
-    uiProfile: settings.uiProfile,
+  const snapshot = await ext.tabs.sendMessage(tab.id, {
+    type: 'EXTRACT_PAGE_SNAPSHOT',
     maxBlocksPerPass: settings.maxBlocksPerPass
   });
-  return res || { ok: true, action: 'started' };
+
+  if (!snapshot?.ok) {
+    return {
+      ok: false,
+      blocked: Boolean(snapshot?.blocked),
+      decision: snapshot?.blocked ? 'HARD_BLOCK' : 'EXTRACT_FAILED',
+      error: snapshot?.error || 'Could not extract readable prose from this tab.'
+    };
+  }
+
+  return openConvertedReaderTab(snapshot, settings);
 }
 
 if (ext.runtime.onInstalled) {
@@ -255,114 +305,9 @@ if (ext.commands.onCommand) {
     if (command === 'convert-or-restore') {
       const tabs = await ext.tabs.query({ active: true, currentWindow: true });
       if (tabs && tabs[0]) {
-        await triggerConvertOrRestore(tabs[0]);
+        await triggerConvertToNewTab(tabs[0]);
       }
     }
-  });
-}
-
-if (ext.runtime.onConnect) {
-  ext.runtime.onConnect.addListener((port) => {
-    if (port.name !== 'lexiweft-convert') return;
-
-    const tabId = port.sender?.tab?.id || 0;
-    const controller = new AbortController();
-    if (tabId) {
-      const prev = activeTabAbortControllers.get(tabId);
-      if (prev) prev.abort();
-      activeTabAbortControllers.set(tabId, controller);
-    }
-
-    port.onDisconnect.addListener(() => {
-      controller.abort();
-      if (tabId && activeTabAbortControllers.get(tabId) === controller) {
-        activeTabAbortControllers.delete(tabId);
-      }
-    });
-
-    port.onMessage.addListener(async (msg) => {
-      if (msg?.type === 'ABORT') {
-        controller.abort();
-        return;
-      }
-      if (msg?.type !== 'CONVERT_CHUNKS') return;
-
-      try {
-        const settings = await loadSettings();
-        const pageMeta = msg.pageMeta || {};
-        const chunks = Array.isArray(msg.chunks) ? msg.chunks : [];
-
-        const access = evaluateSiteAccess(pageMeta.url || port.sender?.tab?.url || '', settings);
-        if (!access.allowed) {
-          port.postMessage({
-            type: 'CONVERT_ERROR',
-            error: access.safety?.reason || 'Extension disabled or site restricted.'
-          });
-          return;
-        }
-
-        let lastModel = 'local';
-        let summaryBullets = [];
-
-        for (let i = 0; i < chunks.length; i += 1) {
-          if (controller.signal.aborted) break;
-          port.postMessage({
-            type: 'CONVERT_PROGRESS',
-            chunkIndex: i,
-            totalChunks: chunks.length,
-            status: `Adapting section ${i + 1} of ${chunks.length}...`
-          });
-
-          const result = await adaptBlocks({
-            blocks: chunks[i],
-            settings,
-            pageMeta,
-            signal: controller.signal,
-            onStatus: (st) => {
-              try {
-                port.postMessage({
-                  type: 'CONVERT_PROGRESS',
-                  chunkIndex: i,
-                  totalChunks: chunks.length,
-                  status: `Using ${st.model} (${i + 1}/${chunks.length})...`
-                });
-              } catch {
-                // Port disconnected
-              }
-            }
-          });
-
-          lastModel = result.model || lastModel;
-          if (summaryBullets.length === 0 && result.summaryBullets?.length > 0) {
-            summaryBullets = result.summaryBullets;
-          }
-
-          port.postMessage({
-            type: 'CHUNK_RESULT',
-            chunkIndex: i,
-            totalChunks: chunks.length,
-            model: lastModel,
-            summaryBullets,
-            adaptedEntries: Array.from(result.adaptedMap.entries())
-          });
-        }
-
-        port.postMessage({
-          type: 'CONVERT_DONE',
-          model: lastModel,
-          summaryBullets
-        });
-      } catch (err) {
-        try {
-          port.postMessage({
-            type: 'CONVERT_ERROR',
-            error: err?.message || 'Adaptation failed.'
-          });
-        } catch {
-          // Port already closed
-        }
-      }
-    });
   });
 }
 
@@ -417,15 +362,23 @@ if (ext.runtime.onMessage) {
 
         case 'TRIGGER_CONVERT_ACTIVE': {
           const tabs = await ext.tabs.query({ active: true, currentWindow: true });
-          return triggerConvertOrRestore(tabs?.[0]);
+          return triggerConvertToNewTab(tabs?.[0]);
         }
 
-        case 'TRIGGER_RESTORE_ACTIVE': {
-          const tabs = await ext.tabs.query({ active: true, currentWindow: true });
-          if (tabs?.[0]?.id) {
-            await ext.tabs.sendMessage(tabs[0].id, { type: 'RESTORE_ORIGINAL' }).catch(() => {});
+        case 'OPEN_READER_FROM_SNAPSHOT': {
+          if (!msg.snapshot?.ok) {
+            return { ok: false, error: 'Missing readable page snapshot.' };
           }
-          return { ok: true };
+          return openConvertedReaderTab(msg.snapshot, settings);
+        }
+
+        case 'GET_READER_JOB': {
+          pruneExpiredReaderJobs();
+          const entry = pendingReaderJobs.get(msg.jobId);
+          if (!entry) {
+            return { ok: false, error: 'Reader job not found or expired.' };
+          }
+          return { ok: true, job: entry.job, settings };
         }
 
         case 'SHOULD_AUTO_RUN': {
@@ -455,9 +408,6 @@ if (ext.runtime.onMessage) {
           const nextBlacklist = Array.from(new Set([...settings.blacklist, normalized]));
           const nextWhitelist = settings.whitelist.filter((w) => normalizeRulePattern(w) !== normalized);
           const next = await saveSettings({ whitelist: nextWhitelist, blacklist: nextBlacklist });
-          if (sender?.tab?.id) {
-            ext.tabs.sendMessage(sender.tab.id, { type: 'RESTORE_ORIGINAL' }).catch(() => {});
-          }
           return { ok: true, settings: next, added: normalized };
         }
 
@@ -470,9 +420,6 @@ if (ext.runtime.onMessage) {
           const nextBlacklist = Array.from(new Set([...settings.blacklist, normalized]));
           const nextWhitelist = settings.whitelist.filter((w) => normalizeRulePattern(w) !== normalized);
           const next = await saveSettings({ whitelist: nextWhitelist, blacklist: nextBlacklist });
-          if (tab.id) {
-            await ext.tabs.sendMessage(tab.id, { type: 'RESTORE_ORIGINAL' }).catch(() => {});
-          }
           return { ok: true, settings: next, added: normalized };
         }
 
@@ -512,7 +459,7 @@ if (ext.runtime.onMessage) {
         }
 
         case 'WIPE_ALL_DATA': {
-          await broadcastRestoreAll();
+          pendingReaderJobs.clear();
           await vaultStore.wipeAll();
           await ext.storageLocal.clear();
           try {

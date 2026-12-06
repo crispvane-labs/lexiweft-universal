@@ -20,9 +20,9 @@ All core business logic lives in `core/` as pure, dependency-free ECMAScript mod
 - `core/platform-profiles.js`: Ergonomic display tokens across Desktop, Touch, Foldable Dual-Pane, E-Ink Monochrome (`0ms` transitions), Apple visionOS / Android XR Headsets, Smart Glasses Glance Mode, and Handheld Gamepad layouts.
 
 ### 2. Manifest V3 & Native Container Execution Lifecycle
-- **On-Demand (`activeTab`):** Clicking Convert injects `src/content.bundle.js` into the active tab only after `evaluateSiteAccess()` passes.
-- **Auto-Run on Whitelisted Sites:** When enabled, `background.js` registers a dynamic script strictly for explicitly granted whitelisted origins via `scripting.registerContentScripts`, and unregisters immediately when disabled or toggled OFF.
-- **Streaming Port (`lexiweft-convert`):** Keeps MV3 service workers active cleanly across long academic articles and supports instant `AbortController` cancellation on Restore or Master Power Off.
+- **Non-Destructive New-Tab Cloud Flow (`activeTab`):** Clicking **Convert in New Tab** (or `Alt+Shift+L`) copies the active tab's website address, performs a strictly read-only prose + safety snapshot (`EXTRACT_PAGE_SNAPSHOT` — zero DOM mutations on the source webpage), stores the volatile job briefly in RAM (`pendingReaderJobs`), and opens `src/reader.html?job=<id>` **as the last tab** (`index: windowTabs.length`) in the current browser window.
+- **Cloud Conversion in Dedicated Reader Tab:** `src/reader.js` runs free-tier cloud conversion directly against `https://generativelanguage.googleapis.com` (`x-goog-api-key` header only, per-request `35s` timeout, malformed-JSON fallback, and working `AbortController` Cancel), streaming safe `textContent`-only DOM nodes into the new tab while leaving the original webpage (and all AdSense/Google Ads/YouTube/form elements) 100% untouched.
+- **Auto-Run on Whitelisted Sites:** When enabled, `background.js` registers the read-only extractor strictly for explicitly granted whitelisted origins via `scripting.registerContentScripts`, opening a new converted tab at the end of the window without modifying the source page.
 - **Multi-Platform Targets (6 Targets):**
   1. **Chromium MV3** (`dist/lexiweft-chromium-0.1.0.zip` — Chrome, Edge, Brave, Arc, ChromeOS, GoogleBook).
   2. **Firefox MV3** (`dist/lexiweft-firefox-0.1.0.zip` — Desktop & Firefox for Android, `gecko.id: "lexiweft-reader@example.org"`, `data_collection_permissions.required: ["none"]`).

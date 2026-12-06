@@ -140,7 +140,7 @@ def build_extension_target(target_name: str, manifest_filename: str, zip_filenam
     bundle_path = src_dest / "content.bundle.js"
     build_content_bundle(bundle_path)
 
-    for js_file in [bundle_path, src_dest / "background.js", src_dest / "popup.js", src_dest / "options.js"]:
+    for js_file in [bundle_path, src_dest / "background.js", src_dest / "popup.js", src_dest / "options.js", src_dest / "reader.js"]:
         subprocess.run(["node", "--check", str(js_file)], check=True)
 
     zip_path = DIST_DIR / zip_filename
@@ -300,6 +300,16 @@ def build_cws_attributed_target(attribution_json: Path, store_out_dir: Path = DI
             f'Developer: {safe_name} · <a href="mailto:{safe_email}">{safe_email}</a>',
         )
         options_html.write_text(txt, encoding="utf-8")
+
+    reader_html = src_dir / "reader.html"
+    if reader_html.exists():
+        txt = reader_html.read_text(encoding="utf-8")
+        txt = txt.replace("<!-- Lexiweft — Adaptive Reader for Gemini™ (Zero-PII) -->", html_header, 1)
+        txt = txt.replace(
+            "Maintainer: Lexiweft Universal Contributors",
+            f'Developer: {safe_name} · <a href="mailto:{safe_email}">{safe_email}</a>',
+        )
+        reader_html.write_text(txt, encoding="utf-8")
 
     validate_manifest(attr_dir / "manifest.json", "chromium")
     for js_file in sorted(attr_dir.rglob("*.js")):

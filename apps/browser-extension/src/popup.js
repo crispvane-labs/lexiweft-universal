@@ -73,23 +73,22 @@ function renderState(state) {
     blacklistBtn.disabled = false;
   } else {
     statusBadge.textContent = 'READY';
-    statusDetail.textContent = 'Click Convert This Page to adapt prose to your profile.';
+    statusDetail.textContent = 'Copies this page URL, converts in the cloud, and opens the result as the last tab.';
     convertBtn.disabled = false;
     whitelistBtn.disabled = false;
     blacklistBtn.disabled = false;
   }
 
-  const isConverted = Boolean(tabStatus?.converted);
-  convertBtn.textContent = isConverted ? 'Restore Original Page' : 'Convert This Page';
+  convertBtn.textContent = 'Convert in New Tab';
   autoRunState.textContent = `Auto-Run: ${settings.autoRunWhitelisted ? 'ON' : 'OFF'}`;
 
   const engineLabel = settings.engineMode === 'local-only'
     ? `Local (${nano?.available ? 'Nano Ready' : 'Unavailable'})`
-    : settings.engineMode === 'cloud-free'
-      ? 'Free Gemini API'
-      : nano?.available
+    : settings.engineMode === 'auto'
+      ? nano?.available
         ? 'Auto (Nano Ready)'
-        : 'Auto (Free Gemini API)';
+        : 'Auto (Free Gemini Cloud)'
+      : 'Free Gemini Cloud';
   engineState.textContent = engineLabel;
 }
 
@@ -110,21 +109,26 @@ powerSwitch.addEventListener('change', async () => {
 
 convertBtn.addEventListener('click', async () => {
   if (!currentState) return;
-  const { settings } = currentState;
+  const { settings, tab } = currentState;
 
-  if (settings.engineMode === 'cloud-free' && (!settings.cloudConsentAccepted || !settings.geminiApiKey)) {
+  if (settings.engineMode !== 'local-only' && (!settings.cloudConsentAccepted || !settings.geminiApiKey)) {
     actionFeedback.textContent = 'Configure free Gemini API key & consent in Settings first.';
     ext.runtime.openOptionsPage();
     return;
   }
 
   convertBtn.disabled = true;
-  actionFeedback.textContent = currentState.tabStatus?.converted ? 'Restoring original...' : 'Adapting webpage...';
+  actionFeedback.textContent = 'Copying URL & opening cloud-converted tab...';
+
+  if (tab?.url && navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(tab.url).catch(() => {});
+  }
+
   const res = await ext.runtime.sendMessage({ type: 'TRIGGER_CONVERT_ACTIVE' });
   if (!res?.ok) {
     actionFeedback.textContent = res?.error || 'Could not convert this tab.';
   } else {
-    actionFeedback.textContent = res.action === 'restored' ? 'Original text restored.' : 'Adaptation running in page.';
+    actionFeedback.textContent = 'Opened converted webpage as the last tab.';
   }
   await loadPopup();
 });

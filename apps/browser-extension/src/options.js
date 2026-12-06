@@ -169,7 +169,7 @@ function renderSettingsToForm(settings) {
   els.readerProfileInput.value = currentSettings.readerProfile || '';
   els.customInstructionsInput.value = currentSettings.customInstructions || '';
   els.autoRunToggle.checked = Boolean(currentSettings.autoRunWhitelisted);
-  els.engineModeSelect.value = currentSettings.engineMode || 'auto';
+  els.engineModeSelect.value = currentSettings.engineMode || 'cloud-free';
   els.cloudConsentCheck.checked = Boolean(currentSettings.cloudConsentAccepted);
   els.apiKeyInput.value = currentSettings.geminiApiKey || '';
   els.preferredModelSelect.value = FREE_GEMINI_MODEL_CHAIN.includes(currentSettings.preferredModel)

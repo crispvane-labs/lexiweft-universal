@@ -285,7 +285,13 @@ function createMv3Harness() {
         if (cb) cb(found);
       },
       create: (opts, cb) => {
-        const created = { id: state.tabs.length + 10, url: opts?.url || 'about:blank', title: '' };
+        const created = {
+          id: state.tabs.length + 10,
+          url: opts?.url || 'about:blank',
+          title: '',
+          index: typeof opts?.index === 'number' ? opts.index : state.tabs.length,
+          active: Boolean(opts?.active)
+        };
         state.tabs.push(created);
         if (cb) cb(created);
       },
@@ -560,10 +566,14 @@ test('E2E 2: Live DOM password input triggers Layer 4 Hard Safety Block even on 
   assert.equal(p.getAttribute('data-lexiweft-adapted'), null);
 });
 
-test('E2E 3: Full Port-streamed academic conversion preserves links/ads/math and Master Off restores DOM', async () => {
+test('E2E 3: Non-destructive conversion leaves source DOM untouched, copies URL, opens reader as last tab, and converts in cloud', async () => {
   harness.reset();
   const paperUrl = 'https://arxiv.org/html/2501.04192v1';
-  harness.state.tabs = [{ id: 1, title: 'ArXiv Calibration Study', url: paperUrl }];
+  harness.state.tabs = [
+    { id: 1, title: 'ArXiv Calibration Study', url: paperUrl },
+    { id: 2, title: 'Second Open Tab', url: 'https://example.org/two' },
+    { id: 3, title: 'Third Open Tab', url: 'https://example.org/three' }
+  ];
   harness.state.activeTabId = 1;
 
   await harness.bgSendMessage({
@@ -577,32 +587,6 @@ test('E2E 3: Full Port-streamed academic conversion preserves links/ads/math and
       readerProfile: 'Year 12 plain English for a Library and Information Services student.',
       customInstructions: 'Preserve inline citation links.'
     }
-  });
-
-  harness.state.fetchHandler = async () => ({
-    status: 200,
-    ok: true,
-    json: async () => ({
-      candidates: [
-        {
-          content: {
-            parts: [
-              {
-                text: JSON.stringify({
-                  blocks: [
-                    {
-                      id: 'b0',
-                      text: 'Simple plain summary linking to [[LINK_0]]the longitudinal benchmark[[/LINK_0]] [12].'
-                    }
-                  ],
-                  summaryBullets: ['Calibration weakens under data shift.']
-                })
-              }
-            ]
-          }
-        }
-      ]
-    })
   });
 
   const doc = createFakeDom('ArXiv Calibration Study');
@@ -633,41 +617,36 @@ test('E2E 3: Full Port-streamed academic conversion preserves links/ads/math and
 
   harness.mountContentBundleOnTab(1, doc, paperUrl);
 
-  const started = await harness.bgSendMessage({ type: 'TRIGGER_CONVERT_ACTIVE' });
-  assert.equal(started.ok, true);
-  assert.equal(started.action, 'started');
+  const opened = await harness.bgSendMessage({ type: 'TRIGGER_CONVERT_ACTIVE' });
+  assert.equal(opened.ok, true);
+  assert.equal(opened.action, 'opened-reader-tab');
+  assert.equal(opened.sourceUrl, paperUrl);
+  assert.equal(opened.tabIndex, 3, 'New reader tab must open as the very last tab (index === prior tab count)');
+  assert.ok(opened.jobId);
 
-  // Allow Port microtasks & async fetch loop to complete
-  await new Promise((r) => setTimeout(r, 40));
+  const createdTab = harness.state.tabs[harness.state.tabs.length - 1];
+  assert.equal(createdTab.index, 3);
+  assert.ok(createdTab.url.startsWith('chrome-extension://lexiweft-test/src/reader.html?job='));
 
-  assert.equal(harness.state.fetchCalls.length, 1);
-  assert.equal(harness.state.fetchCalls[0].url.includes('test-free-key-xyz'), false);
-  assert.equal(harness.state.fetchCalls[0].init.headers['x-goog-api-key'], 'test-free-key-xyz');
-
-  assert.equal(proseP.getAttribute('data-lexiweft-adapted'), 'true');
-  assert.ok(proseP.textContent.includes('Simple plain summary linking to the longitudinal benchmark [12].'));
-  const rebuiltLink = proseP.querySelector('a');
-  assert.equal(rebuiltLink.getAttribute('href'), 'https://arxiv.org/abs/2501.04192');
-  assert.equal(rebuiltLink.getAttribute('rel'), 'noopener noreferrer');
-
-  // AdSense and KaTeX must remain 100% untouched
+  // Source webpage DOM must remain 100% unmodified (zero replacement, zero floating pill)
+  assert.equal(proseP.getAttribute('data-lexiweft-adapted'), null);
+  assert.ok(proseP.textContent.includes('Empirical parameterizations exhibit heteroscedastic variance'));
   assert.equal(adText.getAttribute('data-lexiweft-adapted'), null);
-  assert.ok(adText.textContent.includes('Sponsored advertisement copy'));
   assert.equal(mathText.getAttribute('data-lexiweft-adapted'), null);
-  assert.ok(mathText.textContent.includes('E = mc^2'));
+  assert.equal(doc.querySelector('[data-lexiweft-ui="true"]'), null);
 
-  // Shadow DOM floating pill mounted cleanly
-  const pill = doc.querySelector('[data-lexiweft-ui="true"]');
-  assert.ok(pill);
-  assert.ok(pill.shadowRoot);
+  // Reader tab retrieves volatile job snapshot with exact website address and chunks
+  const jobRes = await harness.bgSendMessage({ type: 'GET_READER_JOB', jobId: opened.jobId });
+  assert.equal(jobRes.ok, true);
+  assert.equal(jobRes.job.pageMeta.url, paperUrl);
+  assert.equal(jobRes.job.blocks.length, 1);
+  assert.equal(jobRes.job.chunks.length, 1);
+  assert.equal(jobRes.job.blocks[0].linkMap[0].href, 'https://arxiv.org/abs/2501.04192');
 
-  // Turning Master Power OFF restores exact original prose and removes pill
+  // Master Power OFF updates badge cleanly without touching source DOM
   const offRes = await harness.bgSendMessage({ type: 'TOGGLE_POWER' });
   assert.equal(offRes.settings.enabled, false);
   assert.equal(harness.state.badgeByTab.get(1)?.text, 'OFF');
-  assert.equal(proseP.getAttribute('data-lexiweft-adapted'), null);
-  assert.ok(proseP.textContent.includes('Empirical parameterizations exhibit heteroscedastic variance'));
-  assert.equal(doc.querySelector('[data-lexiweft-ui="true"]'), null);
 });
 
 test('E2E 4: Whitelist Auto-Run registers dynamic content scripts and Blacklist overrides Whitelist', async () => {

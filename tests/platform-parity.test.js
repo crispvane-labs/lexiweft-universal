@@ -977,7 +977,7 @@ test('Dual-target Chrome Web Store attribution builder (--only-store-attribution
           'import json, sys, zipfile',
           'zf = zipfile.ZipFile(sys.argv[1])',
           'out = {"manifest": json.loads(zf.read("manifest.json")), "files": {}, "stale_zero_pii": []}',
-          'for n in ["LICENSE", "src/popup.js", "src/content.bundle.js", "core/safety-guard.js", "src/popup.css", "src/popup.html", "src/options.html"]:',
+          'for n in ["LICENSE", "src/popup.js", "src/reader.js", "src/content.bundle.js", "core/safety-guard.js", "src/popup.css", "src/reader.css", "src/popup.html", "src/options.html", "src/reader.html"]:',
           '    out["files"][n] = zf.read(n).decode("utf-8")',
           'for n in zf.namelist():',
           '    if n.endswith((".js", ".css", ".html")) and "(Zero-PII" in zf.read(n).decode("utf-8", "ignore"):',
@@ -997,10 +997,10 @@ test('Dual-target Chrome Web Store attribution builder (--only-store-attribution
     const expectedCodeHeader = `/* Developer: ${synthName} <${synthEmail}> */`;
     const expectedHtmlHeader = `<!-- Lexiweft — Adaptive Reader for Gemini™ | Developer: ${synthName} <${synthEmail}> -->`;
     assert.ok(inspected.files['LICENSE'].includes(`${synthName} <${synthEmail}>`), 'LICENSE missing publisher copyright');
-    for (const codeRel of ['src/popup.js', 'src/content.bundle.js', 'core/safety-guard.js', 'src/popup.css']) {
+    for (const codeRel of ['src/popup.js', 'src/reader.js', 'src/content.bundle.js', 'core/safety-guard.js', 'src/popup.css', 'src/reader.css']) {
       assert.ok(inspected.files[codeRel].startsWith(expectedCodeHeader), `${codeRel} missing Developer header comment`);
     }
-    for (const htmlRel of ['src/popup.html', 'src/options.html']) {
+    for (const htmlRel of ['src/popup.html', 'src/options.html', 'src/reader.html']) {
       assert.ok(inspected.files[htmlRel].startsWith(expectedHtmlHeader), `${htmlRel} missing HTML Developer header comment`);
       assert.ok(inspected.files[htmlRel].includes(`mailto:${synthEmail}`), `${htmlRel} missing clickable mailto footer link`);
     }

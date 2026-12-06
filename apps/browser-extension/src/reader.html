@@ -1,0 +1,61 @@
+<!-- Lexiweft — Adaptive Reader for Gemini™ (Zero-PII) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Lexiweft cloud-adapted reader tab preserving the original webpage untouched.">
+  <title>Lexiweft Reader — Cloud-Adapted View</title>
+  <link rel="icon" type="image/png" href="../icons/icon-48.png">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <div class="reader-shell">
+    <header class="reader-header">
+      <div class="title-col">
+        <div class="badge-row">
+          <span class="brand-badge">Lexiweft Cloud Reader</span>
+          <span id="modelBadge" class="meta-pill">Preparing...</span>
+        </div>
+        <h1 id="articleTitle">Adapting webpage in cloud...</h1>
+        <div class="source-row">
+          <span class="source-label">Source URL:</span>
+          <a id="sourceUrlLink" class="source-url" href="#" target="_blank" rel="noopener noreferrer">Loading...</a>
+          <button id="copyUrlBtn" type="button" class="btn-ghost">Copy URL</button>
+        </div>
+      </div>
+
+      <nav class="toolbar" aria-label="Reader actions">
+        <button id="cancelRetryBtn" type="button" class="btn-secondary">Cancel</button>
+        <button id="saveSnippetBtn" type="button" class="btn-primary" disabled>Save to Lexiweft Studio</button>
+        <button id="copyTextBtn" type="button" class="btn-ghost" disabled>Copy Text</button>
+        <button id="printBtn" type="button" class="btn-ghost" disabled>Print</button>
+        <button id="openSettingsBtn" type="button" class="btn-ghost">Settings</button>
+      </nav>
+    </header>
+
+    <section id="statusBanner" class="status-banner" role="status" aria-live="polite">
+      <span id="statusText">Initializing cloud adaptation...</span>
+      <span id="progressMeta" class="progress-meta"></span>
+    </section>
+
+    <main id="readerMain" class="reader-main">
+      <section id="summaryCard" class="summary-card hidden" aria-label="Key takeaways">
+        <h2>Key Takeaways</h2>
+        <ul id="summaryList"></ul>
+      </section>
+
+      <article id="articleBody" class="article-body" aria-live="polite">
+        <p class="placeholder">Waiting for the first adapted section from the cloud AI engine...</p>
+      </article>
+    </main>
+
+    <footer class="reader-footer">
+      <p><strong>Lexiweft — Adaptive Reader for Gemini™</strong> · Maintainer: Lexiweft Universal Contributors</p>
+      <p>Your original webpage tab was left 100% untouched. AI-adapted view labeled per EU AI Act Art. 50. Independent utility not affiliated with Alphabet Inc. or Google LLC.</p>
+    </footer>
+  </div>
+  <script type="module" src="reader.js"></script>
+</body>
+</html>

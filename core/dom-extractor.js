@@ -281,14 +281,14 @@ export function extractReadableBlocks(doc, options = {}) {
  * @param {Array<object>} blocks
  * @param {number} maxCharsPerChunk
  */
-export function chunkBlocks(blocks, maxCharsPerChunk = 5500) {
+export function chunkBlocks(blocks, maxCharsPerChunk = 3200) {
   const chunks = [];
   let current = [];
   let chars = 0;
 
   for (const block of blocks) {
     const len = (block.text || '').length;
-    if (current.length > 0 && (chars + len > maxCharsPerChunk || current.length >= 10)) {
+    if (current.length > 0 && (chars + len > maxCharsPerChunk || current.length >= 8)) {
       chunks.push(current);
       current = [];
       chars = 0;

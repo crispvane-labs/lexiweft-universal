@@ -63,7 +63,7 @@ export const ENGINE_MODES = Object.freeze([
 
 export const DEFAULT_SETTINGS = Object.freeze({
   enabled: true,
-  engineMode: 'auto',
+  engineMode: 'cloud-free',
   cloudConsentAccepted: false,
   cloudConsentTimestamp: null,
   geminiApiKey: '',
