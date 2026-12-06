@@ -151,13 +151,15 @@
         <p class="help">Save adapted academic excerpts locally, export portable JSON or Markdown backups (API keys are never exported), or wipe everything cleanly.</p>
         <div class="input-row">
           <input id="vaultSearchInput" type="search" aria-label="Search saved snippets" placeholder="Search saved snippets...">
-          <button id="openStudioFolderBtn" type="button" class="btn-primary">Open Lexiweft Studio Folder</button>
+          <button id="chooseStudioFolderBtn" type="button" class="btn-primary">Switch Save Location</button>
+          <button id="openStudioFolderBtn" type="button" class="btn-secondary">Open Lexiweft Studio Folder</button>
           <button id="exportJsonBtn" type="button" class="btn-secondary">Export JSON</button>
           <button id="exportMdBtn" type="button" class="btn-secondary">Export MD</button>
           <label class="btn-ghost file-btn" for="importJsonInput">Import JSON
             <input id="importJsonInput" type="file" accept="application/json" hidden>
           </label>
         </div>
+        <p id="studioFolderStatus" class="small">Save location: Documents / Lexiweft Studio (default)</p>
         <ul id="vaultList" class="vault-list"></ul>
         <div class="danger-zone">
           <button id="wipeAllBtn" type="button" class="btn-danger">Wipe All Local Data &amp; Revoke Site Permissions</button>

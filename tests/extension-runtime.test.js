@@ -770,3 +770,64 @@ test('E2E 6: SAVE_SNIPPET writes Markdown to Lexiweft Studio folder and OPEN_STU
   assert.equal(openRes.mode, 'show-file');
   assert.deepEqual(harness.state.shownDownloadIds, [saveRes.fileExport.downloadId]);
 });
+
+test('E2E 7: studio-fs defaults to Documents/Lexiweft Studio and supports switching save location in Settings', async () => {
+  const optionsHtml = fs.readFileSync(path.join(chromiumDist, 'src', 'options.html'), 'utf8');
+  assert.ok(optionsHtml.includes('id="chooseStudioFolderBtn"'), 'options.html missing Switch Save Location button');
+  assert.ok(optionsHtml.includes('id="studioFolderStatus"'), 'options.html missing studioFolderStatus display');
+
+  const studioFs = await import(path.join(chromiumDist, 'src', 'studio-fs.js'));
+  const writtenFiles = new Map();
+  let pickerOptionsSeen = null;
+
+  const mockStudioSubdir = {
+    name: 'Lexiweft Studio',
+    async getFileHandle(name) {
+      return {
+        async createWritable() {
+          let buf = '';
+          return {
+            async write(chunk) { buf += String(chunk); },
+            async close() { writtenFiles.set(name, buf); }
+          };
+        }
+      };
+    }
+  };
+
+  let createdSubdirName = null;
+  const mockDocumentsHandle = {
+    name: 'Documents',
+    async getDirectoryHandle(name, opts) {
+      if (opts?.create) createdSubdirName = name;
+      return mockStudioSubdir;
+    }
+  };
+
+  const fakeWin = {
+    async showDirectoryPicker(opts) {
+      pickerOptionsSeen = opts;
+      return mockDocumentsHandle;
+    }
+  };
+
+  const picked = await studioFs.pickStudioSaveFolder({ win: fakeWin });
+  assert.equal(picked.ok, true);
+  assert.equal(pickerOptionsSeen.startIn, 'documents');
+  assert.equal(createdSubdirName, 'Lexiweft Studio');
+  assert.equal(picked.label, 'Documents / Lexiweft Studio/');
+
+  const written = await studioFs.writeSnippetToDirectoryHandle(picked.rootHandle, {
+    title: 'Active Chiral Films Summary',
+    sourceUrl: 'https://www.cambridge.org/core/example',
+    adaptedText: 'Clear plain-English explanation.',
+    model: 'gemini-4-hydrogen'
+  });
+
+  assert.equal(written.ok, true);
+  assert.match(written.filename, /^Documents \/ Lexiweft Studio\/\d{4}-\d{2}-\d{2}-active-chiral-films-summary\.md$/);
+  const md = writtenFiles.get(written.basename);
+  assert.ok(md.includes('# Active Chiral Films Summary'));
+  assert.ok(md.includes('https://www.cambridge.org/core/example'));
+  assert.ok(md.includes('Clear plain-English explanation.'));
+});

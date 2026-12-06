@@ -140,7 +140,7 @@ def build_extension_target(target_name: str, manifest_filename: str, zip_filenam
     bundle_path = src_dest / "content.bundle.js"
     build_content_bundle(bundle_path)
 
-    for js_file in [bundle_path, src_dest / "background.js", src_dest / "popup.js", src_dest / "options.js", src_dest / "reader.js"]:
+    for js_file in [bundle_path, src_dest / "background.js", src_dest / "popup.js", src_dest / "options.js", src_dest / "reader.js", src_dest / "studio-fs.js"]:
         subprocess.run(["node", "--check", str(js_file)], check=True)
 
     zip_path = DIST_DIR / zip_filename

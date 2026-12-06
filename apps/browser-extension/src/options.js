@@ -15,6 +15,13 @@ import {
   validateWhitelistCandidate
 } from '../core/site-rules.js';
 import { getProfileTokens } from '../core/platform-profiles.js';
+import {
+  clearSavedStudioDirHandle,
+  describeStudioFolder,
+  loadSavedStudioDirHandle,
+  pickStudioSaveFolder,
+  supportsDirectoryPicker
+} from './studio-fs.js';
 
 const els = {
   enabledToggle: document.getElementById('enabledToggle'),
@@ -44,7 +51,9 @@ const els = {
   restoreOnOffToggle: document.getElementById('restoreOnOffToggle'),
   floatingPillToggle: document.getElementById('floatingPillToggle'),
   vaultSearchInput: document.getElementById('vaultSearchInput'),
+  chooseStudioFolderBtn: document.getElementById('chooseStudioFolderBtn'),
   openStudioFolderBtn: document.getElementById('openStudioFolderBtn'),
+  studioFolderStatus: document.getElementById('studioFolderStatus'),
   exportJsonBtn: document.getElementById('exportJsonBtn'),
   exportMdBtn: document.getElementById('exportMdBtn'),
   importJsonInput: document.getElementById('importJsonInput'),
@@ -258,6 +267,16 @@ async function renderVault() {
   }
 }
 
+async function refreshStudioFolderStatus() {
+  if (!els.studioFolderStatus) return;
+  try {
+    const handle = await loadSavedStudioDirHandle();
+    els.studioFolderStatus.textContent = `Save location: ${describeStudioFolder(handle)}`;
+  } catch {
+    els.studioFolderStatus.textContent = 'Save location: Downloads / Lexiweft Studio/';
+  }
+}
+
 async function init() {
   populateModels();
   populateStarterChips();
@@ -271,6 +290,7 @@ async function init() {
       : `Chrome Built-in Gemini Nano: ${nano?.status || 'unavailable'} on this browser/hardware (Free Gemini API fallback supported)`;
   }
 
+  await refreshStudioFolderStatus();
   await renderVault();
 }
 
@@ -380,7 +400,34 @@ els.vaultSearchInput.addEventListener('input', () => {
   renderVault();
 });
 
+els.chooseStudioFolderBtn.addEventListener('click', async () => {
+  const existing = await loadSavedStudioDirHandle().catch(() => null);
+  const picked = await pickStudioSaveFolder({ startIn: existing || 'documents' });
+  if (picked.ok) {
+    await refreshStudioFolderStatus();
+    showBanner(`Lexiweft Studio save location set to ${picked.label}`);
+  } else if (!picked.cancelled) {
+    showBanner(picked.error || 'Could not switch save location.', true);
+  }
+});
+
 els.openStudioFolderBtn.addEventListener('click', async () => {
+  const existing = await loadSavedStudioDirHandle().catch(() => null);
+  if (existing && supportsDirectoryPicker()) {
+    const studioSub = await existing.getDirectoryHandle('Lexiweft Studio', { create: true }).catch(() => existing);
+    try {
+      await globalThis.showDirectoryPicker({
+        id: 'lexiweft-studio-browse',
+        mode: 'read',
+        startIn: studioSub || existing
+      });
+    } catch {
+      // User dismissed the Finder folder sheet after viewing files
+    }
+    showBanner(`Viewing ${describeStudioFolder(existing)} in Finder sheet.`);
+    return;
+  }
+
   if (ext.raw?.permissions?.request) {
     try {
       const granted = await ext.permissions.request({ permissions: ['downloads'] });
@@ -395,7 +442,7 @@ els.openStudioFolderBtn.addEventListener('click', async () => {
   const res = await ext.runtime.sendMessage({ type: 'OPEN_STUDIO_FOLDER' });
   if (res?.ok) {
     const msg = res.mode === 'default-folder'
-      ? 'Opened your Downloads folder in Finder. Save a converted article first to create the "Lexiweft Studio" subfolder.'
+      ? 'Opened your Downloads folder in Finder. Click "Switch Save Location" to save inside Documents / Lexiweft Studio.'
       : 'Opened the Lexiweft Studio folder in Finder.';
     showBanner(msg);
   } else {
@@ -444,11 +491,13 @@ els.importJsonInput.addEventListener('change', async (e) => {
 });
 
 els.wipeAllBtn.addEventListener('click', async () => {
+  await clearSavedStudioDirHandle().catch(() => {});
   const res = await ext.runtime.sendMessage({ type: 'WIPE_ALL_DATA' });
   if (res?.ok) {
     renderSettingsToForm(res.settings);
+    await refreshStudioFolderStatus();
     await renderVault();
-    showBanner('All local settings, API keys, snippets, and site permissions have been wiped.');
+    showBanner('All local settings, API keys, snippets, saved folder handle, and site permissions have been wiped.');
   }
 });
 

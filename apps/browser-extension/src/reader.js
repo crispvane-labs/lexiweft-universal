@@ -8,6 +8,13 @@ import { ext } from './browser-adapter.js';
 import { adaptBlocks } from '../core/ai-client.js';
 import { buildSafeNodesFromTokens, sanitizeHref } from '../core/dom-extractor.js';
 import { getProfileTokens } from '../core/platform-profiles.js';
+import {
+  ensureDirWritePermission,
+  loadSavedStudioDirHandle,
+  pickStudioSaveFolder,
+  supportsDirectoryPicker,
+  writeSnippetToDirectoryHandle
+} from './studio-fs.js';
 
 const els = {
   modelBadge: document.getElementById('modelBadge'),
@@ -176,35 +183,68 @@ els.cancelRetryBtn.addEventListener('click', () => {
 els.saveSnippetBtn.addEventListener('click', async () => {
   if (!currentJob || adaptedSectionsText.length === 0) return;
   els.saveSnippetBtn.textContent = 'Saving...';
-  if (ext.raw?.permissions?.request) {
+
+  const originalText = (currentJob.blocks || [])
+    .slice(0, 6)
+    .map((b) => b.plainOriginalText || b.text)
+    .join('\n\n');
+  const payload = {
+    title: currentJob.pageMeta?.title || 'Adapted Article',
+    sourceUrl: currentJob.pageMeta?.url || '',
+    originalText,
+    adaptedText: adaptedSectionsText.join('\n\n'),
+    model: lastModelUsed || 'cloud-free',
+    tags: ['web', 'new-tab']
+  };
+
+  let wroteToCustomFolder = false;
+  let savedFilename = '';
+
+  if (supportsDirectoryPicker()) {
+    try {
+      let dirHandle = await loadSavedStudioDirHandle();
+      if (!dirHandle) {
+        const picked = await pickStudioSaveFolder({ startIn: 'documents' });
+        if (picked.ok) {
+          dirHandle = picked.rootHandle;
+        }
+      }
+      if (dirHandle && (await ensureDirWritePermission(dirHandle))) {
+        const written = await writeSnippetToDirectoryHandle(dirHandle, payload);
+        if (written.ok) {
+          wroteToCustomFolder = true;
+          savedFilename = written.filename;
+        }
+      }
+    } catch {
+      wroteToCustomFolder = false;
+    }
+  }
+
+  if (!wroteToCustomFolder && ext.raw?.permissions?.request) {
     try {
       await ext.permissions.request({ permissions: ['downloads'] });
     } catch {
       // Optional permission; vault storage still succeeds without downloads access
     }
   }
-  const originalText = (currentJob.blocks || [])
-    .slice(0, 6)
-    .map((b) => b.plainOriginalText || b.text)
-    .join('\n\n');
+
   const res = await ext.runtime.sendMessage({
     type: 'SAVE_SNIPPET',
-    saveFile: true,
-    payload: {
-      title: currentJob.pageMeta?.title || 'Adapted Article',
-      sourceUrl: currentJob.pageMeta?.url || '',
-      originalText,
-      adaptedText: adaptedSectionsText.join('\n\n'),
-      model: lastModelUsed || 'cloud-free',
-      tags: ['web', 'new-tab']
-    }
+    saveFile: !wroteToCustomFolder,
+    payload
   });
-  if (res?.ok && res?.fileExport?.ok) {
-    els.saveSnippetBtn.textContent = 'Saved to Studio & Folder';
+
+  if (wroteToCustomFolder) {
+    els.saveSnippetBtn.textContent = 'Saved to Studio Folder';
+    setStatus(`Saved Markdown to ${savedFilename}`, { isError: false });
+  } else if (res?.ok && res?.fileExport?.ok) {
+    els.saveSnippetBtn.textContent = 'Saved to Studio & Downloads';
+    setStatus(`Saved Markdown to Downloads / ${res.fileExport.filename}`, { isError: false });
   } else {
     els.saveSnippetBtn.textContent = res?.ok ? 'Saved' : 'Save Error';
   }
-  setTimeout(() => { els.saveSnippetBtn.textContent = 'Save to Lexiweft Studio'; }, 1800);
+  setTimeout(() => { els.saveSnippetBtn.textContent = 'Save to Lexiweft Studio'; }, 2000);
 });
 
 els.copyTextBtn.addEventListener('click', async () => {
