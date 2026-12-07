@@ -19,7 +19,8 @@ import {
   clearSavedStudioDirHandle,
   describeStudioFolder,
   loadSavedStudioDirHandle,
-  pickStudioSaveFolder
+  pickStudioSaveFolder,
+  supportsDirectoryPicker
 } from './studio-fs.js';
 
 const els = {
@@ -267,6 +268,10 @@ async function renderVault() {
 
 async function refreshStudioFolderStatus() {
   if (!els.studioFolderStatus) return;
+  if (!supportsDirectoryPicker()) {
+    els.studioFolderStatus.textContent = 'Save location: Downloads / Lexiweft Studio/ (browser default)';
+    return;
+  }
   try {
     const handle = await loadSavedStudioDirHandle();
     els.studioFolderStatus.textContent = `Save location: ${describeStudioFolder(handle)}`;

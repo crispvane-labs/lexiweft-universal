@@ -54,14 +54,36 @@ async function saveSnippetToStudioFolder(snippet) {
   }
   const filename = buildStudioMarkdownFilename(snippet?.title);
   const markdown = formatStudioSnippetMarkdown(snippet);
-  const dataUrl = `data:text/markdown;charset=utf-8,${encodeURIComponent(markdown)}`;
-  const downloadId = await ext.downloads.download({
-    url: dataUrl,
-    filename,
-    saveAs: false,
-    conflictAction: 'uniquify'
-  });
-  return { ok: true, downloadId, filename };
+  let downloadUrl;
+  let objectUrlToRevoke = null;
+  if (typeof globalThis.browser !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof Blob !== 'undefined') {
+    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+    downloadUrl = URL.createObjectURL(blob);
+    objectUrlToRevoke = downloadUrl;
+  } else {
+    downloadUrl = `data:text/markdown;charset=utf-8,${encodeURIComponent(markdown)}`;
+  }
+  try {
+    const downloadId = await ext.downloads.download({
+      url: downloadUrl,
+      filename,
+      saveAs: false,
+      conflictAction: 'uniquify'
+    });
+    if (objectUrlToRevoke) {
+      const revoke = () => {
+        try { URL.revokeObjectURL(objectUrlToRevoke); } catch { /* ignore */ }
+      };
+      const timer = setTimeout(revoke, 30000);
+      if (typeof timer?.unref === 'function') timer.unref();
+    }
+    return { ok: true, downloadId, filename };
+  } catch (err) {
+    if (objectUrlToRevoke) {
+      try { URL.revokeObjectURL(objectUrlToRevoke); } catch { /* ignore */ }
+    }
+    throw err;
+  }
 }
 
 function pruneExpiredReaderJobs() {
