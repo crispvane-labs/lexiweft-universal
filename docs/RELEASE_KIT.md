@@ -11,7 +11,7 @@
 
 | Asset Role | Relative File | Verified Specification |
 | :--- | :--- | :--- |
-| **Chrome Web Store Package** | `dist/lexiweft-chromium-0.1.0.zip` | MV3, `~66 KB` (cap: `2 GB`), no deprecated `"author"` key, `description` `122/132` chars |
+| **Chrome Web Store Package** | `dist/lexiweft-chromium-0.1.0.zip` | MV3, `~76 KB` (cap: `2 GB`), no deprecated `"author"` key, `description` `122/132` chars |
 | **Opt-In CWS Attributed Package (Untracked)** | `dist/lexiweft-chromium-cws-attributed-0.1.0.zip` | Generated locally via `npm run package:cws-attributed` & verified via `npm run audit:store` (excluded from `SHA256SUMS.txt` & Git) |
 | **Public Privacy & Support Site** | `dist/public-pages/` + `dist/lexiweft-public-pages-0.1.0.zip` | Zero-JS, zero-tracker WCAG 2.2 AA `index.html`, `privacy.html`, `support.html`, `legal.html`, `style.css`, `_headers`, `icon-128.png` (`default-src 'none'; style-src 'self'`) |
 | **Store Listing Icon** | `dist/chromium-unpacked/icons/icon-128.png` | `128x128` RGBA PNG, 0 metadata chunks |
@@ -38,9 +38,10 @@
   Key Features:
   - Natural-Language Reader Profile: Enter your reading level, target language, profession, academic qualifications, and background in plain words.
   - Gemini-Style Custom Instructions: Fine-tune tone, jargon definitions, bullet takeaways, and citation preservation.
-  - Hybrid Free-First AI Engine: Prefers Chrome's local On-Device Gemini Nano where available, with optional opt-in fallback to your free Google AI Studio Gemini API key.
+  - Hybrid Free-First AI Engine: Defaults to your free Google AI Studio Gemini Cloud API key (with explicit Prominent Disclosure consent), with optional On-Device Gemini Nano mode where available.
+  - Non-Destructive New-Tab Cloud Reader: Leaves your original webpage tab 100% untouched (zero DOM replacement, never interfering with AdSense ads, code blocks, math equations, or YouTube players), copies the webpage URL, and opens the adapted article as the last tab in your browser window.
   - Whitelist, Blacklist & Auto-Run: Automatically adapt whitelisted sites (with least-privilege per-origin permissions), blacklist sites (overrides whitelist), or switch off globally in one click.
-  - Instant Lossless Restore: Original page nodes stay strictly in memory for <10 ms restoration without altering AdSense ads, code blocks, math equations, or YouTube players.
+  - Lexiweft Studio Offline Library: Save converted articles as clean Markdown into Documents / Lexiweft Studio (with Switch Save Location in Settings) and search/export offline snippets locally.
   - Non-Overridable 4-Layer Local Safety Guard: Permanently disables execution on global and Australian banking sites, dark web domains, offline threat matches, and active password/payment forms with zero browsing-history telemetry.
 
   Independent utility compatible with Gemini™. Not affiliated with Google LLC or Alphabet Inc.
@@ -52,11 +53,12 @@
 ## 3. Chrome Web Store Privacy Tab & Permission Justifications
 
 - **Single Purpose Description:**
-  `Adapts readable webpage prose to the user's natural-language reader profile and custom instructions while enforcing a local safety guard on banking, dark-web, and credential/payment pages.`
+  `Copies the active webpage URL and readable prose read-only, adapts text to the user's natural-language reader profile in a new browser tab, and enforces a local safety guard on banking, dark-web, and credential/payment pages.`
 - **Permission Justifications:**
-  - **`activeTab`:** Grants temporary read/write access solely to the active webpage tab after an explicit user click to extract readable prose and apply local in-place adaptation.
-  - **`scripting`:** Injects the bundled local reader script on user click and manages dynamic `registerContentScripts` solely for non-blocked origins the user explicitly whitelists when Auto-Run is enabled.
-  - **`storage`:** Stores Reader Profile, Custom Instructions, Whitelist/Blacklist, display profile, optional local API key, and Snippet Vault records strictly in device-local `chrome.storage.local` (never synced).
+  - **`activeTab`:** Grants temporary read-only access solely to the active webpage tab after an explicit user click to copy its URL and extract readable prose without modifying the source webpage.
+  - **`scripting`:** Injects the bundled read-only extractor on user click and manages dynamic `registerContentScripts` solely for non-blocked origins the user explicitly whitelists when Auto-Run is enabled.
+  - **`storage`:** Stores Reader Profile, Custom Instructions, Whitelist/Blacklist, display profile, optional local API key, and Snippet Library records strictly in device-local `chrome.storage.local` (never synced).
+  - **`optional_permissions` (`downloads`):** Requested at runtime only as a fallback when saving converted Markdown files to `Downloads / Lexiweft Studio/` if the browser does not support choosing a local folder via the File System Access API (`Documents / Lexiweft Studio/`).
   - **`optional_host_permissions` (`https://*/*`, `http://*/*`):** Requested per-origin at runtime only when the user enables Auto-Run on a whitelisted site or explicitly grants consent to connect directly to `generativelanguage.googleapis.com`.
 - **Remote Code Declaration:** `No, I am not using remote code` (100% locally bundled ES modules and IIFE scripts; zero dynamic script evaluation).
 - **Data Usage Declarations:** Lexiweft operates zero developer servers and does not collect, sell, or share browsing history, credentials, or user data. Webpage text and profile prompts stay on-device (Gemini Nano) or travel directly from the user's browser to Google's Gemini API only after explicit Prominent Disclosure consent.
@@ -66,7 +68,7 @@
 
 ## 4. Mozilla Add-ons (`Firefox AMO` — Desktop & Android)
 
-- **Upload Archive:** `dist/lexiweft-firefox-0.1.0.zip` (`~66 KB`; MV3 event page `background.scripts: ["src/background.js"]`, `type: "module"`).
+- **Upload Archive:** `dist/lexiweft-firefox-0.1.0.zip` (`~76 KB`; MV3 event page `background.scripts: ["src/background.js"]`, `type: "module"`).
 - **Add-on ID & Minimum Versions:** `gecko.id: "lexiweft-reader@example.org"`, `strict_min_version: "128.0"` for both `gecko` (Desktop) and `gecko_android` (Firefox for Android).
 - **Mandatory Built-in Data Collection Consent (`data_collection_permissions`):**
   ```json
@@ -82,15 +84,15 @@
   Lexiweft requires no login or developer backend.
   1. Open Settings (Options page) to inspect Reader Profile starter chips, Custom Instructions, Display Profiles (including E-Ink), and the local Universal Snippet Vault.
   2. Test the 4-Layer Local Hard Safety Guard by attempting to whitelist "commbank.com.au" or "example1234567890.onion" — both are permanently rejected locally.
-  3. Open any standard article (e.g., https://en.wikipedia.org/wiki/Readability) and click the toolbar icon -> "Convert This Page": without Prominent Disclosure consent, Lexiweft extracts readable blocks locally and displays the Prominent Disclosure notice without sending any network request.
-  4. Optional live adaptation can be tested with any free Google AI Studio Gemini API key after accepting the Prominent Disclosure checkbox in Settings.
+  3. Open any standard article (e.g., https://en.wikipedia.org/wiki/Readability) and click the toolbar icon -> "Convert in New Tab": without Prominent Disclosure consent, Lexiweft redirects to Settings and sends zero network requests, leaving the source webpage 100% untouched.
+  4. Optional live adaptation can be tested with any free Google AI Studio Gemini API key after accepting the Prominent Disclosure checkbox in Settings; the converted article streams into a new tab at the end of the browser window.
   ```
 
 ---
 
 ## 5. Microsoft Edge Add-ons (`Partner Center`)
 
-- **Upload Archive:** `dist/lexiweft-chromium-0.1.0.zip` (`~70 KB`, Manifest V3, comment-free `manifest.json`).
+- **Upload Archive:** `dist/lexiweft-chromium-0.1.0.zip` (`~76 KB`, Manifest V3, comment-free `manifest.json`).
 - **Visual Assets:**
   - **Store Icon:** `dist/chromium-unpacked/icons/icon-128.png` (`128x128` PNG, 0 metadata chunks).
   - **Screenshots (`1280x800` 24-bit PNG):** `store-assets/screenshot-1-academic-adaptation.png`, `store-assets/screenshot-2-popup-and-power-controls.png`, `store-assets/screenshot-3-profile-and-custom-instructions.png`, `store-assets/screenshot-4-safety-guard-and-privacy.png`.
@@ -101,7 +103,7 @@
   No user account or sign-in is required. Lexiweft operates zero developer servers and uses least-privilege permissions (activeTab, scripting, storage, plus runtime per-origin optional_host_permissions).
   - Test Settings UI, starter chips, E-Ink ergonomics profile, Universal Snippet Vault, and 1-click "Wipe All Local Data".
   - Verify the non-overridable local Hard Safety Guard blocks banking domains (e.g., commbank.com.au) and .onion domains from whitelisting or execution.
-  - On standard pages, clicking "Convert This Page" enforces Prominent Disclosure consent before any optional direct request to generativelanguage.googleapis.com using a user-supplied free Google AI Studio key.
+  - On standard pages, clicking "Convert in New Tab" leaves the original webpage untouched, copies the URL, and enforces Prominent Disclosure consent before opening a cloud-adapted reader tab at the end of the browser window using a user-supplied free Google AI Studio key.
   ```
 
 ---
@@ -127,7 +129,7 @@
 - **Application Metadata & Technical Compliance (Verified 5 December 2026):**
   - **Application ID:** `app.lexiweft.universal` (`versionCode = 1`, `versionName = "0.1.0"`).
   - **Target & Compile SDK:** `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36` (Android 16 — meets Google Play requirement effective 31 August 2026; AGP `8.9.1`, `android.useAndroidX=true`, R8 `isMinifyEnabled = true` + `isShrinkResources = true`).
-  - **16 KB Memory Page Size & Size Budget:** Pure Kotlin + AndroidX (`0` `.so` native libraries across both `.aab` and all `83` generated split APKs — automatically 16 KB page-size compliant; `vcsInfo.include = false` omits Git remote metadata). Stage `dist/web-pwa/` into `apps/android/app/src/main/assets/web-pwa/` before building `.aab`/`.apk`; verified via `npm run audit:android-size` (`bundletool 1.18.1`): release AAB `1,007,562` bytes (`0.96 MiB`), Play compressed OTA download `419,468–435,527` bytes (`409.6–425.3 KiB` / `0.40–0.42 MiB` across `14` ABI-independent SDK/density tiers; Play Console base module cap: `500 MB` compressed; mobile-data warning threshold: `200 MB`), universal APK `709,929` bytes (`693.3 KiB`).
+  - **16 KB Memory Page Size & Size Budget:** Pure Kotlin + AndroidX (`0` `.so` native libraries across both `.aab` and all `83` generated split APKs — automatically 16 KB page-size compliant; `vcsInfo.include = false` omits Git remote metadata). Stage `dist/web-pwa/` into `apps/android/app/src/main/assets/web-pwa/` before building `.aab`/`.apk`; verified via `npm run audit:android-size` (`bundletool 1.18.1`): release AAB `1,008,145` bytes (`0.96 MiB`), Play compressed OTA download `420,081–436,126` bytes (`410.2–425.9 KiB` / `0.40–0.42 MiB` across `14` ABI-independent SDK/density tiers; Play Console base module cap: `500 MB` compressed; mobile-data warning threshold: `200 MB`), universal APK `710,513` bytes (`693.9 KiB`).
   - **Supply-Chain & Governance Artifacts:** CycloneDX 1.5 SBOM at `compliance/sbom.cdx.json`, EU CRA vulnerability policy at `SECURITY.md`, and third-party license notices at `THIRD_PARTY_NOTICES.md`.
   - **Staged Track Rollout Requirement (Personal Play Account):** Submit first to **Closed Testing** with `16–20` opted-in active testers (buffer above the mandatory `12`-tester minimum) for `14` continuous days prior to applying for Production access and phased rollout (`10% -> 25% -> 50% -> 100%`).
   - **Zero-GMS / Open Ecosystem Parity:** Zero Google Play Services (`com.google.android.gms`) and zero Firebase SDKs — identical APK/AAB support for **Google Play**, **GrapheneOS**, **LineageOS**, **/e/OS**, **F-Droid / IzzyOnDroid**, **Amazon Fire OS**, **Samsung DeX**, **Foldables**, **E-Ink Tablets**, **GoogleBook (AluminiumOS)**, and **Android XR**.
