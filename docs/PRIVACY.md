@@ -34,3 +34,7 @@ To protect financial, creator, publisher, and personal security, Lexiweft perman
 - **US State App Store Age-Assurance Compliance (Texas SB 2420 active 4 June 2026; California AB 1043 effective 1 January 2027):** Lexiweft never collects raw dates of birth or government ID PII. Where platform age assurance applies on mobile distribution tracks, Lexiweft relies strictly on OS/store age-bracket signals (**Apple Declared Age Range API** and **Google Play Age Signals API**).
 - **Chrome Web Store Limited Use & Store Privacy Manifests:** Strictly adheres to the Chrome Web Store User Data Policy (including **Limited Use** requirements), Google API Services User Data Policy, Google Play Data Safety ("No data collected or shared"), and Apple's `PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`, `NSPrivacyCollectedDataTypes = []`).
 - **1-Click Local Data Wipe:** Use **Wipe All Local Data & Revoke Site Permissions** in Settings at any time to permanently erase all local storage, optional API keys, saved snippets, dynamic scripts, and optional host permissions.
+
+## Official Website & Legal Documentation
+
+- **Official Website:** [https://www.crispvanelabs.com/](https://www.crispvanelabs.com/)

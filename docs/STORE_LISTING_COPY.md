@@ -30,3 +30,7 @@ Turn dense academic literature, technical documentation, and complex articles in
 - **Single Purpose:** Adapting readable webpage text to the user's preferred reading level, language, and personal context while protecting sensitive sites locally.
 - **User Data Handling:** Lexiweft collects and transmits **zero** user data to developer servers. Page text and profile instructions are processed either 100% locally via Chrome Built-in AI or transmitted directly from the user's browser to Google's Gemini API only after affirmative Prominent Disclosure consent.
 - **Limited Use / No Selling / No Ads:** Compliant with Chrome Web Store Limited Use policies. Zero ads, zero data brokers, zero browsing-history logging.
+
+## Official Website & Legal Documentation
+
+- **Official Website:** [https://www.crispvanelabs.com/](https://www.crispvanelabs.com/)

@@ -27,3 +27,7 @@ npm run audit:android-size      # Verify Android 16 AAB compressed OTA download 
 ```
 
 See [docs/ARCHITECTURE_PLAN.md](docs/ARCHITECTURE_PLAN.md) (Master Architecture, 5-Phase / 13-Step Workflow & Unified RC Audit Plan), [docs/RC_VERIFICATION_REPORT.md](docs/RC_VERIFICATION_REPORT.md) (Consolidated v0.1.0 RC Verification Dossier), [docs/PLATFORM_COMPATIBILITY_MATRIX.md](docs/PLATFORM_COMPATIBILITY_MATRIX.md), [docs/PRIVACY.md](docs/PRIVACY.md), [SECURITY.md](SECURITY.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [docs/TRADEMARK_AND_IP_NOTICE.md](docs/TRADEMARK_AND_IP_NOTICE.md), and [docs/TRADEMARK_CLEARANCE_REPORT.md](docs/TRADEMARK_CLEARANCE_REPORT.md) for deployment, supply-chain SBOM (`compliance/sbom.cdx.json`), trademark clearance, and legal compliance details.
+
+## Official Website & Legal Documentation
+
+- **Official Website:** [https://www.crispvanelabs.com/](https://www.crispvanelabs.com/)
